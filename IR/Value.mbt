@@ -385,7 +385,7 @@ pub trait Instruction: Value {
   ///
   /// **Preconditions:** LLVM defines this query only for applicable instruction
   /// kinds; the safe layer does not validate the dynamic kind.
-  fn getNumArgOperands(Self) -> Int = _
+  fn getNumArgOperands(Self) -> Int32 = _
 
   /// Returns the source location attached to this instruction, if any.
   ///
@@ -626,9 +626,32 @@ pub trait GlobalValue: Value {
 
   /// Sets this definition's LLVM linkage.
   ///
-  /// **Side Effects:** Changes symbol visibility and linker resolution
-  /// semantics in emitted IR or object files.
+  /// **Side effects:** Changes symbol linkage and linker resolution semantics
+  /// in emitted IR or object files.
   fn setLinkage(Self, Linkage) -> Unit = _
+
+  /// Returns this global value's LLVM symbol visibility.
+  ///
+  /// **LLVM API:** `LLVMGetVisibility`.
+  fn getVisibility(Self) -> Visibility = _
+
+  /// Sets this global value's LLVM symbol visibility.
+  ///
+  /// **Preconditions:** Symbols with local linkage (`InternalLinkage` or
+  /// `PrivateLinkage`) must keep `DefaultVisibility`. Changing a global's
+  /// linkage to a local linkage via `setLinkage` resets its visibility to
+  /// `DefaultVisibility`.
+  ///
+  /// **Side effects:** Updates symbol visibility in emitted IR (`hidden` or
+  /// `protected`) and object files. Setting `HiddenVisibility` or
+  /// `ProtectedVisibility` also marks the symbol `dso_local` in LLVM; switching
+  /// back to `DefaultVisibility` omits the visibility keyword without clearing
+  /// `dso_local`.
+  ///
+  /// **LLVM API:** `LLVMSetVisibility`.
+  ///
+  /// **See also:** `GlobalValue::getVisibility`, `Visibility`.
+  fn setVisibility(Self, Visibility) -> Unit = _
 
   /// Returns the current unnamed-address guarantee.
   fn getUnnamedAddr(Self) -> UnnamedAddr = _
@@ -661,6 +684,18 @@ impl GlobalValue with fn getLinkage(self) {
 impl GlobalValue with fn setLinkage(self, linkage : Linkage) {
   let llvm_linkage = linkage.to_llvm_linkage()
   @raw.llvm_set_linkage((self : &Value).get_raw_value_ref(), llvm_linkage)
+}
+
+///|
+impl GlobalValue with fn getVisibility(self) {
+  let visibility = @raw.llvm_get_visibility((self : &Value).get_raw_value_ref())
+  Visibility::from_llvm_visibility(visibility)
+}
+
+///|
+impl GlobalValue with fn setVisibility(self, visibility : Visibility) {
+  let llvm_visibility = visibility.to_llvm_visibility()
+  @raw.llvm_set_visibility((self : &Value).get_raw_value_ref(), llvm_visibility)
 }
 
 ///|

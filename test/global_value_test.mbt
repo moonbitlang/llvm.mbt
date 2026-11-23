@@ -207,5 +207,205 @@ test "GlobalConstant basic behavior" {
   assert_true(global.asValueEnum() is GlobalConstant(_))
   assert_true(global.asGlobalEnum() is GlobalConstant(_))
   assert_true(global.getLinkage() is ExternalLinkage)
+  assert_eq(global.getVisibility(), @IR.DefaultVisibility)
   assert_true(global.getUnnamedAddr() is NoUnnamedAddr)
+}
+
+///|
+test "GlobalValue visibility round trip and IR printing for all global kinds" {
+  let context = @IR.Context::new()
+  let mod = context.addModule("global_visibility")
+  let i32_type = context.getInt32Ty()
+  let zero = context.getConstInt32(0)
+  let fn_type = context.getFunctionType(context.getVoidTy(), [])
+
+  let fn_decl = mod.addFunction(fn_type, "ext_fn")
+  let fn_def = mod.addFunction(fn_type, "def_fn")
+  let entry = fn_def.addBasicBlock(name="entry")
+  let builder = context.createBuilder()
+  builder.setInsertPoint(entry)
+  builder.createRetVoid() |> ignore
+
+  let gv_decl = mod.addGlobalVariable(i32_type, "ext_var")
+  let gv_def = mod.addGlobalVariable(i32_type, "def_var", initializer=zero)
+  let gc_decl = mod.declareGlobalConstant(i32_type, "ext_const")
+  let gc_def = mod.addGlobalConstant(i32_type, "def_const", zero)
+
+  let globals : Array[&@IR.GlobalValue] = [
+    fn_decl, fn_def, gv_decl, gv_def, gc_decl, gc_def,
+  ]
+  for g in globals {
+    assert_eq(g.getVisibility(), @IR.DefaultVisibility)
+  }
+
+  // HiddenVisibility on all GlobalValue kinds (declarations and definitions)
+  for g in globals {
+    g.setVisibility(@IR.HiddenVisibility)
+    assert_eq(g.getVisibility(), @IR.HiddenVisibility)
+  }
+  inspect(fn_decl, content="declare hidden void @ext_fn()\n")
+  inspect(
+    fn_def,
+    content=(
+      #|define hidden void @def_fn() {
+      #|entry:
+      #|  ret void
+      #|}
+      #|
+    ),
+  )
+  inspect(gv_decl, content="@ext_var = external hidden global i32")
+  inspect(gv_def, content="@def_var = hidden global i32 0")
+  inspect(gc_decl, content="@ext_const = external hidden constant i32")
+  inspect(gc_def, content="@def_const = hidden constant i32 0")
+  mod.verify()
+
+  // ProtectedVisibility on all GlobalValue kinds
+  for g in globals {
+    g.setVisibility(@IR.ProtectedVisibility)
+    assert_eq(g.getVisibility(), @IR.ProtectedVisibility)
+  }
+  inspect(fn_decl, content="declare protected void @ext_fn()\n")
+  inspect(
+    fn_def,
+    content=(
+      #|define protected void @def_fn() {
+      #|entry:
+      #|  ret void
+      #|}
+      #|
+    ),
+  )
+  inspect(gv_decl, content="@ext_var = external protected global i32")
+  inspect(gv_def, content="@def_var = protected global i32 0")
+  inspect(gc_decl, content="@ext_const = external protected constant i32")
+  inspect(gc_def, content="@def_const = protected constant i32 0")
+  mod.verify()
+
+  // Back to DefaultVisibility omits visibility token in IR
+  for g in globals {
+    g.setVisibility(@IR.DefaultVisibility)
+    assert_eq(g.getVisibility(), @IR.DefaultVisibility)
+  }
+  inspect(fn_decl, content="declare dso_local void @ext_fn()\n")
+  inspect(gv_def, content="@def_var = dso_local global i32 0")
+  inspect(gc_def, content="@def_const = dso_local constant i32 0")
+  mod.verify()
+}
+
+///|
+test "GlobalValue linkonce_odr hidden combination verifies and prints" {
+  let context = @IR.Context::new()
+  let mod = context.addModule("linkonce_odr_hidden")
+  let i64_type = context.getInt64Ty()
+  let fn_type = context.getFunctionType(i64_type, [])
+
+  let f = mod.addFunction(fn_type, "_Ru0_test_fn")
+  let entry = f.addBasicBlock(name="entry")
+  let builder = context.createBuilder()
+  builder.setInsertPoint(entry)
+  builder.createRet(context.getConstInt64(7)) |> ignore
+  f.setLinkage(@IR.LinkOnceODRLinkage)
+  f.setVisibility(@IR.HiddenVisibility)
+
+  let gv = mod.addGlobalVariable(
+    i64_type,
+    "_Ru0_test_var",
+    initializer=context.getConstInt64(1),
+  )
+  gv.setLinkage(@IR.LinkOnceODRLinkage)
+  gv.setVisibility(@IR.HiddenVisibility)
+
+  let gc = mod.addGlobalConstant(
+    i64_type,
+    "_Ru0_test_desc",
+    context.getConstInt64(2),
+  )
+  gc.setLinkage(@IR.LinkOnceODRLinkage)
+  gc.setVisibility(@IR.HiddenVisibility)
+
+  assert_eq(f.getVisibility(), @IR.HiddenVisibility)
+  assert_eq(gv.getVisibility(), @IR.HiddenVisibility)
+  assert_eq(gc.getVisibility(), @IR.HiddenVisibility)
+
+  inspect(
+    f,
+    content=(
+      #|define linkonce_odr hidden i64 @_Ru0_test_fn() {
+      #|entry:
+      #|  ret i64 7
+      #|}
+      #|
+    ),
+  )
+  inspect(gv, content="@_Ru0_test_var = linkonce_odr hidden global i64 1")
+  inspect(gc, content="@_Ru0_test_desc = linkonce_odr hidden constant i64 2")
+  mod.verify()
+}
+
+///|
+test "GlobalValue visibility resets to default when switching to local linkage" {
+  let context = @IR.Context::new()
+  let i32_type = context.getInt32Ty()
+  let zero = context.getConstInt32(0)
+  let fn_type = context.getFunctionType(context.getVoidTy(), [])
+
+  for linkage in [@IR.InternalLinkage, @IR.PrivateLinkage] {
+    for vis in [@IR.HiddenVisibility, @IR.ProtectedVisibility] {
+      let mod = context.addModule("vis_reset_on_local")
+      let f = mod.addFunction(fn_type, "local_fn")
+      let builder = context.createBuilder()
+      builder.setInsertPoint(f.addBasicBlock(name="entry"))
+      builder.createRetVoid() |> ignore
+      let gv = mod.addGlobalVariable(i32_type, "local_gv", initializer=zero)
+      let gc = mod.addGlobalConstant(i32_type, "local_gc", zero)
+
+      let globals : Array[&@IR.GlobalValue] = [f, gv, gc]
+      for g in globals {
+        g.setVisibility(vis)
+        assert_eq(g.getVisibility(), vis)
+        g.setLinkage(linkage)
+        assert_eq(g.getVisibility(), @IR.DefaultVisibility)
+      }
+      assert_true(!f.to_string().contains("hidden"))
+      assert_true(!f.to_string().contains("protected"))
+      assert_true(!gv.to_string().contains("hidden"))
+      assert_true(!gv.to_string().contains("protected"))
+      assert_true(!gc.to_string().contains("hidden"))
+      assert_true(!gc.to_string().contains("protected"))
+      mod.verify()
+    }
+  }
+}
+
+///|
+test "GlobalValue visibility Eq and Debug" {
+  assert_eq(@IR.DefaultVisibility, @IR.DefaultVisibility)
+  assert_eq(@IR.HiddenVisibility, @IR.HiddenVisibility)
+  assert_eq(@IR.ProtectedVisibility, @IR.ProtectedVisibility)
+  assert_true(@IR.DefaultVisibility != @IR.HiddenVisibility)
+  assert_true(@IR.HiddenVisibility != @IR.ProtectedVisibility)
+  assert_true(@IR.DefaultVisibility != @IR.ProtectedVisibility)
+  debug_inspect(@IR.DefaultVisibility, content="DefaultVisibility")
+  debug_inspect(@IR.HiddenVisibility, content="HiddenVisibility")
+  debug_inspect(@IR.ProtectedVisibility, content="ProtectedVisibility")
+}
+
+///|
+test "GlobalValue declaration with local linkage and visibility fails verification" {
+  let context = @IR.Context::new()
+  let mod = context.addModule("decl_local_vis")
+  let fn_type = context.getFunctionType(context.getVoidTy(), [])
+  let f = mod.addFunction(fn_type, "decl_only")
+  f.setLinkage(@IR.InternalLinkage)
+  f.setVisibility(@IR.HiddenVisibility)
+  try mod.verify() catch {
+    @IR.VerificationError(message) =>
+      assert_true(
+        message.contains("doesn't have external or weak linkage"),
+        msg="unexpected verifier message: \{message}",
+      )
+  } noraise {
+    _ => fail("expected verifier error for local-linkage declaration")
+  }
 }

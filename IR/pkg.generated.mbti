@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn debugMetadataVersion() -> UInt
+pub fn debugMetadataVersion() -> UInt32
 
 // Errors
 pub suberror BasicBlockHasNoParentError {
@@ -22,7 +22,7 @@ pub suberror BuilderError {
 }
 
 pub suberror CallingConvError {
-  InvalidID(UInt)
+  InvalidID(UInt32)
 }
 
 pub suberror DataLayoutError {
@@ -103,18 +103,20 @@ pub enum AbstractTypeEnum {
   FunctionType(FunctionType)
 }
 
-pub struct AddressSpace(UInt) derive(Default, Eq, Hash)
+#derive(Default, Eq, Hash)
+pub struct AddressSpace(UInt32)
 pub fn AddressSpace::default() -> Self
 pub fn AddressSpace::equal(Self, Self) -> Bool
-pub fn AddressSpace::hash(Self) -> Int
+pub fn AddressSpace::hash(Self) -> Int32
 pub fn AddressSpace::hash_combine(Self, Hasher) -> Unit
-pub fn AddressSpace::new(UInt) -> Self
+pub fn AddressSpace::new(UInt32) -> Self
 pub fn AddressSpace::not_equal(Self, Self) -> Bool
 
+#derive(Eq)
 pub enum AggregateTypeEnum {
   StructType(StructType)
   ArrayType(ArrayType)
-} derive(Eq)
+}
 pub fn AggregateTypeEnum::asTypeClass(Self) -> &Type
 pub fn AggregateTypeEnum::equal(Self, Self) -> Bool
 pub fn AggregateTypeEnum::not_equal(Self, Self) -> Bool
@@ -131,7 +133,7 @@ pub fn AllocaInst::getAllocatedType(Self) -> &Type
 pub fn AllocaInst::getContext(Self) -> Context
 pub fn AllocaInst::getDebugLoc(Self) -> DILocation?
 pub fn AllocaInst::getNextInst(Self) -> &Instruction?
-pub fn AllocaInst::getNumArgOperands(Self) -> Int
+pub fn AllocaInst::getNumArgOperands(Self) -> Int32
 pub fn AllocaInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn AllocaInst::getPrevInst(Self) -> &Instruction?
 pub fn AllocaInst::getType(Self) -> &Type
@@ -170,14 +172,15 @@ pub fn Argument::tryAsConstantEnum(Self) -> ConstantEnum?
 pub impl Value for Argument
 pub impl Show for Argument
 
+#derive(Eq)
 pub struct ArrayType {
   // private fields
-} derive(Eq)
+}
 pub fn ArrayType::asAggregateTypeEnum(Self) -> AggregateTypeEnum
 pub fn ArrayType::asTypeEnum(Self) -> TypeEnum
 pub fn ArrayType::equal(Self, Self) -> Bool
 pub fn ArrayType::getContext(Self) -> Context
-pub fn ArrayType::getElementCount(Self) -> Int
+pub fn ArrayType::getElementCount(Self) -> Int32
 pub fn ArrayType::getElementType(Self) -> &Type
 pub fn ArrayType::getScalarType(Self) -> &Type
 pub fn ArrayType::is16bitFPTy(Self) -> Bool
@@ -213,16 +216,17 @@ pub impl AggregateType for ArrayType
 pub impl Type for ArrayType
 pub impl Show for ArrayType
 
+#derive(Eq)
 pub struct BFloatType {
   // private fields
-} derive(Eq)
+}
 pub fn BFloatType::asFPTypeEnum(Self) -> FPTypeEnum
 pub fn BFloatType::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 pub fn BFloatType::asTypeEnum(Self) -> TypeEnum
 pub fn BFloatType::equal(Self, Self) -> Bool
-pub fn BFloatType::getBitWidth(Self) -> Int
+pub fn BFloatType::getBitWidth(Self) -> Int32
 pub fn BFloatType::getContext(Self) -> Context
-pub fn BFloatType::getFPMantissaWidth(Self) -> UInt
+pub fn BFloatType::getFPMantissaWidth(Self) -> UInt32
 pub fn BFloatType::getScalarType(Self) -> &Type
 pub fn BFloatType::is16bitFPTy(Self) -> Bool
 pub fn BFloatType::isAggregateType(Self) -> Bool
@@ -298,7 +302,7 @@ pub fn BinaryInst::eraseFromParent(Self) -> Unit
 pub fn BinaryInst::getContext(Self) -> Context
 pub fn BinaryInst::getDebugLoc(Self) -> DILocation?
 pub fn BinaryInst::getNextInst(Self) -> &Instruction?
-pub fn BinaryInst::getNumArgOperands(Self) -> Int
+pub fn BinaryInst::getNumArgOperands(Self) -> Int32
 pub fn BinaryInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn BinaryInst::getPrevInst(Self) -> &Instruction?
 pub fn BinaryInst::getType(Self) -> &Type
@@ -326,11 +330,11 @@ pub fn BranchInst::eraseFromParent(Self) -> Unit
 pub fn BranchInst::getContext(Self) -> Context
 pub fn BranchInst::getDebugLoc(Self) -> DILocation?
 pub fn BranchInst::getNextInst(Self) -> &Instruction?
-pub fn BranchInst::getNumArgOperands(Self) -> Int
-pub fn BranchInst::getNumSuccessors(Self) -> Int
+pub fn BranchInst::getNumArgOperands(Self) -> Int32
+pub fn BranchInst::getNumSuccessors(Self) -> Int32
 pub fn BranchInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn BranchInst::getPrevInst(Self) -> &Instruction?
-pub fn BranchInst::getSuccessor(Self, Int) -> BasicBlock?
+pub fn BranchInst::getSuccessor(Self, Int32) -> BasicBlock?
 pub fn BranchInst::getType(Self) -> &Type
 pub fn BranchInst::getValueName(Self) -> String? raise StringError
 pub fn BranchInst::isConditional(Self) -> Bool
@@ -341,7 +345,7 @@ pub fn BranchInst::replaceAllUsesWith(Self, &Value) -> Unit
 pub fn BranchInst::setCondition(Self, &Value, loc~ : SourceLoc) -> Unit raise
 pub fn BranchInst::setDebugLoc(Self, DILocation?) -> Unit raise DebugInfoError
 #callsite(autofill(loc))
-pub fn BranchInst::setSuccessor(Self, Int, BasicBlock, loc~ : SourceLoc) -> Unit raise
+pub fn BranchInst::setSuccessor(Self, Int32, BasicBlock, loc~ : SourceLoc) -> Unit raise
 pub fn BranchInst::setValueName(Self, String) -> Unit raise StringError
 pub fn BranchInst::to_string(Self) -> String
 pub fn BranchInst::tryAsConstant(Self) -> &Constant?
@@ -356,7 +360,7 @@ pub struct CallInst {
 }
 pub fn CallInst::addFnAttr(Self, FnAttr) -> Unit
 pub fn CallInst::addFnStringAttr(Self, String, value? : String) -> Unit
-pub fn CallInst::addParamAttr(Self, Int, ParamAttr) -> Unit raise IndexOutOfBounds
+pub fn CallInst::addParamAttr(Self, Int32, ParamAttr) -> Unit raise IndexOutOfBounds
 pub fn CallInst::addRetAttr(Self, RetAttr) -> Unit
 pub fn CallInst::asInsertPtEnum(Self) -> InsertPointEnum
 pub fn CallInst::asInstEnum(Self) -> InstructionEnum
@@ -367,7 +371,7 @@ pub fn CallInst::getContext(Self) -> Context
 pub fn CallInst::getDebugLoc(Self) -> DILocation?
 pub fn CallInst::getFnStringAttr(Self, String) -> String? raise StringError
 pub fn CallInst::getNextInst(Self) -> &Instruction?
-pub fn CallInst::getNumArgOperands(Self) -> Int
+pub fn CallInst::getNumArgOperands(Self) -> Int32
 pub fn CallInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn CallInst::getPrevInst(Self) -> &Instruction?
 pub fn CallInst::getTailCallKind(Self) -> TailCallKind
@@ -378,7 +382,7 @@ pub fn CallInst::output(Self, &Logger) -> Unit
 pub fn CallInst::removeFnAttr(Self, FnAttr) -> Unit
 pub fn CallInst::removeFnStringAttr(Self, String) -> Unit
 pub fn CallInst::removeFromParent(Self) -> Unit
-pub fn CallInst::removeParamAttr(Self, Int, ParamAttr) -> Unit raise IndexOutOfBounds
+pub fn CallInst::removeParamAttr(Self, Int32, ParamAttr) -> Unit raise IndexOutOfBounds
 pub fn CallInst::removeRetAttr(Self, RetAttr) -> Unit
 pub fn CallInst::removeTailCall(Self) -> Unit
 pub fn CallInst::replaceAllUsesWith(Self, &Value) -> Unit
@@ -395,12 +399,13 @@ pub impl Instruction for CallInst
 pub impl Value for CallInst
 pub impl Show for CallInst
 
+#derive(Eq)
 pub(all) enum CallingConv {
   C
   Fast
   Cold
-  Other(UInt)
-} derive(Eq)
+  Other(UInt32)
+}
 pub fn CallingConv::equal(Self, Self) -> Bool
 pub fn CallingConv::not_equal(Self, Self) -> Bool
 
@@ -414,7 +419,7 @@ pub fn CastInst::eraseFromParent(Self) -> Unit
 pub fn CastInst::getContext(Self) -> Context
 pub fn CastInst::getDebugLoc(Self) -> DILocation?
 pub fn CastInst::getNextInst(Self) -> &Instruction?
-pub fn CastInst::getNumArgOperands(Self) -> Int
+pub fn CastInst::getNumArgOperands(Self) -> Int32
 pub fn CastInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn CastInst::getPrevInst(Self) -> &Instruction?
 pub fn CastInst::getType(Self) -> &Type
@@ -531,9 +536,9 @@ pub fn ConstantInt::getValueName(Self) -> String? raise StringError
 pub fn ConstantInt::output(Self, &Logger) -> Unit
 pub fn ConstantInt::replaceAllUsesWith(Self, &Value) -> Unit
 pub fn ConstantInt::setValueName(Self, String) -> Unit raise StringError
-pub fn ConstantInt::to_int(Self) -> Int
+pub fn ConstantInt::to_int(Self) -> Int32
 pub fn ConstantInt::to_string(Self) -> String
-pub fn ConstantInt::to_uint(Self) -> UInt
+pub fn ConstantInt::to_uint(Self) -> UInt32
 pub fn ConstantInt::tryAsConstant(Self) -> &Constant?
 pub fn ConstantInt::tryAsConstantEnum(Self) -> ConstantEnum?
 pub impl Constant for ConstantInt
@@ -599,9 +604,9 @@ pub struct Context {
 }
 pub fn Context::addModule(Self, String) -> Module raise StringError
 pub fn Context::createBuilder(Self) -> IRBuilder
-pub fn Context::createDebugLocation(Self, UInt, UInt, &DILocalScope, inlinedAt? : DILocation) -> DILocation raise DebugInfoError
+pub fn Context::createDebugLocation(Self, UInt32, UInt32, &DILocalScope, inlinedAt? : DILocation) -> DILocation raise DebugInfoError
 pub fn Context::equal(Self, Self) -> Bool
-pub fn Context::getArrayType(Self, &Type, Int) -> ArrayType
+pub fn Context::getArrayType(Self, &Type, Int32) -> ArrayType
 pub fn Context::getBFloatTy(Self) -> BFloatType
 pub fn Context::getConstArray(Self, &Type, Array[&Constant]) -> ConstantArray raise
 pub fn Context::getConstBytes(Self, Bytes, nullTerminate? : Bool) -> ConstantArray
@@ -609,24 +614,24 @@ pub fn Context::getConstDouble(Self, Double) -> ConstantFP
 pub fn Context::getConstFalse(Self) -> ConstantInt
 pub fn Context::getConstFloat(Self, Float) -> ConstantFP
 pub fn Context::getConstGEP(Self, &Constant, &Type, Array[&Constant], inbounds? : Bool) -> &Constant raise
-pub fn Context::getConstInt16(Self, Int) -> ConstantInt
-pub fn Context::getConstInt32(Self, Int) -> ConstantInt
+pub fn Context::getConstInt16(Self, Int32) -> ConstantInt
+pub fn Context::getConstInt32(Self, Int32) -> ConstantInt
 pub fn Context::getConstInt64(Self, Int64) -> ConstantInt
-pub fn Context::getConstInt8(Self, Int) -> ConstantInt
+pub fn Context::getConstInt8(Self, Int32) -> ConstantInt
 pub fn Context::getConstPointerNull(Self, &Type) -> ConstantPointerNull
 pub fn Context::getConstStruct(Self, Array[&Constant], isPacked? : Bool) -> ConstantStruct raise
 pub fn Context::getConstTrue(Self) -> ConstantInt
 pub fn Context::getConstUInt16(Self, UInt16) -> ConstantInt
-pub fn Context::getConstUInt32(Self, UInt) -> ConstantInt
+pub fn Context::getConstUInt32(Self, UInt32) -> ConstantInt
 pub fn Context::getConstUInt64(Self, UInt64) -> ConstantInt
-pub fn Context::getConstUInt8(Self, Int) -> ConstantInt
+pub fn Context::getConstUInt8(Self, Int32) -> ConstantInt
 pub fn Context::getConstVector(Self, Array[&Constant]) -> ConstantVector raise
 pub fn Context::getConstZeroDouble(Self, isNegative~ : Bool) -> ConstantFP
 pub fn Context::getConstZeroFloat(Self, isNegative~ : Bool) -> ConstantFP
 pub fn Context::getConstantAsMetadata(Self, ConstantInt) -> Metadata raise DebugInfoError
 pub fn Context::getDoubleTy(Self) -> DoubleType
 pub fn Context::getFP128Ty(Self) -> FP128Type
-pub fn[T : Type] Context::getFixedVectorType(Self, T, Int) -> VectorType
+pub fn[T : Type] Context::getFixedVectorType(Self, T, Int32) -> VectorType
 pub fn Context::getFloatTy(Self) -> FloatType
 pub fn Context::getFunctionType(Self, &Type, Array[&Type], isVarArg? : Bool) -> FunctionType
 pub fn Context::getHalfTy(Self) -> HalfType
@@ -641,7 +646,7 @@ pub fn Context::getMetadataTy(Self) -> MetadataType
 pub fn Context::getOpaqueStructType(Self, String) -> StructType raise StringError
 pub fn Context::getPoision(Self, &Type) -> PoisonValue
 pub fn Context::getPtrTy(Self, addressSpace? : AddressSpace) -> PointerType
-pub fn Context::getScalableVectorType(Self, &Type, UInt) -> ScalableVectorType
+pub fn Context::getScalableVectorType(Self, &Type, UInt32) -> ScalableVectorType
 pub fn Context::getStructType(Self, Array[&Type], isPacked? : Bool, name? : String) -> StructType raise StringError
 pub fn Context::getStructTypeByName(Self, String) -> StructType?
 pub fn Context::getTokenTy(Self) -> TokenType
@@ -655,10 +660,10 @@ pub struct DIBuilder {
   // private fields
 }
 pub fn DIBuilder::createBasicType(Self, String, UInt64, DWARFTypeEncoding, flags? : DIFlags) -> DIType raise DebugInfoError
-pub fn DIBuilder::createCompileUnit(Self, DWARFSourceLanguage, DIFile, String, isOptimized? : Bool, flags? : String, runtimeVersion? : UInt, emissionKind? : DebugEmissionKind, splitName? : String, dwoId? : UInt, splitDebugInlining? : Bool, debugInfoForProfiling? : Bool, sysroot? : String, sdk? : String) -> DICompileUnit raise DebugInfoError
+pub fn DIBuilder::createCompileUnit(Self, DWARFSourceLanguage, DIFile, String, isOptimized? : Bool, flags? : String, runtimeVersion? : UInt32, emissionKind? : DebugEmissionKind, splitName? : String, dwoId? : UInt32, splitDebugInlining? : Bool, debugInfoForProfiling? : Bool, sysroot? : String, sdk? : String) -> DICompileUnit raise DebugInfoError
 pub fn DIBuilder::createFile(Self, String, String) -> DIFile raise DebugInfoError
-pub fn DIBuilder::createFunction(Self, &DIScope, String, String, DIFile, UInt, DISubroutineType, isLocalToUnit? : Bool, isDefinition? : Bool, scopeLine? : UInt, flags? : DIFlags, isOptimized? : Bool) -> DISubprogram raise DebugInfoError
-pub fn DIBuilder::createLexicalBlock(Self, &DILocalScope, DIFile, UInt, UInt) -> DILexicalBlock raise DebugInfoError
+pub fn DIBuilder::createFunction(Self, &DIScope, String, String, DIFile, UInt32, DISubroutineType, isLocalToUnit? : Bool, isDefinition? : Bool, scopeLine? : UInt32, flags? : DIFlags, isOptimized? : Bool) -> DISubprogram raise DebugInfoError
+pub fn DIBuilder::createLexicalBlock(Self, &DILocalScope, DIFile, UInt32, UInt32) -> DILexicalBlock raise DebugInfoError
 pub fn DIBuilder::createSubroutineType(Self, DIFile, Array[DIType?], flags? : DIFlags) -> DISubroutineType raise DebugInfoError
 pub fn DIBuilder::finalize(Self) -> Unit
 pub fn DIBuilder::finalizeSubprogram(Self, DISubprogram) -> Unit raise DebugInfoError
@@ -688,6 +693,7 @@ pub fn DIFile::not_equal(Self, Self) -> Bool
 pub impl DIScope for DIFile
 pub impl Eq for DIFile
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DIFlag {
   FwdDecl
   AppleBlock
@@ -708,14 +714,15 @@ pub(all) enum DIFlag {
   NonTrivial
   BigEndian
   LittleEndian
-} derive(Eq, @debug.Debug)
+}
 pub fn DIFlag::equal(Self, Self) -> Bool
 pub fn DIFlag::not_equal(Self, Self) -> Bool
 pub fn DIFlag::to_repr(Self) -> @debug.Repr
 
+#derive(Eq)
 pub struct DIFlags {
   // private fields
-} derive(Eq)
+}
 pub fn DIFlags::contains(Self, DIFlag) -> Bool
 pub fn DIFlags::default() -> Self
 pub fn DIFlags::equal(Self, Self) -> Bool
@@ -746,9 +753,9 @@ pub struct DILocation {
   // private fields
 }
 pub fn DILocation::equal(Self, Self) -> Bool
-pub fn DILocation::getColumn(Self) -> UInt
+pub fn DILocation::getColumn(Self) -> UInt32
 pub fn DILocation::getInlinedAt(Self) -> Self?
-pub fn DILocation::getLine(Self) -> UInt
+pub fn DILocation::getLine(Self) -> UInt32
 pub fn DILocation::getScope(Self) -> &DILocalScope?
 pub fn DILocation::not_equal(Self, Self) -> Bool
 pub impl Eq for DILocation
@@ -767,7 +774,7 @@ pub fn DISubprogram::asDILocalScopeEnum(Self) -> DILocalScopeEnum
 pub fn DISubprogram::asDIScopeEnum(Self) -> DIScopeEnum
 pub fn DISubprogram::equal(Self, Self) -> Bool
 pub fn DISubprogram::getFile(Self) -> DIFile?
-pub fn DISubprogram::getLine(Self) -> UInt
+pub fn DISubprogram::getLine(Self) -> UInt32
 pub fn DISubprogram::not_equal(Self, Self) -> Bool
 pub impl DILocalScope for DISubprogram
 pub impl DIScope for DISubprogram
@@ -787,6 +794,7 @@ pub fn DIType::equal(Self, Self) -> Bool
 pub fn DIType::not_equal(Self, Self) -> Bool
 pub impl Eq for DIType
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DWARFSourceLanguage {
   C89
   C
@@ -809,11 +817,12 @@ pub(all) enum DWARFSourceLanguage {
   Zig
   Mojo
   Assembly
-} derive(Eq, @debug.Debug)
+}
 pub fn DWARFSourceLanguage::equal(Self, Self) -> Bool
 pub fn DWARFSourceLanguage::not_equal(Self, Self) -> Bool
 pub fn DWARFSourceLanguage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DWARFTypeEncoding {
   Address
   Boolean
@@ -823,7 +832,7 @@ pub(all) enum DWARFTypeEncoding {
   Unsigned
   UnsignedChar
   UTF
-} derive(Eq, @debug.Debug)
+}
 pub fn DWARFTypeEncoding::equal(Self, Self) -> Bool
 pub fn DWARFTypeEncoding::not_equal(Self, Self) -> Bool
 pub fn DWARFTypeEncoding::to_repr(Self) -> @debug.Repr
@@ -831,32 +840,34 @@ pub fn DWARFTypeEncoding::to_repr(Self) -> @debug.Repr
 pub struct DataLayout {
   // private fields
 }
-pub fn DataLayout::getElementOffset(Self, StructType, Int) -> Int raise
-pub fn DataLayout::getTypeAlignment(Self, &Type) -> Int
-pub fn DataLayout::getTypeAllocSize(Self, &Type) -> Int
-pub fn DataLayout::getTypeSizeInBits(Self, &Type) -> Int
-pub fn DataLayout::getTypeStoreSize(Self, &Type) -> Int
+pub fn DataLayout::getElementOffset(Self, StructType, Int32) -> Int32 raise
+pub fn DataLayout::getTypeAlignment(Self, &Type) -> Int32
+pub fn DataLayout::getTypeAllocSize(Self, &Type) -> Int32
+pub fn DataLayout::getTypeSizeInBits(Self, &Type) -> Int32
+pub fn DataLayout::getTypeStoreSize(Self, &Type) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DebugEmissionKind {
   NoDebug
   FullDebug
   LineTablesOnly
   DebugDirectivesOnly
-} derive(Eq, @debug.Debug)
+}
 pub fn DebugEmissionKind::equal(Self, Self) -> Bool
 pub fn DebugEmissionKind::not_equal(Self, Self) -> Bool
 pub fn DebugEmissionKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq)
 pub struct DoubleType {
   // private fields
-} derive(Eq)
+}
 pub fn DoubleType::asFPTypeEnum(Self) -> FPTypeEnum
 pub fn DoubleType::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 pub fn DoubleType::asTypeEnum(Self) -> TypeEnum
 pub fn DoubleType::equal(Self, Self) -> Bool
-pub fn DoubleType::getBitWidth(Self) -> Int
+pub fn DoubleType::getBitWidth(Self) -> Int32
 pub fn DoubleType::getContext(Self) -> Context
-pub fn DoubleType::getFPMantissaWidth(Self) -> UInt
+pub fn DoubleType::getFPMantissaWidth(Self) -> UInt32
 pub fn DoubleType::getScalarType(Self) -> &Type
 pub fn DoubleType::is16bitFPTy(Self) -> Bool
 pub fn DoubleType::isAggregateType(Self) -> Bool
@@ -902,7 +913,7 @@ pub fn ExtractValueInst::eraseFromParent(Self) -> Unit
 pub fn ExtractValueInst::getContext(Self) -> Context
 pub fn ExtractValueInst::getDebugLoc(Self) -> DILocation?
 pub fn ExtractValueInst::getNextInst(Self) -> &Instruction?
-pub fn ExtractValueInst::getNumArgOperands(Self) -> Int
+pub fn ExtractValueInst::getNumArgOperands(Self) -> Int32
 pub fn ExtractValueInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn ExtractValueInst::getPrevInst(Self) -> &Instruction?
 pub fn ExtractValueInst::getType(Self) -> &Type
@@ -930,7 +941,7 @@ pub fn FCmpInst::eraseFromParent(Self) -> Unit
 pub fn FCmpInst::getContext(Self) -> Context
 pub fn FCmpInst::getDebugLoc(Self) -> DILocation?
 pub fn FCmpInst::getNextInst(Self) -> &Instruction?
-pub fn FCmpInst::getNumArgOperands(Self) -> Int
+pub fn FCmpInst::getNumArgOperands(Self) -> Int32
 pub fn FCmpInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn FCmpInst::getPredicate(Self) -> FloatPredicate
 pub fn FCmpInst::getPrevInst(Self) -> &Instruction?
@@ -949,16 +960,17 @@ pub impl Instruction for FCmpInst
 pub impl Value for FCmpInst
 pub impl Show for FCmpInst
 
+#derive(Eq)
 pub struct FP128Type {
   // private fields
-} derive(Eq)
+}
 pub fn FP128Type::asFPTypeEnum(Self) -> FPTypeEnum
 pub fn FP128Type::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 pub fn FP128Type::asTypeEnum(Self) -> TypeEnum
 pub fn FP128Type::equal(Self, Self) -> Bool
-pub fn FP128Type::getBitWidth(Self) -> Int
+pub fn FP128Type::getBitWidth(Self) -> Int32
 pub fn FP128Type::getContext(Self) -> Context
-pub fn FP128Type::getFPMantissaWidth(Self) -> UInt
+pub fn FP128Type::getFPMantissaWidth(Self) -> UInt32
 pub fn FP128Type::getScalarType(Self) -> &Type
 pub fn FP128Type::is16bitFPTy(Self) -> Bool
 pub fn FP128Type::isAggregateType(Self) -> Bool
@@ -994,16 +1006,17 @@ pub impl PrimitiveType for FP128Type
 pub impl Type for FP128Type
 pub impl Show for FP128Type
 
+#derive(Eq)
 pub enum FPTypeEnum {
   HalfType(HalfType)
   BFloatType(BFloatType)
   FloatType(FloatType)
   DoubleType(DoubleType)
   FP128Type(FP128Type)
-} derive(Eq)
+}
 pub fn FPTypeEnum::asTypeClass(Self) -> &Type
 pub fn FPTypeEnum::equal(Self, Self) -> Bool
-pub fn FPTypeEnum::getFPMantissaWidth(Self) -> UInt
+pub fn FPTypeEnum::getFPMantissaWidth(Self) -> UInt32
 pub fn FPTypeEnum::not_equal(Self, Self) -> Bool
 
 pub(all) enum FastMathFlags {
@@ -1035,16 +1048,17 @@ pub(all) enum FloatPredicate {
   False
 }
 
+#derive(Eq)
 pub struct FloatType {
   // private fields
-} derive(Eq)
+}
 pub fn FloatType::asFPTypeEnum(Self) -> FPTypeEnum
 pub fn FloatType::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 pub fn FloatType::asTypeEnum(Self) -> TypeEnum
 pub fn FloatType::equal(Self, Self) -> Bool
-pub fn FloatType::getBitWidth(Self) -> Int
+pub fn FloatType::getBitWidth(Self) -> Int32
 pub fn FloatType::getContext(Self) -> Context
-pub fn FloatType::getFPMantissaWidth(Self) -> UInt
+pub fn FloatType::getFPMantissaWidth(Self) -> UInt32
 pub fn FloatType::getScalarType(Self) -> &Type
 pub fn FloatType::is16bitFPTy(Self) -> Bool
 pub fn FloatType::isAggregateType(Self) -> Bool
@@ -1080,6 +1094,7 @@ pub impl PrimitiveType for FloatType
 pub impl Type for FloatType
 pub impl Show for FloatType
 
+#derive(Eq)
 pub(all) enum FnAttr {
   AllocAlign
   AllocaPtr
@@ -1091,9 +1106,9 @@ pub(all) enum FnAttr {
   NoReturn
   NoInline
   NoAlias
-  AllocSize(Int)
+  AllocSize(Int32)
   UWTable(UWTableKind)
-} derive(Eq)
+}
 pub fn FnAttr::equal(Self, Self) -> Bool
 pub fn FnAttr::not_equal(Self, Self) -> Bool
 
@@ -1107,8 +1122,8 @@ pub fn Function::addRetAttr(Self, RetAttr) -> Unit
 pub fn Function::asConstantEnum(Self) -> ConstantEnum
 pub fn Function::asGlobalEnum(Self) -> GlobalEnum
 pub fn Function::asValueEnum(Self) -> ValueEnum
-pub fn Function::countFnAttrs(Self) -> Int
-pub fn Function::getArg(Self, Int) -> Argument?
+pub fn Function::countFnAttrs(Self) -> Int32
+pub fn Function::getArg(Self, Int32) -> Argument?
 pub fn Function::getArgs(Self) -> Array[Argument]
 pub fn Function::getBasicBlocks(Self) -> Array[BasicBlock]
 pub fn Function::getCallingConv(Self) -> CallingConv
@@ -1116,12 +1131,13 @@ pub fn Function::getContext(Self) -> Context
 pub fn Function::getFnStringAttr(Self, String) -> String? raise StringError
 pub fn Function::getLinkage(Self) -> Linkage
 pub fn Function::getName(Self) -> String? raise StringError
-pub fn Function::getNumArgs(Self) -> Int
-pub fn Function::getNumBasicBlocks(Self) -> Int
+pub fn Function::getNumArgs(Self) -> Int32
+pub fn Function::getNumBasicBlocks(Self) -> Int32
 pub fn Function::getSubprogram(Self) -> DISubprogram?
 pub fn Function::getType(Self) -> FunctionType
 pub fn Function::getUnnamedAddr(Self) -> UnnamedAddr
 pub fn Function::getValueName(Self) -> String? raise StringError
+pub fn Function::getVisibility(Self) -> Visibility
 pub fn Function::output(Self, &Logger) -> Unit
 pub fn Function::removeFnAttr(Self, FnAttr) -> Unit
 pub fn Function::removeFnStringAttr(Self, String) -> Unit
@@ -1134,6 +1150,7 @@ pub fn Function::setName(Self, String) -> Unit raise StringError
 pub fn Function::setSubprogram(Self, DISubprogram) -> Unit raise DebugInfoError
 pub fn Function::setUnnamedAddr(Self, UnnamedAddr) -> Unit
 pub fn Function::setValueName(Self, String) -> Unit raise StringError
+pub fn Function::setVisibility(Self, Visibility) -> Unit
 pub fn Function::to_string(Self) -> String
 pub fn Function::tryAsConstant(Self) -> &Constant?
 pub fn Function::tryAsConstantEnum(Self) -> ConstantEnum?
@@ -1142,15 +1159,16 @@ pub impl GlobalValue for Function
 pub impl Value for Function
 pub impl Show for Function
 
+#derive(Eq)
 pub struct FunctionType {
   // private fields
-} derive(Eq)
+}
 pub fn FunctionType::asAbstractTypeEnum(Self) -> AbstractTypeEnum
 pub fn FunctionType::asTypeEnum(Self) -> TypeEnum
 pub fn FunctionType::equal(Self, Self) -> Bool
 pub fn FunctionType::getContext(Self) -> Context
-pub fn FunctionType::getNumParams(Self) -> Int
-pub fn FunctionType::getParamType(Self, Int) -> &Type?
+pub fn FunctionType::getNumParams(Self) -> Int32
+pub fn FunctionType::getParamType(Self, Int32) -> &Type?
 pub fn FunctionType::getParamTypes(Self) -> Array[&Type]
 pub fn FunctionType::getReturnType(Self) -> &Type
 pub fn FunctionType::getScalarType(Self) -> &Type
@@ -1171,7 +1189,7 @@ pub fn FunctionType::isSized(Self) -> Bool
 pub fn FunctionType::isValidGEPType(Self) -> Bool
 pub fn FunctionType::isVarArg(Self) -> Bool
 pub fn FunctionType::not_equal(Self, Self) -> Bool
-pub fn FunctionType::numOfParams(Self) -> Int
+pub fn FunctionType::numOfParams(Self) -> Int32
 pub fn FunctionType::output(Self, &Logger) -> Unit
 pub fn FunctionType::params(Self) -> Array[&Type]
 pub fn FunctionType::sizeOf(Self) -> &Value?
@@ -1200,7 +1218,7 @@ pub fn GetElementPtrInst::eraseFromParent(Self) -> Unit
 pub fn GetElementPtrInst::getContext(Self) -> Context
 pub fn GetElementPtrInst::getDebugLoc(Self) -> DILocation?
 pub fn GetElementPtrInst::getNextInst(Self) -> &Instruction?
-pub fn GetElementPtrInst::getNumArgOperands(Self) -> Int
+pub fn GetElementPtrInst::getNumArgOperands(Self) -> Int32
 pub fn GetElementPtrInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn GetElementPtrInst::getPrevInst(Self) -> &Instruction?
 pub fn GetElementPtrInst::getSourceElementType(Self) -> &Type
@@ -1228,20 +1246,22 @@ pub struct GlobalConstant {
 pub fn GlobalConstant::asConstantEnum(Self) -> ConstantEnum
 pub fn GlobalConstant::asGlobalEnum(Self) -> GlobalEnum
 pub fn GlobalConstant::asValueEnum(Self) -> ValueEnum
-pub fn GlobalConstant::getAlignment(Self) -> Int
+pub fn GlobalConstant::getAlignment(Self) -> Int32
 pub fn GlobalConstant::getContext(Self) -> Context
 pub fn GlobalConstant::getLinkage(Self) -> Linkage
 pub fn GlobalConstant::getType(Self) -> &Type
 pub fn GlobalConstant::getUnnamedAddr(Self) -> UnnamedAddr
 pub fn GlobalConstant::getValueName(Self) -> String? raise StringError
+pub fn GlobalConstant::getVisibility(Self) -> Visibility
 pub fn GlobalConstant::output(Self, &Logger) -> Unit
 pub fn GlobalConstant::removeUnnamedAddr(Self) -> Unit
 pub fn GlobalConstant::replaceAllUsesWith(Self, &Value) -> Unit
-pub fn GlobalConstant::setAlignment(Self, Int) -> Unit raise BuilderError
+pub fn GlobalConstant::setAlignment(Self, Int32) -> Unit raise BuilderError
 pub fn GlobalConstant::setInitializer(Self, &Constant) -> Unit raise
 pub fn GlobalConstant::setLinkage(Self, Linkage) -> Unit
 pub fn GlobalConstant::setUnnamedAddr(Self, UnnamedAddr) -> Unit
 pub fn GlobalConstant::setValueName(Self, String) -> Unit raise StringError
+pub fn GlobalConstant::setVisibility(Self, Visibility) -> Unit
 pub fn GlobalConstant::to_string(Self) -> String
 pub fn GlobalConstant::tryAsConstant(Self) -> &Constant?
 pub fn GlobalConstant::tryAsConstantEnum(Self) -> ConstantEnum?
@@ -1262,19 +1282,21 @@ pub struct GlobalVariable {
 pub fn GlobalVariable::asConstantEnum(Self) -> ConstantEnum
 pub fn GlobalVariable::asGlobalEnum(Self) -> GlobalEnum
 pub fn GlobalVariable::asValueEnum(Self) -> ValueEnum
-pub fn GlobalVariable::getAlignment(Self) -> Int
+pub fn GlobalVariable::getAlignment(Self) -> Int32
 pub fn GlobalVariable::getContext(Self) -> Context
 pub fn GlobalVariable::getLinkage(Self) -> Linkage
 pub fn GlobalVariable::getType(Self) -> &Type
 pub fn GlobalVariable::getUnnamedAddr(Self) -> UnnamedAddr
 pub fn GlobalVariable::getValueName(Self) -> String? raise StringError
+pub fn GlobalVariable::getVisibility(Self) -> Visibility
 pub fn GlobalVariable::output(Self, &Logger) -> Unit
 pub fn GlobalVariable::removeUnnamedAddr(Self) -> Unit
 pub fn GlobalVariable::replaceAllUsesWith(Self, &Value) -> Unit
-pub fn GlobalVariable::setAlignment(Self, Int) -> Unit raise BuilderError
+pub fn GlobalVariable::setAlignment(Self, Int32) -> Unit raise BuilderError
 pub fn GlobalVariable::setLinkage(Self, Linkage) -> Unit
 pub fn GlobalVariable::setUnnamedAddr(Self, UnnamedAddr) -> Unit
 pub fn GlobalVariable::setValueName(Self, String) -> Unit raise StringError
+pub fn GlobalVariable::setVisibility(Self, Visibility) -> Unit
 pub fn GlobalVariable::to_string(Self) -> String
 pub fn GlobalVariable::tryAsConstant(Self) -> &Constant?
 pub fn GlobalVariable::tryAsConstantEnum(Self) -> ConstantEnum?
@@ -1283,16 +1305,17 @@ pub impl GlobalValue for GlobalVariable
 pub impl Value for GlobalVariable
 pub impl Show for GlobalVariable
 
+#derive(Eq)
 pub struct HalfType {
   // private fields
-} derive(Eq)
+}
 pub fn HalfType::asFPTypeEnum(Self) -> FPTypeEnum
 pub fn HalfType::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 pub fn HalfType::asTypeEnum(Self) -> TypeEnum
 pub fn HalfType::equal(Self, Self) -> Bool
-pub fn HalfType::getBitWidth(Self) -> Int
+pub fn HalfType::getBitWidth(Self) -> Int32
 pub fn HalfType::getContext(Self) -> Context
-pub fn HalfType::getFPMantissaWidth(Self) -> UInt
+pub fn HalfType::getFPMantissaWidth(Self) -> UInt32
 pub fn HalfType::getScalarType(Self) -> &Type
 pub fn HalfType::is16bitFPTy(Self) -> Bool
 pub fn HalfType::isAggregateType(Self) -> Bool
@@ -1338,7 +1361,7 @@ pub fn ICmpInst::eraseFromParent(Self) -> Unit
 pub fn ICmpInst::getContext(Self) -> Context
 pub fn ICmpInst::getDebugLoc(Self) -> DILocation?
 pub fn ICmpInst::getNextInst(Self) -> &Instruction?
-pub fn ICmpInst::getNumArgOperands(Self) -> Int
+pub fn ICmpInst::getNumArgOperands(Self) -> Int32
 pub fn ICmpInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn ICmpInst::getPredicate(Self) -> IntPredicate
 pub fn ICmpInst::getPrevInst(Self) -> &Instruction?
@@ -1382,7 +1405,7 @@ pub fn IRBuilder::createExactSDiv(Self, &Value, &Value, name? : String, loc~ : S
 #callsite(autofill(loc))
 pub fn IRBuilder::createExactUDiv(Self, &Value, &Value, name? : String, loc~ : SourceLoc) -> &Value raise
 #callsite(autofill(loc))
-pub fn IRBuilder::createExtractValue(Self, &Value, Int, name? : String, loc~ : SourceLoc) -> &Value raise
+pub fn IRBuilder::createExtractValue(Self, &Value, Int32, name? : String, loc~ : SourceLoc) -> &Value raise
 #callsite(autofill(loc))
 pub fn IRBuilder::createFAdd(Self, &Value, &Value, name? : String, fast_math? : Array[FastMathFlags], loc~ : SourceLoc) -> &Value raise
 #callsite(autofill(loc))
@@ -1459,7 +1482,7 @@ pub fn IRBuilder::createICmpULE(Self, &Value, &Value, name? : String, loc~ : Sou
 #callsite(autofill(loc))
 pub fn IRBuilder::createICmpULT(Self, &Value, &Value, name? : String, loc~ : SourceLoc) -> &Value raise
 #callsite(autofill(loc))
-pub fn IRBuilder::createInsertValue(Self, &Value, &Value, Int, name? : String, loc~ : SourceLoc) -> &Value raise
+pub fn IRBuilder::createInsertValue(Self, &Value, &Value, Int32, name? : String, loc~ : SourceLoc) -> &Value raise
 pub fn IRBuilder::createIntToPtr(Self, &Value, name? : String) -> &Value raise
 #callsite(autofill(loc))
 pub fn IRBuilder::createLShr(Self, &Value, &Value, name? : String, loc~ : SourceLoc) -> &Value raise
@@ -1467,11 +1490,11 @@ pub fn IRBuilder::createLoad(Self, &Type, &Value, name? : String) -> LoadInst ra
 #callsite(autofill(loc))
 pub fn IRBuilder::createMalloc(Self, &Type, name? : String, loc~ : SourceLoc) -> CallInst raise
 #callsite(autofill(loc))
-pub fn IRBuilder::createMemCpy(Self, &Value, Int, &Value, Int, &Value, loc~ : SourceLoc) -> CallInst raise
+pub fn IRBuilder::createMemCpy(Self, &Value, Int32, &Value, Int32, &Value, loc~ : SourceLoc) -> CallInst raise
 #callsite(autofill(loc))
-pub fn IRBuilder::createMemMove(Self, &Value, Int, &Value, Int, &Value, loc~ : SourceLoc) -> CallInst raise
+pub fn IRBuilder::createMemMove(Self, &Value, Int32, &Value, Int32, &Value, loc~ : SourceLoc) -> CallInst raise
 #callsite(autofill(loc))
-pub fn IRBuilder::createMemSet(Self, &Value, &Value, &Value, Int, loc~ : SourceLoc) -> CallInst raise
+pub fn IRBuilder::createMemSet(Self, &Value, &Value, &Value, Int32, loc~ : SourceLoc) -> CallInst raise
 #callsite(autofill(loc))
 pub fn IRBuilder::createMul(Self, &Value, &Value, name? : String, loc~ : SourceLoc) -> &Value raise
 #callsite(autofill(loc))
@@ -1549,7 +1572,7 @@ pub fn InsertValueInst::eraseFromParent(Self) -> Unit
 pub fn InsertValueInst::getContext(Self) -> Context
 pub fn InsertValueInst::getDebugLoc(Self) -> DILocation?
 pub fn InsertValueInst::getNextInst(Self) -> &Instruction?
-pub fn InsertValueInst::getNumArgOperands(Self) -> Int
+pub fn InsertValueInst::getNumArgOperands(Self) -> Int32
 pub fn InsertValueInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn InsertValueInst::getPrevInst(Self) -> &Instruction?
 pub fn InsertValueInst::getType(Self) -> &Type
@@ -1588,14 +1611,15 @@ pub enum InstructionEnum {
   CallInst(CallInst)
 }
 
+#derive(Eq)
 pub struct Int16Type {
   // private fields
-} derive(Eq)
+}
 pub fn Int16Type::asIntegerTypeEnum(Self) -> IntegerTypeEnum
 pub fn Int16Type::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 pub fn Int16Type::asTypeEnum(Self) -> TypeEnum
 pub fn Int16Type::equal(Self, Self) -> Bool
-pub fn Int16Type::getBitWidth(Self) -> Int
+pub fn Int16Type::getBitWidth(Self) -> Int32
 pub fn Int16Type::getContext(Self) -> Context
 pub fn Int16Type::getExtendedType(Self) -> &IntegerType?
 pub fn Int16Type::getScalarType(Self) -> &Type
@@ -1633,14 +1657,15 @@ pub impl PrimitiveType for Int16Type
 pub impl Type for Int16Type
 pub impl Show for Int16Type
 
+#derive(Eq)
 pub struct Int1Type {
   // private fields
-} derive(Eq)
+}
 pub fn Int1Type::asIntegerTypeEnum(Self) -> IntegerTypeEnum
 pub fn Int1Type::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 pub fn Int1Type::asTypeEnum(Self) -> TypeEnum
 pub fn Int1Type::equal(Self, Self) -> Bool
-pub fn Int1Type::getBitWidth(Self) -> Int
+pub fn Int1Type::getBitWidth(Self) -> Int32
 pub fn Int1Type::getContext(Self) -> Context
 pub fn Int1Type::getExtendedType(Self) -> &IntegerType?
 pub fn Int1Type::getScalarType(Self) -> &Type
@@ -1678,14 +1703,15 @@ pub impl PrimitiveType for Int1Type
 pub impl Type for Int1Type
 pub impl Show for Int1Type
 
+#derive(Eq)
 pub struct Int32Type {
   // private fields
-} derive(Eq)
+}
 pub fn Int32Type::asIntegerTypeEnum(Self) -> IntegerTypeEnum
 pub fn Int32Type::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 pub fn Int32Type::asTypeEnum(Self) -> TypeEnum
 pub fn Int32Type::equal(Self, Self) -> Bool
-pub fn Int32Type::getBitWidth(Self) -> Int
+pub fn Int32Type::getBitWidth(Self) -> Int32
 pub fn Int32Type::getContext(Self) -> Context
 pub fn Int32Type::getExtendedType(Self) -> &IntegerType?
 pub fn Int32Type::getScalarType(Self) -> &Type
@@ -1723,14 +1749,15 @@ pub impl PrimitiveType for Int32Type
 pub impl Type for Int32Type
 pub impl Show for Int32Type
 
+#derive(Eq)
 pub struct Int64Type {
   // private fields
-} derive(Eq)
+}
 pub fn Int64Type::asIntegerTypeEnum(Self) -> IntegerTypeEnum
 pub fn Int64Type::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 pub fn Int64Type::asTypeEnum(Self) -> TypeEnum
 pub fn Int64Type::equal(Self, Self) -> Bool
-pub fn Int64Type::getBitWidth(Self) -> Int
+pub fn Int64Type::getBitWidth(Self) -> Int32
 pub fn Int64Type::getContext(Self) -> Context
 pub fn Int64Type::getExtendedType(Self) -> &IntegerType?
 pub fn Int64Type::getScalarType(Self) -> &Type
@@ -1768,14 +1795,15 @@ pub impl PrimitiveType for Int64Type
 pub impl Type for Int64Type
 pub impl Show for Int64Type
 
+#derive(Eq)
 pub struct Int8Type {
   // private fields
-} derive(Eq)
+}
 pub fn Int8Type::asIntegerTypeEnum(Self) -> IntegerTypeEnum
 pub fn Int8Type::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 pub fn Int8Type::asTypeEnum(Self) -> TypeEnum
 pub fn Int8Type::equal(Self, Self) -> Bool
-pub fn Int8Type::getBitWidth(Self) -> Int
+pub fn Int8Type::getBitWidth(Self) -> Int32
 pub fn Int8Type::getContext(Self) -> Context
 pub fn Int8Type::getExtendedType(Self) -> &IntegerType?
 pub fn Int8Type::getScalarType(Self) -> &Type
@@ -1826,21 +1854,23 @@ pub(all) enum IntPredicate {
   ULE
 }
 
+#derive(Eq)
 pub enum IntegerTypeEnum {
   Int1Type(Int1Type)
   Int8Type(Int8Type)
   Int16Type(Int16Type)
   Int32Type(Int32Type)
   Int64Type(Int64Type)
-} derive(Eq)
+}
 pub fn IntegerTypeEnum::asTypeClass(Self) -> &Type
 pub fn IntegerTypeEnum::equal(Self, Self) -> Bool
-pub fn IntegerTypeEnum::getBitWidth(Self) -> UInt
+pub fn IntegerTypeEnum::getBitWidth(Self) -> UInt32
 pub fn IntegerTypeEnum::not_equal(Self, Self) -> Bool
 
+#derive(Eq)
 pub struct LabelType {
   // private fields
-} derive(Eq)
+}
 pub fn LabelType::asAbstractTypeEnum(Self) -> AbstractTypeEnum
 pub fn LabelType::asTypeEnum(Self) -> TypeEnum
 pub fn LabelType::equal(Self, Self) -> Bool
@@ -1909,7 +1939,7 @@ pub fn LoadInst::eraseFromParent(Self) -> Unit
 pub fn LoadInst::getContext(Self) -> Context
 pub fn LoadInst::getDebugLoc(Self) -> DILocation?
 pub fn LoadInst::getNextInst(Self) -> &Instruction?
-pub fn LoadInst::getNumArgOperands(Self) -> Int
+pub fn LoadInst::getNumArgOperands(Self) -> Int32
 pub fn LoadInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn LoadInst::getPrevInst(Self) -> &Instruction?
 pub fn LoadInst::getType(Self) -> &Type
@@ -1937,9 +1967,10 @@ pub fn Metadata::to_string(Self) -> String
 pub impl Eq for Metadata
 pub impl Show for Metadata
 
+#derive(Eq)
 pub struct MetadataType {
   // private fields
-} derive(Eq)
+}
 pub fn MetadataType::asAbstractTypeEnum(Self) -> AbstractTypeEnum
 pub fn MetadataType::asTypeEnum(Self) -> TypeEnum
 pub fn MetadataType::equal(Self, Self) -> Bool
@@ -1978,6 +2009,7 @@ pub impl AbstractType for MetadataType
 pub impl Type for MetadataType
 pub impl Show for MetadataType
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModFlagBehavior {
   Error
   Warning
@@ -1987,7 +2019,7 @@ pub(all) enum ModFlagBehavior {
   AppendUnique
   Max
   Min
-} derive(Eq, @debug.Debug)
+}
 pub fn ModFlagBehavior::equal(Self, Self) -> Bool
 pub fn ModFlagBehavior::not_equal(Self, Self) -> Bool
 pub fn ModFlagBehavior::to_repr(Self) -> @debug.Repr
@@ -1999,13 +2031,13 @@ pub fn Module::addFunction(Self, FunctionType, String, linkage? : Linkage) -> Fu
 pub fn Module::addGlobalConstant(Self, &Type, String, &Constant, linkage? : Linkage) -> GlobalConstant raise
 pub fn Module::addGlobalVariable(Self, &Type, String, initializer? : &Constant, linkage? : Linkage) -> GlobalVariable raise
 pub fn Module::addModuleFlag(Self, ModFlagBehavior, String, Metadata) -> Unit raise DebugInfoError
-pub fn Module::addModuleFlagInt(Self, ModFlagBehavior, String, UInt) -> Unit
+pub fn Module::addModuleFlagInt(Self, ModFlagBehavior, String, UInt32) -> Unit
 pub fn Module::declareGlobalConstant(Self, &Type, String, linkage? : Linkage) -> GlobalConstant raise
 pub fn Module::dump(Self) -> Unit
 pub fn Module::getContext(Self) -> Context
 pub fn Module::getDataLayout(Self) -> DataLayout
 pub fn Module::getDataLayoutStr(Self) -> String raise StringError
-pub fn Module::getDebugMetadataVersion(Self) -> UInt
+pub fn Module::getDebugMetadataVersion(Self) -> UInt32
 pub fn Module::getFirstFunction(Self) -> Function?
 pub fn Module::getFunction(Self, String) -> Function?
 pub fn Module::getFunctions(Self) -> Array[Function]
@@ -2034,13 +2066,13 @@ pub fn PHINode::addIncoming(Self, &Value, BasicBlock) -> Unit
 pub fn PHINode::asInsertPtEnum(Self) -> InsertPointEnum
 pub fn PHINode::asInstEnum(Self) -> InstructionEnum
 pub fn PHINode::asValueEnum(Self) -> ValueEnum
-pub fn PHINode::countIncoming(Self) -> Int
+pub fn PHINode::countIncoming(Self) -> Int32
 pub fn PHINode::eraseFromParent(Self) -> Unit
 pub fn PHINode::getContext(Self) -> Context
 pub fn PHINode::getDebugLoc(Self) -> DILocation?
-pub fn PHINode::getIncomingBlock(Self, Int) -> BasicBlock?
+pub fn PHINode::getIncomingBlock(Self, Int32) -> BasicBlock?
 pub fn PHINode::getNextInst(Self) -> &Instruction?
-pub fn PHINode::getNumArgOperands(Self) -> Int
+pub fn PHINode::getNumArgOperands(Self) -> Int32
 pub fn PHINode::getParentBasicBlock(Self) -> BasicBlock?
 pub fn PHINode::getPrevInst(Self) -> &Instruction?
 pub fn PHINode::getType(Self) -> &Type
@@ -2058,20 +2090,22 @@ pub impl Instruction for PHINode
 pub impl Value for PHINode
 pub impl Show for PHINode
 
+#derive(Eq)
 pub(all) enum ParamAttr {
-  Alignment(Int)
+  Alignment(Int32)
   NoAlias
   NonNull
   InReg
   SExt
   ZExt
-} derive(Eq)
+}
 pub fn ParamAttr::equal(Self, Self) -> Bool
 pub fn ParamAttr::not_equal(Self, Self) -> Bool
 
+#derive(Eq)
 pub struct PointerType {
   // private fields
-} derive(Eq)
+}
 pub fn PointerType::asTypeEnum(Self) -> TypeEnum
 pub fn PointerType::equal(Self, Self) -> Bool
 pub fn PointerType::getAddressSpace(Self) -> AddressSpace
@@ -2130,6 +2164,7 @@ pub impl Show for PoisonValue
 
 type PositionState
 
+#derive(Eq)
 pub enum PrimitiveTypeEnum {
   HalfType(HalfType)
   BFloatType(BFloatType)
@@ -2141,7 +2176,7 @@ pub enum PrimitiveTypeEnum {
   Int16Type(Int16Type)
   Int32Type(Int32Type)
   Int64Type(Int64Type)
-} derive(Eq)
+}
 pub fn PrimitiveTypeEnum::equal(Self, Self) -> Bool
 pub fn PrimitiveTypeEnum::not_equal(Self, Self) -> Bool
 
@@ -2155,13 +2190,14 @@ pub(all) enum RelocationMode {
   RopiRwpi
 }
 
+#derive(Eq)
 pub(all) enum RetAttr {
   NoAlias
   NonNull
   InReg
   SExt
   ZExt
-} derive(Eq)
+}
 pub fn RetAttr::equal(Self, Self) -> Bool
 pub fn RetAttr::not_equal(Self, Self) -> Bool
 
@@ -2175,7 +2211,7 @@ pub fn ReturnInst::eraseFromParent(Self) -> Unit
 pub fn ReturnInst::getContext(Self) -> Context
 pub fn ReturnInst::getDebugLoc(Self) -> DILocation?
 pub fn ReturnInst::getNextInst(Self) -> &Instruction?
-pub fn ReturnInst::getNumArgOperands(Self) -> Int
+pub fn ReturnInst::getNumArgOperands(Self) -> Int32
 pub fn ReturnInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn ReturnInst::getPrevInst(Self) -> &Instruction?
 pub fn ReturnInst::getType(Self) -> &Type
@@ -2193,13 +2229,14 @@ pub impl Instruction for ReturnInst
 pub impl Value for ReturnInst
 pub impl Show for ReturnInst
 
+#derive(Eq)
 pub struct ScalableVectorType {
   // private fields
-} derive(Eq)
+}
 pub fn ScalableVectorType::asTypeEnum(Self) -> TypeEnum
 pub fn ScalableVectorType::equal(Self, Self) -> Bool
 pub fn ScalableVectorType::getContext(Self) -> Context
-pub fn ScalableVectorType::getElementCount(Self) -> Int
+pub fn ScalableVectorType::getElementCount(Self) -> Int32
 pub fn ScalableVectorType::getElementType(Self) -> &Type
 pub fn ScalableVectorType::getScalarType(Self) -> &Type
 pub fn ScalableVectorType::is16bitFPTy(Self) -> Bool
@@ -2244,7 +2281,7 @@ pub fn SelectInst::eraseFromParent(Self) -> Unit
 pub fn SelectInst::getContext(Self) -> Context
 pub fn SelectInst::getDebugLoc(Self) -> DILocation?
 pub fn SelectInst::getNextInst(Self) -> &Instruction?
-pub fn SelectInst::getNumArgOperands(Self) -> Int
+pub fn SelectInst::getNumArgOperands(Self) -> Int32
 pub fn SelectInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn SelectInst::getPrevInst(Self) -> &Instruction?
 pub fn SelectInst::getType(Self) -> &Type
@@ -2272,7 +2309,7 @@ pub fn StoreInst::eraseFromParent(Self) -> Unit
 pub fn StoreInst::getContext(Self) -> Context
 pub fn StoreInst::getDebugLoc(Self) -> DILocation?
 pub fn StoreInst::getNextInst(Self) -> &Instruction?
-pub fn StoreInst::getNumArgOperands(Self) -> Int
+pub fn StoreInst::getNumArgOperands(Self) -> Int32
 pub fn StoreInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn StoreInst::getPrevInst(Self) -> &Instruction?
 pub fn StoreInst::getType(Self) -> &Type
@@ -2290,15 +2327,16 @@ pub impl Instruction for StoreInst
 pub impl Value for StoreInst
 pub impl Show for StoreInst
 
+#derive(Eq)
 pub struct StructType {
   // private fields
-} derive(Eq)
+}
 pub fn StructType::asAggregateTypeEnum(Self) -> AggregateTypeEnum
 pub fn StructType::asTypeEnum(Self) -> TypeEnum
 pub fn StructType::elements(Self) -> Array[&Type]
 pub fn StructType::equal(Self, Self) -> Bool
 pub fn StructType::getContext(Self) -> Context
-pub fn StructType::getElementType(Self, Int) -> &Type?
+pub fn StructType::getElementType(Self, Int32) -> &Type?
 pub fn StructType::getScalarType(Self) -> &Type
 pub fn StructType::is16bitFPTy(Self) -> Bool
 pub fn StructType::isAggregateType(Self) -> Bool
@@ -2319,7 +2357,7 @@ pub fn StructType::isSingleValueType(Self) -> Bool
 pub fn StructType::isSized(Self) -> Bool
 pub fn StructType::isValidGEPType(Self) -> Bool
 pub fn StructType::not_equal(Self, Self) -> Bool
-pub fn StructType::numOfElements(Self) -> Int
+pub fn StructType::numOfElements(Self) -> Int32
 pub fn StructType::output(Self, &Logger) -> Unit
 pub fn StructType::setBody(Self, Array[&Type], isPacked? : Bool) -> Unit raise
 pub fn StructType::sizeOf(Self) -> &Value?
@@ -2349,11 +2387,11 @@ pub fn SwitchInst::eraseFromParent(Self) -> Unit
 pub fn SwitchInst::getContext(Self) -> Context
 pub fn SwitchInst::getDebugLoc(Self) -> DILocation?
 pub fn SwitchInst::getNextInst(Self) -> &Instruction?
-pub fn SwitchInst::getNumArgOperands(Self) -> Int
-pub fn SwitchInst::getNumSuccessors(Self) -> Int
+pub fn SwitchInst::getNumArgOperands(Self) -> Int32
+pub fn SwitchInst::getNumSuccessors(Self) -> Int32
 pub fn SwitchInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn SwitchInst::getPrevInst(Self) -> &Instruction?
-pub fn SwitchInst::getSuccessor(Self, Int) -> BasicBlock?
+pub fn SwitchInst::getSuccessor(Self, Int32) -> BasicBlock?
 pub fn SwitchInst::getType(Self) -> &Type
 pub fn SwitchInst::getValueName(Self) -> String? raise StringError
 pub fn SwitchInst::output(Self, &Logger) -> Unit
@@ -2361,7 +2399,7 @@ pub fn SwitchInst::removeFromParent(Self) -> Unit
 pub fn SwitchInst::replaceAllUsesWith(Self, &Value) -> Unit
 pub fn SwitchInst::setDebugLoc(Self, DILocation?) -> Unit raise DebugInfoError
 #callsite(autofill(loc))
-pub fn SwitchInst::setSuccessor(Self, Int, BasicBlock, loc~ : SourceLoc) -> Unit raise
+pub fn SwitchInst::setSuccessor(Self, Int32, BasicBlock, loc~ : SourceLoc) -> Unit raise
 pub fn SwitchInst::setValueName(Self, String) -> Unit raise StringError
 pub fn SwitchInst::to_string(Self) -> String
 pub fn SwitchInst::tryAsConstant(Self) -> &Constant?
@@ -2407,9 +2445,10 @@ pub type TargetRegistry
 pub fn TargetRegistry::initializeNativeCodegen() -> Unit raise TargetRegistryError
 pub fn TargetRegistry::lookupTarget(TargetTriple) -> Target raise TargetRegistryError
 
+#derive(Eq, @debug.Debug)
 pub struct TargetTriple {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TargetTriple::equal(Self, Self) -> Bool
 pub fn TargetTriple::host() -> Self raise StringError
 pub fn TargetTriple::new(String) -> Self raise StringError
@@ -2420,9 +2459,10 @@ pub fn TargetTriple::to_repr(Self) -> @debug.Repr
 pub fn TargetTriple::to_string(Self) -> String
 pub impl Show for TargetTriple
 
+#derive(Eq)
 pub struct TokenType {
   // private fields
-} derive(Eq)
+}
 pub fn TokenType::asAbstractTypeEnum(Self) -> AbstractTypeEnum
 pub fn TokenType::asTypeEnum(Self) -> TypeEnum
 pub fn TokenType::equal(Self, Self) -> Bool
@@ -2461,6 +2501,7 @@ pub impl AbstractType for TokenType
 pub impl Type for TokenType
 pub impl Show for TokenType
 
+#derive(Eq)
 pub enum TypeEnum {
   HalfType(HalfType)
   BFloatType(BFloatType)
@@ -2482,15 +2523,16 @@ pub enum TypeEnum {
   VectorType(VectorType)
   ScalableVectorType(ScalableVectorType)
   PointerType(PointerType)
-} derive(Eq)
+}
 pub fn TypeEnum::asTypeClass(Self) -> &Type
 pub fn TypeEnum::equal(Self, Self) -> Bool
 pub fn TypeEnum::not_equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum UWTableKind {
   Sync
   Async
-} derive(Eq, @debug.Debug)
+}
 pub fn UWTableKind::equal(Self, Self) -> Bool
 pub fn UWTableKind::not_equal(Self, Self) -> Bool
 pub fn UWTableKind::to_repr(Self) -> @debug.Repr
@@ -2505,7 +2547,7 @@ pub fn UnaryInst::eraseFromParent(Self) -> Unit
 pub fn UnaryInst::getContext(Self) -> Context
 pub fn UnaryInst::getDebugLoc(Self) -> DILocation?
 pub fn UnaryInst::getNextInst(Self) -> &Instruction?
-pub fn UnaryInst::getNumArgOperands(Self) -> Int
+pub fn UnaryInst::getNumArgOperands(Self) -> Int32
 pub fn UnaryInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn UnaryInst::getPrevInst(Self) -> &Instruction?
 pub fn UnaryInst::getType(Self) -> &Type
@@ -2557,7 +2599,7 @@ pub fn UnreachableInst::eraseFromParent(Self) -> Unit
 pub fn UnreachableInst::getContext(Self) -> Context
 pub fn UnreachableInst::getDebugLoc(Self) -> DILocation?
 pub fn UnreachableInst::getNextInst(Self) -> &Instruction?
-pub fn UnreachableInst::getNumArgOperands(Self) -> Int
+pub fn UnreachableInst::getNumArgOperands(Self) -> Int32
 pub fn UnreachableInst::getParentBasicBlock(Self) -> BasicBlock?
 pub fn UnreachableInst::getPrevInst(Self) -> &Instruction?
 pub fn UnreachableInst::getType(Self) -> &Type
@@ -2610,13 +2652,14 @@ pub enum ValueEnum {
   CallInst(CallInst)
 }
 
+#derive(Eq)
 pub struct VectorType {
   // private fields
-} derive(Eq)
+}
 pub fn VectorType::asTypeEnum(Self) -> TypeEnum
 pub fn VectorType::equal(Self, Self) -> Bool
 pub fn VectorType::getContext(Self) -> Context
-pub fn VectorType::getElementCount(Self) -> Int
+pub fn VectorType::getElementCount(Self) -> Int32
 pub fn VectorType::getElementType(Self) -> &Type
 pub fn VectorType::getScalarType(Self) -> &Type
 pub fn VectorType::is16bitFPTy(Self) -> Bool
@@ -2651,9 +2694,20 @@ pub fn VectorType::tryAsPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum?
 pub impl Type for VectorType
 pub impl Show for VectorType
 
+#derive(Eq, @debug.Debug)
+pub(all) enum Visibility {
+  DefaultVisibility
+  HiddenVisibility
+  ProtectedVisibility
+}
+pub fn Visibility::equal(Self, Self) -> Bool
+pub fn Visibility::not_equal(Self, Self) -> Bool
+pub fn Visibility::to_repr(Self) -> @debug.Repr
+
+#derive(Eq)
 pub struct VoidType {
   // private fields
-} derive(Eq)
+}
 pub fn VoidType::asAbstractTypeEnum(Self) -> AbstractTypeEnum
 pub fn VoidType::asTypeEnum(Self) -> TypeEnum
 pub fn VoidType::equal(Self, Self) -> Bool
@@ -2701,7 +2755,7 @@ pub trait AbstractType : Type {
 
 pub trait AggregateType : Type {
   fn asAggregateTypeEnum(Self) -> AggregateTypeEnum
-  fn getElementType(Self, Int) -> &Type?
+  fn getElementType(Self, Int32) -> &Type?
 }
 
 pub trait Constant : Value {
@@ -2719,13 +2773,15 @@ pub trait DIScope {
 
 pub trait FPType : PrimitiveType {
   fn asFPTypeEnum(Self) -> FPTypeEnum
-  fn getFPMantissaWidth(Self) -> UInt
+  fn getFPMantissaWidth(Self) -> UInt32
 }
 
 pub trait GlobalValue : Value {
   fn asGlobalEnum(Self) -> GlobalEnum
   fn getLinkage(Self) -> Linkage
   fn setLinkage(Self, Linkage) -> Unit
+  fn getVisibility(Self) -> Visibility
+  fn setVisibility(Self, Visibility) -> Unit
   fn getUnnamedAddr(Self) -> UnnamedAddr
   fn setUnnamedAddr(Self, UnnamedAddr) -> Unit
   fn removeUnnamedAddr(Self) -> Unit
@@ -2740,7 +2796,7 @@ pub trait Instruction : Value {
   fn getPrevInst(Self) -> &Instruction?
   fn removeFromParent(Self) -> Unit
   fn eraseFromParent(Self) -> Unit
-  fn getNumArgOperands(Self) -> Int
+  fn getNumArgOperands(Self) -> Int32
   fn getDebugLoc(Self) -> DILocation?
   fn setDebugLoc(Self, DILocation?) -> Unit raise DebugInfoError
 }
@@ -2752,7 +2808,7 @@ pub trait IntegerType : PrimitiveType {
 
 pub trait PrimitiveType : Type {
   fn asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
-  fn getBitWidth(Self) -> Int
+  fn getBitWidth(Self) -> Int32
 }
 
 pub trait Type : Show {

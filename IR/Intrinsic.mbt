@@ -12,11 +12,13 @@ pub suberror IntrinsicError {
 ///|
 priv enum IntrinsicFamily {
   IntegerOverflow
-  FloatingPoint(Int)
+  FunnelShift
+  FloatingPoint(Int32)
 }
 
 ///|
-/// Gets or inserts an integer overflow or scalar floating-point intrinsic declaration.
+/// Gets or inserts an integer overflow, integer funnel-shift, or scalar
+/// floating-point intrinsic declaration.
 ///
 /// **Parameters:** `name` must be an unsuffixed base name from these families:
 ///
@@ -26,17 +28,22 @@ priv enum IntrinsicFamily {
 ///   The result contains the wrapped arithmetic result and an overflow flag.
 ///   The `s` variants check the signed range; the `u` variants check the unsigned
 ///   range, including underflow for subtraction.
+/// - `T (T, T, T)` (integer): `llvm.fshl`, `llvm.fshr`.
+///   Concatenates the first two integer operands and shifts left (`fshl`) or
+///   right (`fshr`) by the third operand modulo the bit width of `T`. Passing
+///   the same value for the first two operands performs a bitwise rotate.
 /// - `T (T)`: `llvm.fabs`, `llvm.sqrt`, `llvm.floor`, `llvm.ceil`, `llvm.trunc`,
 ///   `llvm.round`, `llvm.roundeven`, `llvm.rint`, `llvm.nearbyint`.
 /// - `T (T, T)`: `llvm.copysign`, `llvm.minnum`, `llvm.maxnum`, `llvm.minimum`,
 ///   `llvm.maximum`.
-/// - `T (T, T, T)`: `llvm.fma`, `llvm.fmuladd`.
+/// - `T (T, T, T)` (floating-point): `llvm.fma`, `llvm.fmuladd`.
 ///
 /// `overloadTypes` must contain exactly one scalar type from this module's
-/// context: an integer for overflow intrinsics, or `half`, `bfloat`, `float`,
-/// `double`, or `fp128` for floating-point intrinsics. Vectors are not supported.
-/// Floating-point declarations use LLVM overload suffixes such as `f32` and
-/// `f64`; target support for executing each floating-point type varies.
+/// context: an integer for overflow and funnel-shift intrinsics, or `half`,
+/// `bfloat`, `float`, `double`, or `fp128` for floating-point intrinsics.
+/// Vectors are not supported. Floating-point declarations use LLVM overload
+/// suffixes such as `f32` and `f64`; target support for executing each
+/// floating-point type varies.
 ///
 /// **Errors:** Raises `IntrinsicError::UnknownName` for an unrecognized name,
 /// `IntrinsicError::UnsupportedName` for other recognized intrinsics,
@@ -61,6 +68,27 @@ priv enum IntrinsicFamily {
 ///     intrinsic.getValueName() == Some("llvm.sadd.with.overflow.i32"),
 ///     content="true",
 ///   )
+///   mod.verify()
+/// }
+/// ```
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
+///   let mod = ctx.addModule("rotate")
+///   let i32_ty = ctx.getInt32Ty()
+///   let fshl = mod.getIntrinsicDeclaration("llvm.fshl", [i32_ty])
+///   inspect(fshl.getValueName() == Some("llvm.fshl.i32"), content="true")
+///   let rotl = mod.addFunction(
+///     ctx.getFunctionType(i32_ty, [i32_ty, i32_ty]),
+///     "rotl32",
+///   )
+///   guard rotl.getArg(0) is Some(val) && rotl.getArg(1) is Some(amt) else {
+///     fail("missing arguments")
+///   }
+///   let builder = ctx.createBuilder()
+///   builder.setInsertPoint(rotl.addBasicBlock())
+///   builder.createRet(builder.createCall(fshl, [val, val, amt])) |> ignore
 ///   mod.verify()
 /// }
 /// ```
@@ -96,6 +124,7 @@ pub fn Module::getIntrinsicDeclaration(
     | "llvm.uadd.with.overflow"
     | "llvm.usub.with.overflow"
     | "llvm.umul.with.overflow" => IntegerOverflow
+    "llvm.fshl" | "llvm.fshr" => FunnelShift
     "llvm.fabs"
     | "llvm.sqrt"
     | "llvm.floor"
@@ -118,6 +147,8 @@ pub fn Module::getIntrinsicDeclaration(
       match family {
         IntegerOverflow =>
           "Overflow intrinsics require exactly one scalar integer overload type"
+        FunnelShift =>
+          "Funnel shift intrinsics require exactly one scalar integer overload type"
         FloatingPoint(_) =>
           "Floating-point intrinsics require exactly one scalar floating-point overload type"
       },
@@ -135,6 +166,14 @@ pub fn Module::getIntrinsicDeclaration(
         ty.to_string(),
         ctx.getFunctionType(ctx.getStructType([ty, ctx.getInt1Ty()]), [ty, ty]),
       )
+    }
+    FunnelShift => {
+      guard ty.getContext() == ctx && ty.tryAsIntTypeEnum() is Some(_) else {
+        raise InValidTypeError(
+          "Funnel shift intrinsic type must be a scalar integer from the module context",
+        )
+      }
+      (ty.to_string(), ctx.getFunctionType(ty, [ty, ty, ty]))
     }
     FloatingPoint(arity) => {
       guard ty.getContext() == ctx && ty.tryAsFPTypeEnum() is Some(fp) else {

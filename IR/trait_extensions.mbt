@@ -672,9 +672,11 @@ pub extend Function with Constant::{asConstantEnum}
 /// Exposes the selected `GlobalValue` methods as regular methods on `Function`.
 pub extend Function with GlobalValue::{
   setLinkage,
+  setVisibility,
   setUnnamedAddr,
   asGlobalEnum,
   getLinkage,
+  getVisibility,
   getUnnamedAddr,
   removeUnnamedAddr,
 }
@@ -771,9 +773,11 @@ pub extend GetElementPtrInst with Value::{
 /// Exposes the selected `GlobalValue` methods as regular methods on `GlobalConstant`.
 pub extend GlobalConstant with GlobalValue::{
   setLinkage,
+  setVisibility,
   setUnnamedAddr,
   asGlobalEnum,
   getLinkage,
+  getVisibility,
   getUnnamedAddr,
   removeUnnamedAddr,
 }
@@ -799,9 +803,11 @@ pub extend GlobalConstant with Value::{
 /// Exposes the selected `GlobalValue` methods as regular methods on `GlobalVariable`.
 pub extend GlobalVariable with GlobalValue::{
   setLinkage,
+  setVisibility,
   setUnnamedAddr,
   asGlobalEnum,
   getLinkage,
+  getVisibility,
   getUnnamedAddr,
   removeUnnamedAddr,
 }
@@ -2045,3 +2051,11 @@ pub extend DIFlag with Eq::{not_equal, equal}
 ///|
 /// Exposes the selected `Debug` methods as regular methods on `DIFlag`.
 pub extend DIFlag with Debug::{to_repr}
+
+///|
+/// Exposes the selected `Eq` methods as regular methods on `Visibility`.
+pub extend Visibility with Eq::{not_equal, equal}
+
+///|
+/// Exposes the selected `Debug` methods as regular methods on `Visibility`.
+pub extend Visibility with Debug::{to_repr}

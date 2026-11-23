@@ -9,7 +9,7 @@ MoonBit bindings for LLVM 22.1.0. The public API follows LLVM's C++ concepts
 and naming where practical, and currently supports building LLVM IR, emitting
 native object files, and running code with ORC LLJIT.
 
-Current release: **0.6.2** · MoonBit native backend · macOS ARM64 and Linux
+Current release: **0.6.3** · MoonBit native backend · macOS ARM64 and Linux
 x86_64
 
 ## Installation
@@ -136,6 +136,12 @@ Version 0.6.2 adds constant `getelementptr` expressions
 `setAlignment`/`getAlignment` on `GlobalVariable` and `GlobalConstant`. On
 macOS, the LLVM link flags no longer repeat `-lm`, which MoonBit already passes.
 
+Version 0.6.3 exposes symbol `Visibility` (`DefaultVisibility`,
+`HiddenVisibility`, `ProtectedVisibility`) with `getVisibility`/`setVisibility`
+on `GlobalValue` (`Function`, `GlobalVariable`, `GlobalConstant`), and extends
+`Module::getIntrinsicDeclaration` with the scalar integer funnel-shift
+intrinsics `llvm.fshl` and `llvm.fshr`.
+
 ### 0.6.0 compatibility notes
 
 - `FnAttr` gained the `UWTable(UWTableKind)` constructor. Exhaustive `match`
@@ -164,7 +170,7 @@ llvm.mbt 是 LLVM 22.1.0 的 MoonBit binding。公开 API 在适合的地方沿�
 C++ 的概念和命名，目前支持构造 LLVM IR、生成 native object，以及通过 ORC
 LLJIT 运行生成的代码。
 
-当前版本：**0.6.2** · MoonBit native backend · macOS ARM64 和 Linux x86_64
+当前版本：**0.6.3** · MoonBit native backend · macOS ARM64 和 Linux x86_64
 
 ## 安装
 
@@ -279,6 +285,12 @@ llvm.mbt 在以下宿主平台支持 MoonBit native backend：
 `inbounds` 两种），可用于全局变量的初始值；`GlobalVariable` 与 `GlobalConstant`
 新增 `setAlignment`／`getAlignment`。macOS 上 LLVM 的链接参数不再重复 MoonBit
 已经传入的 `-lm`。
+
+0.6.3 公开了符号可见性 `Visibility`（`DefaultVisibility`、`HiddenVisibility`、
+`ProtectedVisibility`）以及 `GlobalValue`（覆盖 `Function`、`GlobalVariable`、
+`GlobalConstant`）上的 `getVisibility`／`setVisibility`，并在
+`Module::getIntrinsicDeclaration` 中补齐了标量整数 funnel-shift intrinsic
+`llvm.fshl` 与 `llvm.fshr`。
 
 ### 0.6.0 兼容性说明
 

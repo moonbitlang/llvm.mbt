@@ -147,7 +147,7 @@ pub fn GlobalConstant::setInitializer(
 ///|
 // LLVM stores alignment as a power-of-two exponent; LLVMSetAlignment(0) clears
 // the explicit alignment. Reject other values before they reach MaybeAlign.
-fn check_global_alignment(align : Int) -> UInt raise BuilderError {
+fn check_global_alignment(align : Int32) -> UInt32 raise BuilderError {
   guard align >= 0 && (align & (align - 1)) == 0 else {
     raise InValidArgument(
       "Global alignment must be zero or a power of two, got \{align}",
@@ -194,7 +194,7 @@ fn check_global_alignment(align : Int) -> UInt raise BuilderError {
 /// ```
 pub fn GlobalVariable::setAlignment(
   self : Self,
-  align : Int,
+  align : Int32,
 ) -> Unit raise BuilderError {
   let bytes = check_global_alignment(align)
   @raw.llvm_set_alignment(self.get_raw_value_ref(), bytes)
@@ -206,7 +206,7 @@ pub fn GlobalVariable::setAlignment(
 /// **Returns:** `0` when no explicit alignment is set.
 ///
 /// **LLVM API:** `LLVMGetAlignment`.
-pub fn GlobalVariable::getAlignment(self : Self) -> Int {
+pub fn GlobalVariable::getAlignment(self : Self) -> Int32 {
   @raw.llvm_get_alignment(self.get_raw_value_ref()).reinterpret_as_int()
 }
 
@@ -244,7 +244,7 @@ pub fn GlobalVariable::getAlignment(self : Self) -> Int {
 /// ```
 pub fn GlobalConstant::setAlignment(
   self : Self,
-  align : Int,
+  align : Int32,
 ) -> Unit raise BuilderError {
   let bytes = check_global_alignment(align)
   @raw.llvm_set_alignment(self.get_raw_value_ref(), bytes)
@@ -256,7 +256,7 @@ pub fn GlobalConstant::setAlignment(
 /// **Returns:** `0` when no explicit alignment is set.
 ///
 /// **LLVM API:** `LLVMGetAlignment`.
-pub fn GlobalConstant::getAlignment(self : Self) -> Int {
+pub fn GlobalConstant::getAlignment(self : Self) -> Int32 {
   @raw.llvm_get_alignment(self.get_raw_value_ref()).reinterpret_as_int()
 }
 
@@ -344,6 +344,76 @@ fn Linkage::to_llvm_linkage(self : Self) -> @raw.LLVMLinkage {
     CommonLinkage => LLVMCommonLinkage
     LinkerPrivateLinkage => LLVMLinkerPrivateLinkage
     LinkerPrivateWeakLinkage => LLVMLinkerPrivateWeakLinkage
+  }
+}
+
+///|
+/// Symbol visibility controlling whether a global value is exported across
+/// linkage units or dynamic shared objects (`LLVMVisibility`).
+///
+/// Newly created globals start with `DefaultVisibility`. In LLVM, symbols with
+/// local linkage (`InternalLinkage` or `PrivateLinkage`) must keep
+/// `DefaultVisibility`; changing linkage to a local linkage via `setLinkage`
+/// resets visibility back to `DefaultVisibility`.
+///
+/// **LLVM API:** `LLVMVisibility`.
+///
+/// **See also:** `GlobalValue::setVisibility`, `GlobalValue::getVisibility`.
+///
+/// **Examples:**
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
+///   let mod = ctx.addModule("visibility")
+///   let f = mod.addFunction(ctx.getFunctionType(ctx.getVoidTy(), []), "helper")
+///   let bb = f.addBasicBlock(name="entry")
+///   let builder = ctx.createBuilder()
+///   builder.setInsertPoint(bb)
+///   builder.createRetVoid() |> ignore
+///   f.setLinkage(@IR.LinkOnceODRLinkage)
+///   f.setVisibility(@IR.HiddenVisibility)
+///   assert_eq(f.getVisibility(), @IR.HiddenVisibility)
+///   inspect(
+///     f,
+///     content=(
+///       #|define linkonce_odr hidden void @helper() {
+///       #|entry:
+///       #|  ret void
+///       #|}
+///       #|
+///     ),
+///   )
+///   mod.verify()
+/// }
+/// ```
+#derive(Eq, Debug)
+pub(all) enum Visibility {
+  /// Symbol follows the target's default visibility rules.
+  DefaultVisibility
+  /// Symbol is hidden from dynamic symbol tables and not visible outside the linked unit.
+  HiddenVisibility
+  /// Symbol is visible outside the linked unit but cannot be preempted within it.
+  ProtectedVisibility
+}
+
+///|
+fn Visibility::from_llvm_visibility(
+  visibility : @raw.LLVMVisibility,
+) -> Visibility {
+  match visibility {
+    LLVMDefaultVisibility => DefaultVisibility
+    LLVMHiddenVisibility => HiddenVisibility
+    LLVMProtectedVisibility => ProtectedVisibility
+  }
+}
+
+///|
+fn Visibility::to_llvm_visibility(self : Self) -> @raw.LLVMVisibility {
+  match self {
+    DefaultVisibility => LLVMDefaultVisibility
+    HiddenVisibility => LLVMHiddenVisibility
+    ProtectedVisibility => LLVMProtectedVisibility
   }
 }
 
