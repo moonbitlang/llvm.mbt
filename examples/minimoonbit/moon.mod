@@ -5,7 +5,7 @@ version = "0.1.0"
 import {
   "Kaida-Amethyst/llvm@0.5.0",
   "Kaida-Amethyst/either@0.1.3",
-  "moonbitlang/async@0.20.5",
+  "moonbitlang/async@0.22.11",
 }
 
 readme = "README.md"
