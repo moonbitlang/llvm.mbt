@@ -1,8 +1,8 @@
 ///|
 fn CallInst::attribute_index(
   self : CallInst,
-  index : Int,
-) -> UInt raise IndexOutOfBounds {
+  index : Int32,
+) -> UInt32 raise IndexOutOfBounds {
   guard index >= 0 &&
     index.reinterpret_as_uint() <
     @raw.llvm_get_num_arg_operands(self.get_raw_value_ref()) else {
@@ -111,14 +111,18 @@ pub fn CallInst::removeRetAttr(self : Self, attr : RetAttr) -> Unit {
 ///
 /// **Preconditions:** The attribute must be valid for the argument type and
 /// target ABI. `SExt` and `ZExt` require integer arguments, must not be combined,
-/// and must agree with the callee's ABI attributes.
+/// and must agree with the callee's ABI attributes. For `StructRet(ty)`, `ty`
+/// must belong to the same `Context` as this call instruction.
+///
+/// **Panics:** Aborts if `attr` is `StructRet(ty)` and `ty` belongs to a
+/// different `Context`.
 ///
 /// **Side effects:** Modifies this call's attributes, leaving the callee unchanged.
 ///
 /// **See also:** `CallInst::addRetAttr` for an ABI attribute example.
 pub fn CallInst::addParamAttr(
   self : Self,
-  index : Int,
+  index : Int32,
   attr : ParamAttr,
 ) -> Unit raise IndexOutOfBounds {
   let idx = self.attribute_index(index)
@@ -140,7 +144,7 @@ pub fn CallInst::addParamAttr(
 /// attribute kind, ignoring any value payload.
 pub fn CallInst::removeParamAttr(
   self : Self,
-  index : Int,
+  index : Int32,
   attr : ParamAttr,
 ) -> Unit raise IndexOutOfBounds {
   let idx = self.attribute_index(index)
@@ -188,7 +192,7 @@ pub fn CallInst::removeParamAttr(
 pub fn CallInst::addFnStringAttr(
   self : Self,
   kind : String,
-  value? : String = "",
+  value~ : String = "",
 ) -> Unit {
   let attr = @raw.llvm_create_string_attribute(
     self.getContext().get_raw_ref(),

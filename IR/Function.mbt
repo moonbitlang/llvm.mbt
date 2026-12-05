@@ -178,7 +178,7 @@ pub fn Function::getType(self : Self) -> FunctionType {
 ///   assert_eq(fma.getNumArgs(), 3)
 /// }
 /// ```
-pub fn Function::getNumArgs(self : Self) -> Int {
+pub fn Function::getNumArgs(self : Self) -> Int32 {
   @raw.llvm_count_params(self.get_raw_value_ref()).reinterpret_as_int()
 }
 
@@ -204,7 +204,7 @@ pub fn Function::getNumArgs(self : Self) -> Int {
 ///   assert_true(fmul.getArg(2) is None)
 /// }
 /// ```
-pub fn Function::getArg(self : Self, idx : Int) -> Argument? {
+pub fn Function::getArg(self : Self, idx : Int32) -> Argument? {
   when(idx >= 0 && idx < self.getNumArgs(), () => {
     let valueref = @raw.llvm_get_param(
       self.get_raw_value_ref(),
@@ -280,8 +280,8 @@ pub fn Function::getArgs(self : Self) -> Array[Argument] {
 /// ```
 pub fn Function::addBasicBlock(
   self : Self,
-  name? : String = "",
-  before? : BasicBlock? = None,
+  name~ : String = "",
+  before~ : BasicBlock? = None,
 ) -> BasicBlock raise StringError {
   let context = self.getContext().get_raw_ref()
   let blockref = match before {
@@ -319,7 +319,7 @@ pub fn Function::addBasicBlock(
 ///
 /// assert_eq(fval.getNumBasicBlocks(), 3)
 /// ```
-pub fn Function::getNumBasicBlocks(self : Self) -> Int {
+pub fn Function::getNumBasicBlocks(self : Self) -> Int32 {
   @raw.llvm_count_basic_blocks(self.get_raw_value_ref()).reinterpret_as_int()
 }
 
@@ -487,11 +487,90 @@ pub fn Function::removeFnAttr(self : Self, fn_attr : FnAttr) -> Unit {
 ///   assert_eq(fval.countFnAttrs(), 1)
 /// }
 /// ```
-pub fn Function::countFnAttrs(self : Self) -> Int {
+pub fn Function::countFnAttrs(self : Self) -> Int32 {
   @raw.llvm_get_attribute_count_at_index(
     self.get_raw_value_ref(),
     @uint.MAX_VALUE,
   ).reinterpret_as_int()
+}
+
+///|
+/// Adds or replaces a supported parameter attribute on parameter `index`.
+///
+/// **Parameters:**
+///
+/// - `index`: Zero-based fixed parameter index.
+/// - `attr`: Parameter attribute to attach.
+///
+/// **Errors:** Raises `IndexOutOfBounds` when `index` is negative or outside
+/// `0..<self.getNumArgs()`.
+///
+/// **Preconditions:** The attribute must be valid for the parameter's type and
+/// target ABI; complete validation is deferred to LLVM's verifier. For
+/// `StructRet(ty)`, `ty` must belong to the same `Context` as this function.
+///
+/// **Panics:** Aborts if `attr` is `StructRet(ty)` and `ty` belongs to a
+/// different `Context`.
+///
+/// **Side effects:** Mutates the corresponding function parameter attributes.
+///
+/// **Examples:**
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
+///   let mod = ctx.addModule("sret_fn")
+///   let large = ctx.getStructType([
+///     ctx.getInt64Ty(),
+///     ctx.getInt64Ty(),
+///     ctx.getInt64Ty(),
+///   ])
+///   let fty = ctx.getFunctionType(ctx.getVoidTy(), [ctx.getPtrTy()])
+///   let fn_val = mod.addFunction(fty, "make_large")
+///   fn_val.addParamAttr(0, @IR.StructRet(large))
+///   inspect(
+///     fn_val,
+///     content=(
+///       #|declare void @make_large(ptr sret({ i64, i64, i64 }))
+///       #|
+///     ),
+///   )
+/// }
+/// ```
+pub fn Function::addParamAttr(
+  self : Self,
+  index : Int32,
+  attr : ParamAttr,
+) -> Unit raise IndexOutOfBounds {
+  guard self.getArg(index) is Some(arg) else {
+    raise IndexOutOfBounds("Function parameter index out of bounds: \{index}")
+  }
+  arg.addAttr(attr)
+}
+
+///|
+/// Removes the selected parameter-attribute kind from parameter `index` if
+/// present.
+///
+/// **Parameters:**
+///
+/// - `index`: Zero-based fixed parameter index.
+/// - `attr`: Parameter attribute whose kind is removed; payload values are
+///   ignored during removal.
+///
+/// **Errors:** Raises `IndexOutOfBounds` when `index` is negative or outside
+/// `0..<self.getNumArgs()`.
+///
+/// **Side effects:** Mutates the corresponding function parameter attributes.
+pub fn Function::removeParamAttr(
+  self : Self,
+  index : Int32,
+  attr : ParamAttr,
+) -> Unit raise IndexOutOfBounds {
+  guard self.getArg(index) is Some(arg) else {
+    raise IndexOutOfBounds("Function parameter index out of bounds: \{index}")
+  }
+  arg.removeAttr(attr)
 }
 
 ///|
@@ -625,7 +704,7 @@ pub fn Function::removeRetAttr(self : Self, ret_attr : RetAttr) -> Unit {
 pub fn Function::addFnStringAttr(
   self : Self,
   kind : String,
-  value? : String = "",
+  value~ : String = "",
 ) -> Unit {
   let attr = @raw.llvm_create_string_attribute(
     self.getContext().get_raw_ref(),
@@ -739,14 +818,14 @@ pub impl Show for Function with fn output(self, logger) {
 /// through the raw layer, this wrapper becomes invalid.
 pub struct Argument {
   priv value_ref : ValueRef
-  priv idx : Int
+  priv idx : Int32
   priv owner_module : Module
 }
 
 ///|
 fn Argument::construct(
   value_ref : ValueRef,
-  idx : Int,
+  idx : Int32,
   owner_module : Module,
 ) -> Self {
   Argument::{ value_ref, idx, owner_module, }
@@ -838,7 +917,11 @@ pub fn Argument::getFunction(self : Self) -> Function {
 /// Adds or replaces a supported parameter attribute.
 ///
 /// **Preconditions:** The attribute must be valid for this argument's type and
-/// target ABI; complete validation is deferred to LLVM's verifier.
+/// target ABI; complete validation is deferred to LLVM's verifier. For
+/// `StructRet(ty)`, `ty` must belong to the same `Context` as this argument.
+///
+/// **Panics:** Aborts if `attr` is `StructRet(ty)` and `ty` belongs to a
+/// different `Context`.
 ///
 /// **Side Effects:** Mutates the corresponding function parameter attributes.
 ///

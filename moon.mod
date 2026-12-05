@@ -1,6 +1,6 @@
 name = "Kaida-Amethyst/llvm"
 
-version = "0.6.3"
+version = "0.6.4"
 
 readme = "README.md"
 

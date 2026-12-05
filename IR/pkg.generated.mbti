@@ -1118,6 +1118,7 @@ pub struct Function {
 pub fn Function::addBasicBlock(Self, name? : String, before? : BasicBlock?) -> BasicBlock raise StringError
 pub fn Function::addFnAttr(Self, FnAttr) -> Unit
 pub fn Function::addFnStringAttr(Self, String, value? : String) -> Unit
+pub fn Function::addParamAttr(Self, Int32, ParamAttr) -> Unit raise IndexOutOfBounds
 pub fn Function::addRetAttr(Self, RetAttr) -> Unit
 pub fn Function::asConstantEnum(Self) -> ConstantEnum
 pub fn Function::asGlobalEnum(Self) -> GlobalEnum
@@ -1141,6 +1142,7 @@ pub fn Function::getVisibility(Self) -> Visibility
 pub fn Function::output(Self, &Logger) -> Unit
 pub fn Function::removeFnAttr(Self, FnAttr) -> Unit
 pub fn Function::removeFnStringAttr(Self, String) -> Unit
+pub fn Function::removeParamAttr(Self, Int32, ParamAttr) -> Unit raise IndexOutOfBounds
 pub fn Function::removeRetAttr(Self, RetAttr) -> Unit
 pub fn Function::removeUnnamedAddr(Self) -> Unit
 pub fn Function::replaceAllUsesWith(Self, &Value) -> Unit
@@ -2093,6 +2095,7 @@ pub impl Show for PHINode
 #derive(Eq)
 pub(all) enum ParamAttr {
   Alignment(Int32)
+  StructRet(&Type)
   NoAlias
   NonNull
   InReg

@@ -9,7 +9,7 @@ MoonBit bindings for LLVM 22.1.0. The public API follows LLVM's C++ concepts
 and naming where practical, and currently supports building LLVM IR, emitting
 native object files, and running code with ORC LLJIT.
 
-Current release: **0.6.3** · MoonBit native backend · macOS ARM64 and Linux
+Current release: **0.6.4** · MoonBit native backend · macOS ARM64 and Linux
 x86_64
 
 ## Installation
@@ -142,6 +142,10 @@ on `GlobalValue` (`Function`, `GlobalVariable`, `GlobalConstant`), and extends
 `Module::getIntrinsicDeclaration` with the scalar integer funnel-shift
 intrinsics `llvm.fshl` and `llvm.fshr`.
 
+Version 0.6.4 adds `ParamAttr::StructRet(&Type)` (LLVM `sret(<ty>)` type
+attribute) and `Function::addParamAttr` / `Function::removeParamAttr` alongside
+`Argument::addAttr` and `CallInst::addParamAttr`.
+
 ### 0.6.0 compatibility notes
 
 - `FnAttr` gained the `UWTable(UWTableKind)` constructor. Exhaustive `match`
@@ -170,7 +174,7 @@ llvm.mbt 是 LLVM 22.1.0 的 MoonBit binding。公开 API 在适合的地方沿�
 C++ 的概念和命名，目前支持构造 LLVM IR、生成 native object，以及通过 ORC
 LLJIT 运行生成的代码。
 
-当前版本：**0.6.3** · MoonBit native backend · macOS ARM64 和 Linux x86_64
+当前版本：**0.6.4** · MoonBit native backend · macOS ARM64 和 Linux x86_64
 
 ## 安装
 
@@ -291,6 +295,10 @@ llvm.mbt 在以下宿主平台支持 MoonBit native backend：
 `GlobalConstant`）上的 `getVisibility`／`setVisibility`，并在
 `Module::getIntrinsicDeclaration` 中补齐了标量整数 funnel-shift intrinsic
 `llvm.fshl` 与 `llvm.fshr`。
+
+0.6.4 新增 `ParamAttr::StructRet(&Type)`（LLVM `sret(<ty>)` 类型属性），以及
+`Function::addParamAttr` 与 `Function::removeParamAttr`，与 `Argument::addAttr`
+和 `CallInst::addParamAttr` 共同支持结构体返回 ABI 属性。
 
 ### 0.6.0 兼容性说明
 
