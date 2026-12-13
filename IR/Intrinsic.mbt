@@ -13,12 +13,14 @@ pub suberror IntrinsicError {
 priv enum IntrinsicFamily {
   IntegerOverflow
   FunnelShift
+  BitCountZeros
+  BitCountPop
   FloatingPoint(Int32)
 }
 
 ///|
-/// Gets or inserts an integer overflow, integer funnel-shift, or scalar
-/// floating-point intrinsic declaration.
+/// Gets or inserts an integer overflow, integer funnel-shift, integer
+/// bit-counting, or scalar floating-point intrinsic declaration.
 ///
 /// **Parameters:** `name` must be an unsuffixed base name from these families:
 ///
@@ -32,6 +34,13 @@ priv enum IntrinsicFamily {
 ///   Concatenates the first two integer operands and shifts left (`fshl`) or
 ///   right (`fshr`) by the third operand modulo the bit width of `T`. Passing
 ///   the same value for the first two operands performs a bitwise rotate.
+/// - `T (T, i1)` (integer): `llvm.cttz`, `llvm.ctlz`.
+///   Counts trailing (`cttz`) or leading (`ctlz`) zero bits in the first
+///   operand. The second operand (`is_zero_poison`) must be a constant `i1`
+///   (`immarg`): when `false`, a zero input returns the bit width of `T`; when
+///   `true`, a zero input yields `poison`.
+/// - `T (T)` (integer): `llvm.ctpop`.
+///   Counts the number of set (`1`) bits in the operand.
 /// - `T (T)`: `llvm.fabs`, `llvm.sqrt`, `llvm.floor`, `llvm.ceil`, `llvm.trunc`,
 ///   `llvm.round`, `llvm.roundeven`, `llvm.rint`, `llvm.nearbyint`.
 /// - `T (T, T)`: `llvm.copysign`, `llvm.minnum`, `llvm.maxnum`, `llvm.minimum`,
@@ -39,10 +48,10 @@ priv enum IntrinsicFamily {
 /// - `T (T, T, T)` (floating-point): `llvm.fma`, `llvm.fmuladd`.
 ///
 /// `overloadTypes` must contain exactly one scalar type from this module's
-/// context: an integer for overflow and funnel-shift intrinsics, or `half`,
-/// `bfloat`, `float`, `double`, or `fp128` for floating-point intrinsics.
-/// Vectors are not supported. Floating-point declarations use LLVM overload
-/// suffixes such as `f32` and `f64`; target support for executing each
+/// context: an integer for overflow, funnel-shift, and bit-counting intrinsics,
+/// or `half`, `bfloat`, `float`, `double`, or `fp128` for floating-point
+/// intrinsics. Vectors are not supported. Floating-point declarations use LLVM
+/// overload suffixes such as `f32` and `f64`; target support for executing each
 /// floating-point type varies.
 ///
 /// **Errors:** Raises `IntrinsicError::UnknownName` for an unrecognized name,
@@ -96,6 +105,26 @@ priv enum IntrinsicFamily {
 /// ```mbt check
 /// test {
 ///   let ctx = @IR.Context::new()
+///   let mod = ctx.addModule("bit_count")
+///   let i32_ty = ctx.getInt32Ty()
+///   let cttz = mod.getIntrinsicDeclaration("llvm.cttz", [i32_ty])
+///   let ctpop = mod.getIntrinsicDeclaration("llvm.ctpop", [i32_ty])
+///   inspect(cttz.getValueName() == Some("llvm.cttz.i32"), content="true")
+///   inspect(ctpop.getValueName() == Some("llvm.ctpop.i32"), content="true")
+///   let f = mod.addFunction(ctx.getFunctionType(i32_ty, [i32_ty]), "bits32")
+///   guard f.getArg(0) is Some(val) else { fail("missing argument") }
+///   let builder = ctx.createBuilder()
+///   builder.setInsertPoint(f.addBasicBlock())
+///   let tz = builder.createCall(cttz, [val, ctx.getConstFalse()])
+///   let pop = builder.createCall(ctpop, [val])
+///   builder.createRet(builder.createAdd(tz, pop)) |> ignore
+///   mod.verify()
+/// }
+/// ```
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
 ///   let mod = ctx.addModule("sqrt")
 ///   let sqrt = mod.getIntrinsicDeclaration("llvm.sqrt", [ctx.getDoubleTy()])
 ///   inspect(sqrt.getValueName() == Some("llvm.sqrt.f64"), content="true")
@@ -125,6 +154,8 @@ pub fn Module::getIntrinsicDeclaration(
     | "llvm.usub.with.overflow"
     | "llvm.umul.with.overflow" => IntegerOverflow
     "llvm.fshl" | "llvm.fshr" => FunnelShift
+    "llvm.cttz" | "llvm.ctlz" => BitCountZeros
+    "llvm.ctpop" => BitCountPop
     "llvm.fabs"
     | "llvm.sqrt"
     | "llvm.floor"
@@ -149,6 +180,8 @@ pub fn Module::getIntrinsicDeclaration(
           "Overflow intrinsics require exactly one scalar integer overload type"
         FunnelShift =>
           "Funnel shift intrinsics require exactly one scalar integer overload type"
+        BitCountZeros | BitCountPop =>
+          "Bit-counting intrinsics require exactly one scalar integer overload type"
         FloatingPoint(_) =>
           "Floating-point intrinsics require exactly one scalar floating-point overload type"
       },
@@ -174,6 +207,22 @@ pub fn Module::getIntrinsicDeclaration(
         )
       }
       (ty.to_string(), ctx.getFunctionType(ty, [ty, ty, ty]))
+    }
+    BitCountZeros => {
+      guard ty.getContext() == ctx && ty.tryAsIntTypeEnum() is Some(_) else {
+        raise InValidTypeError(
+          "Bit-counting intrinsic type must be a scalar integer from the module context",
+        )
+      }
+      (ty.to_string(), ctx.getFunctionType(ty, [ty, ctx.getInt1Ty()]))
+    }
+    BitCountPop => {
+      guard ty.getContext() == ctx && ty.tryAsIntTypeEnum() is Some(_) else {
+        raise InValidTypeError(
+          "Bit-counting intrinsic type must be a scalar integer from the module context",
+        )
+      }
+      (ty.to_string(), ctx.getFunctionType(ty, [ty]))
     }
     FloatingPoint(arity) => {
       guard ty.getContext() == ctx && ty.tryAsFPTypeEnum() is Some(fp) else {
