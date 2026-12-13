@@ -49,7 +49,8 @@ fn value_module(value : &Value) -> Module? {
     | ConstantFP(_)
     | ConstantPointerNull(_)
     | UndefValue(_)
-    | PoisonValue(_) => None
+    | PoisonValue(_)
+    | InlineAsm(_) => None
     Argument(v) => Some(v.get_module())
     BasicBlock(v) => Some(v.get_module())
     AllocaInst(v) => Some(v.get_module())

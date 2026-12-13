@@ -6,7 +6,7 @@
 /// Context-owned arbitrary-bit-pattern integer constant.
 ///
 /// The safe API currently constructs the supported `i1`, `i8`, `i16`, `i32`,
-/// and `i64` widths. Signedness is not part of an LLVM integer type; it is
+/// `i64`, and `i128` widths. Signedness is not part of an LLVM integer type; it is
 /// selected by the accessor used to interpret the stored bits.
 ///
 /// **Lifecycle:** The constant is uniqued and owned by its `Context`, not by a
@@ -37,16 +37,23 @@ fn ConstantInt::from_raw(
 ///|
 /// Interprets the stored bits as a sign-extended host `Int`.
 ///
+/// **Preconditions:** For integer widths wider than 64 bits (such as `i128`),
+/// the signed value must fit in a 64-bit signed integer; otherwise LLVM may
+/// assert.
+///
 /// **Notes:** Conversion from LLVM's 64-bit result to `Int` follows MoonBit's
 /// host integer conversion semantics. Prefer `getValueAsInt64` when the exact
 /// 64-bit result matters.
-pub fn ConstantInt::to_int(self : Self) -> Int {
+pub fn ConstantInt::to_int(self : Self) -> Int32 {
   let val = @raw.llvm_const_int_get_s_ext_value(self.get_raw_value_ref())
   val.to_int()
 }
 
 ///|
 /// Returns the stored integer after sign extension to `Int64`.
+///
+/// **Preconditions:** For integer widths wider than 64 bits (such as `i128`),
+/// the signed value must fit in `Int64`; otherwise LLVM may assert.
 pub fn ConstantInt::getValueAsInt64(self : Self) -> Int64 {
   let val = @raw.llvm_const_int_get_s_ext_value(self.get_raw_value_ref())
   val
@@ -54,6 +61,9 @@ pub fn ConstantInt::getValueAsInt64(self : Self) -> Int64 {
 
 ///|
 /// Returns the stored integer after zero extension to `UInt64`.
+///
+/// **Preconditions:** For integer widths wider than 64 bits (such as `i128`),
+/// the unsigned value must fit in `UInt64`; otherwise LLVM may assert.
 ///
 /// **Notes:** LLVM integers have no intrinsic signedness. For example, an `i8`
 /// bit pattern of all ones is `255` through this accessor and `-1` through
@@ -66,8 +76,11 @@ pub fn ConstantInt::getValueAsUInt64(self : Self) -> UInt64 {
 ///|
 /// Interprets the stored bits as a zero-extended host `UInt`.
 ///
+/// **Preconditions:** For integer widths wider than 64 bits (such as `i128`),
+/// the unsigned value must fit in `UInt64`; otherwise LLVM may assert.
+///
 /// **Notes:** Prefer `getValueAsUInt64` when the exact 64-bit result matters.
-pub fn ConstantInt::to_uint(self : Self) -> UInt {
+pub fn ConstantInt::to_uint(self : Self) -> UInt32 {
   let val = @raw.llvm_const_int_get_z_ext_value(self.get_raw_value_ref())
   val.to_uint()
 }
@@ -228,7 +241,7 @@ pub struct ConstantArray {
 fn ConstantArray::from_raw(
   value_ref : ValueRef,
   context : Context,
-  owner_module? : Module? = None,
+  owner_module~ : Module? = None,
 ) -> ConstantArray {
   ConstantArray::{
     value: ConstantAnchoredValue::new(value_ref, context, owner_module),
@@ -287,7 +300,7 @@ pub struct ConstantStruct {
 fn ConstantStruct::from_raw(
   value_ref : ValueRef,
   context : Context,
-  owner_module? : Module? = None,
+  owner_module~ : Module? = None,
 ) -> ConstantStruct {
   ConstantStruct::{
     value: ConstantAnchoredValue::new(value_ref, context, owner_module),
@@ -346,7 +359,7 @@ pub struct ConstantVector {
 fn ConstantVector::from_raw(
   value_ref : ValueRef,
   context : Context,
-  owner_module? : Module? = None,
+  owner_module~ : Module? = None,
 ) -> ConstantVector {
   ConstantVector::{
     value: ConstantAnchoredValue::new(value_ref, context, owner_module),
@@ -509,7 +522,7 @@ pub struct ConstantExpr {
 fn ConstantExpr::from_raw(
   value_ref : ValueRef,
   context : Context,
-  owner_module? : Module? = None,
+  owner_module~ : Module? = None,
 ) -> ConstantExpr {
   ConstantExpr::{
     value: ConstantAnchoredValue::new(value_ref, context, owner_module),

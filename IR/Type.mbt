@@ -3,6 +3,7 @@
 ///
 /// Each case carries the corresponding concrete wrapper. Use
 /// `asTypeClass` when an operation only needs the common `Type` interface.
+#derive(Eq)
 pub enum TypeEnum {
   /// IEEE 754 binary16 floating-point type.
   HalfType(HalfType)
@@ -24,6 +25,8 @@ pub enum TypeEnum {
   Int32Type(Int32Type)
   /// Sixty-four-bit integer type.
   Int64Type(Int64Type)
+  /// One-hundred-twenty-eight-bit integer type.
+  Int128Type(Int128Type)
   /// Type of functions that do not return a value.
   VoidType(VoidType)
   /// Basic-block label type.
@@ -44,7 +47,7 @@ pub enum TypeEnum {
   ScalableVectorType(ScalableVectorType)
   /// Opaque pointer type.
   PointerType(PointerType)
-} derive(Eq)
+}
 
 ///|
 /// Views a closed type-classification case through the common `Type` trait.
@@ -63,6 +66,7 @@ pub fn TypeEnum::asTypeClass(self : TypeEnum) -> &Type {
     Int16Type(t) => t
     Int32Type(t) => t
     Int64Type(t) => t
+    Int128Type(t) => t
     VoidType(t) => t
     LabelType(t) => t
     MetadataType(t) => t
@@ -231,6 +235,7 @@ fn &Type::get_raw_type_ref(self : &Type) -> @raw.LLVMTypeRef {
     Int16Type(ty) => ty.get_raw_type_ref()
     Int32Type(ty) => ty.get_raw_type_ref()
     Int64Type(ty) => ty.get_raw_type_ref()
+    Int128Type(ty) => ty.get_raw_type_ref()
     VoidType(ty) => ty.get_raw_type_ref()
     LabelType(ty) => ty.get_raw_type_ref()
     MetadataType(ty) => ty.get_raw_type_ref()
@@ -282,6 +287,7 @@ fn initAbstractType_err(
         16 => Int16Type::from_raw(typeref, context)
         32 => Int32Type::from_raw(typeref, context)
         64 => Int64Type::from_raw(typeref, context)
+        128 => Int128Type::from_raw(typeref, context)
         _ =>
           raise InValidTypeError(
             "Invalid integer type with bitwidth: \{bitwidth}",
@@ -328,6 +334,7 @@ impl Type with fn getContext(self) -> Context {
     Int16Type(ty) => ty.get_context()
     Int32Type(ty) => ty.get_context()
     Int64Type(ty) => ty.get_context()
+    Int128Type(ty) => ty.get_context()
     VoidType(ty) => ty.get_context()
     LabelType(ty) => ty.get_context()
     MetadataType(ty) => ty.get_context()
@@ -371,7 +378,12 @@ impl Type with fn isScalableTy(_) -> Bool {
 ///|
 impl Type with fn isIntOrIntVectorTy(self) -> Bool {
   self.getScalarType().asTypeEnum()
-  is (Int1Type(_) | Int8Type(_) | Int16Type(_) | Int32Type(_) | Int64Type(_))
+  is (Int1Type(_)
+  | Int8Type(_)
+  | Int16Type(_)
+  | Int32Type(_)
+  | Int64Type(_)
+  | Int128Type(_))
 }
 
 ///|
@@ -389,6 +401,7 @@ impl Type with fn isIntOrPtrTy(self) -> Bool {
   | Int16Type(_)
   | Int32Type(_)
   | Int64Type(_)
+  | Int128Type(_)
   | PointerType(_))
 }
 
@@ -426,8 +439,12 @@ impl Type with fn isSingleValueType(self) -> Bool {
   match self.asTypeEnum() {
     HalfType(_) | BFloatType(_) | FloatType(_) | DoubleType(_) | FP128Type(_) =>
       true
-    Int1Type(_) | Int8Type(_) | Int16Type(_) | Int32Type(_) | Int64Type(_) =>
-      true
+    Int1Type(_)
+    | Int8Type(_)
+    | Int16Type(_)
+    | Int32Type(_)
+    | Int64Type(_)
+    | Int128Type(_) => true
     PointerType(_) => true
     VectorType(_) | ScalableVectorType(_) => true
     _ => false
@@ -481,6 +498,7 @@ impl Type with fn tryAsIntType(self) -> &IntegerType? {
     Int16Type(i) => Some(i)
     Int32Type(i) => Some(i)
     Int64Type(i) => Some(i)
+    Int128Type(i) => Some(i)
     _ => None
   }
 }
@@ -493,6 +511,7 @@ impl Type with fn tryAsIntTypeEnum(self) -> IntegerTypeEnum? {
     Int16Type(i) => Some(Int16Type(i))
     Int32Type(i) => Some(Int32Type(i))
     Int64Type(i) => Some(Int64Type(i))
+    Int128Type(i) => Some(Int128Type(i))
     _ => None
   }
 }
@@ -534,6 +553,7 @@ impl Type with fn tryAsPrimitiveType(self) -> &PrimitiveType? {
     Int16Type(int16) => Some(int16)
     Int32Type(int32) => Some(int32)
     Int64Type(int64) => Some(int64)
+    Int128Type(int128) => Some(int128)
     _ => None
   }
 }
@@ -551,6 +571,7 @@ impl Type with fn tryAsPrimitiveTypeEnum(self) -> PrimitiveTypeEnum? {
     Int16Type(int16) => Some(Int16Type(int16))
     Int32Type(int32) => Some(Int32Type(int32))
     Int64Type(int64) => Some(Int64Type(int64))
+    Int128Type(int128) => Some(Int128Type(int128))
     _ => None
   }
 }
@@ -629,8 +650,8 @@ pub trait IntegerType: PrimitiveType {
 
   /// Returns the next supported wider integer type.
   ///
-  /// **Returns:** `i16` for `i8`, `i32` for `i16`, and `i64` for `i32`;
-  /// returns `None` for `i1` and `i64`.
+  /// **Returns:** `i16` for `i8`, `i32` for `i16`, `i64` for `i32`, and
+  /// `i128` for `i64`; returns `None` for `i1` and `i128`.
   ///
   /// **Lifecycle:** A returned type is owned by the same context as this type.
   fn getExtendedType(Self) -> &IntegerType? = _
@@ -648,7 +669,8 @@ impl IntegerType with fn getExtendedType(self) -> &IntegerType? {
     Int8Type(_) => ctx.getInt16Ty() |> Some
     Int16Type(_) => ctx.getInt32Ty() |> Some
     Int32Type(_) => ctx.getInt64Ty() |> Some
-    Int64Type(_) => None
+    Int64Type(_) => ctx.getInt128Ty() |> Some
+    Int128Type(_) => None
     Int1Type(_) => None
   }
 }
@@ -659,6 +681,7 @@ pub extend &IntegerType with PrimitiveType::{getBitWidth}
 
 ///|
 /// Closed classification of the supported fixed-width integer types.
+#derive(Eq)
 pub enum IntegerTypeEnum {
   /// One-bit integer type.
   Int1Type(Int1Type)
@@ -670,7 +693,9 @@ pub enum IntegerTypeEnum {
   Int32Type(Int32Type)
   /// Sixty-four-bit integer type.
   Int64Type(Int64Type)
-} derive(Eq)
+  /// One-hundred-twenty-eight-bit integer type.
+  Int128Type(Int128Type)
+}
 
 ///|
 /// Views an integer classification through the common `Type` trait.
@@ -683,18 +708,20 @@ pub fn IntegerTypeEnum::asTypeClass(self : IntegerTypeEnum) -> &Type {
     Int16Type(t) => t
     Int32Type(t) => t
     Int64Type(t) => t
+    Int128Type(t) => t
   }
 }
 
 ///|
 /// Returns the integer width in bits.
-pub fn IntegerTypeEnum::getBitWidth(self : IntegerTypeEnum) -> UInt {
+pub fn IntegerTypeEnum::getBitWidth(self : IntegerTypeEnum) -> UInt32 {
   match self {
     Int1Type(_) => 1
     Int8Type(_) => 8
     Int16Type(_) => 16
     Int32Type(_) => 32
     Int64Type(_) => 64
+    Int128Type(_) => 128
   }
 }
 
@@ -713,7 +740,7 @@ pub trait FPType: PrimitiveType {
 
   /// Returns the significand precision in bits, including the implicit leading
   /// bit where the format has one.
-  fn getFPMantissaWidth(Self) -> UInt = _
+  fn getFPMantissaWidth(Self) -> UInt32 = _
 }
 
 ///|
@@ -722,6 +749,7 @@ pub extend &FPType with PrimitiveType::{getBitWidth}
 
 ///|
 /// Closed classification of the supported floating-point types.
+#derive(Eq)
 pub enum FPTypeEnum {
   /// IEEE 754 binary16 floating-point type.
   HalfType(HalfType)
@@ -733,7 +761,7 @@ pub enum FPTypeEnum {
   DoubleType(DoubleType)
   /// IEEE 754 binary128 floating-point type.
   FP128Type(FP128Type)
-} derive(Eq)
+}
 
 ///|
 /// Views a floating-point classification through the common `Type` trait.
@@ -751,7 +779,7 @@ pub fn FPTypeEnum::asTypeClass(self : FPTypeEnum) -> &Type {
 
 ///|
 /// Returns the significand precision of the represented floating-point format.
-pub fn FPTypeEnum::getFPMantissaWidth(self : FPTypeEnum) -> UInt {
+pub fn FPTypeEnum::getFPMantissaWidth(self : FPTypeEnum) -> UInt32 {
   match self {
     HalfType(_) => 11
     BFloatType(_) => 8
@@ -780,11 +808,11 @@ pub trait PrimitiveType: Type {
   fn asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
 
   /// Returns the primitive representation width in bits.
-  fn getBitWidth(Self) -> Int = _
+  fn getBitWidth(Self) -> Int32 = _
 }
 
 ///|
-impl PrimitiveType with fn getBitWidth(self) -> Int {
+impl PrimitiveType with fn getBitWidth(self) -> Int32 {
   match self.asPrimitiveTypeEnum() {
     HalfType(_) => 16
     BFloatType(_) => 16
@@ -801,11 +829,14 @@ impl PrimitiveType with fn getBitWidth(self) -> Int {
       @raw.llvm_get_int_type_width((self : &Type).get_raw_type_ref()).reinterpret_as_int()
     Int64Type(_) =>
       @raw.llvm_get_int_type_width((self : &Type).get_raw_type_ref()).reinterpret_as_int()
+    Int128Type(_) =>
+      @raw.llvm_get_int_type_width((self : &Type).get_raw_type_ref()).reinterpret_as_int()
   }
 }
 
 ///|
 /// Closed classification of scalar integer and floating-point primitive types.
+#derive(Eq)
 pub enum PrimitiveTypeEnum {
   /// IEEE 754 binary16 floating-point type.
   HalfType(HalfType)
@@ -827,7 +858,9 @@ pub enum PrimitiveTypeEnum {
   Int32Type(Int32Type)
   /// Sixty-four-bit integer type.
   Int64Type(Int64Type)
-} derive(Eq)
+  /// One-hundred-twenty-eight-bit integer type.
+  Int128Type(Int128Type)
+}
 
 // ====================================================================
 // Aggregate Types, AggregateType && AggregateTypeEnum
@@ -849,11 +882,11 @@ pub trait AggregateType: Type {
   ///
   /// **Lifecycle:** A returned type is owned by the same context as the
   /// aggregate.
-  fn getElementType(Self, Int) -> &Type? = _
+  fn getElementType(Self, Int32) -> &Type? = _
 }
 
 ///|
-impl AggregateType with fn getElementType(self, idx : Int) -> &Type? {
+impl AggregateType with fn getElementType(self, idx : Int32) -> &Type? {
   match self.asAggregateTypeEnum() {
     StructType(sty) => sty.getElementType(idx)
     ArrayType(arr) => {
@@ -865,12 +898,13 @@ impl AggregateType with fn getElementType(self, idx : Int) -> &Type? {
 
 ///|
 /// Closed classification of aggregate types.
+#derive(Eq)
 pub enum AggregateTypeEnum {
   /// Structure aggregate type.
   StructType(StructType)
   /// Fixed-length array aggregate type.
   ArrayType(ArrayType)
-} derive(Eq)
+}
 
 ///|
 /// Converts an aggregate classification to the general `TypeEnum`.
@@ -931,9 +965,10 @@ pub enum AbstractTypeEnum {
 ///
 /// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
 /// must not outlive that context.
+#derive(Eq)
 pub struct HalfType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn HalfType::from_raw(
@@ -999,9 +1034,10 @@ pub extend HalfType with PrimitiveType::{asPrimitiveTypeEnum}
 ///
 /// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
 /// must not outlive that context.
+#derive(Eq)
 pub struct BFloatType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn BFloatType::from_raw(
@@ -1067,9 +1103,10 @@ pub extend BFloatType with PrimitiveType::{asPrimitiveTypeEnum}
 ///
 /// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
 /// must not outlive that context.
+#derive(Eq)
 pub struct FloatType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn FloatType::from_raw(
@@ -1135,9 +1172,10 @@ pub extend FloatType with PrimitiveType::{asPrimitiveTypeEnum}
 ///
 /// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
 /// must not outlive that context.
+#derive(Eq)
 pub struct DoubleType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn DoubleType::from_raw(
@@ -1208,9 +1246,10 @@ pub extend DoubleType with PrimitiveType::{asPrimitiveTypeEnum}
 ///
 /// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
 /// must not outlive that context.
+#derive(Eq)
 pub struct FP128Type {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn FP128Type::from_raw(
@@ -1285,9 +1324,10 @@ pub extend FP128Type with PrimitiveType::{asPrimitiveTypeEnum}
 ///
 /// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
 /// must not outlive that context.
+#derive(Eq)
 pub struct Int1Type {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn Int1Type::from_raw(
@@ -1353,9 +1393,10 @@ pub extend Int1Type with PrimitiveType::{asPrimitiveTypeEnum}
 ///
 /// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
 /// must not outlive that context.
+#derive(Eq)
 pub struct Int8Type {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn Int8Type::from_raw(
@@ -1421,9 +1462,10 @@ pub extend Int8Type with PrimitiveType::{asPrimitiveTypeEnum}
 ///
 /// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
 /// must not outlive that context.
+#derive(Eq)
 pub struct Int16Type {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn Int16Type::from_raw(
@@ -1499,9 +1541,10 @@ pub extend Int16Type with PrimitiveType::{asPrimitiveTypeEnum}
 ///   guard! i32ty.asIntegerTypeEnum() is Int32Type(_)
 /// }
 /// ```
+#derive(Eq)
 pub struct Int32Type {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn Int32Type::from_raw(
@@ -1567,9 +1610,10 @@ pub extend Int32Type with PrimitiveType::{asPrimitiveTypeEnum}
 ///
 /// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
 /// must not outlive that context.
+#derive(Eq)
 pub struct Int64Type {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn Int64Type::from_raw(
@@ -1627,6 +1671,89 @@ pub impl PrimitiveType for Int64Type with fn asPrimitiveTypeEnum(self) -> Primit
 pub extend Int64Type with PrimitiveType::{asPrimitiveTypeEnum}
 
 // ====================================================================
+// Int128Type
+// ====================================================================
+
+///|
+/// Context-owned wrapper for LLVM's 128-bit integer type.
+///
+/// **Construction:** Use `Context::getInt128Ty`.
+///
+/// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
+/// must not outlive that context.
+///
+/// **Examples:**
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
+///   let i128ty = ctx.getInt128Ty()
+///   inspect(i128ty, content="i128")
+///   inspect(i128ty.getBitWidth(), content="128")
+///   assert_true(i128ty.asIntegerTypeEnum() is Int128Type(_))
+/// }
+/// ```
+#derive(Eq)
+pub struct Int128Type {
+  priv value : ContextAnchoredType
+}
+
+///|
+fn Int128Type::from_raw(
+  type_ref : @raw.LLVMTypeRef,
+  context : Context,
+) -> Int128Type {
+  Int128Type::{ value: ContextAnchoredType::new(type_ref, context), }
+}
+
+///|
+fn Int128Type::get_context(self : Int128Type) -> Context {
+  self.value.get_context()
+}
+
+///|
+/// Writes `i128` using LLVM's textual type syntax.
+pub impl Show for Int128Type with fn output(self, logger : &Logger) {
+  (self : &Type).get_raw_type_ref().output(logger)
+}
+
+///|
+/// Classifies this wrapper as `TypeEnum::Int128Type`.
+pub impl Type for Int128Type with fn asTypeEnum(self) -> TypeEnum {
+  TypeEnum::Int128Type(self)
+}
+
+///|
+/// Returns the internal borrowed LLVM type handle.
+fn Int128Type::get_raw_type_ref(self : Int128Type) -> @raw.LLVMTypeRef {
+  self.value.get_raw_ref()
+}
+
+///|
+/// Exposes common type classification on this concrete type.
+pub extend Int128Type with Type::{asTypeEnum}
+
+///|
+/// Classifies this wrapper as `IntegerTypeEnum::Int128Type`.
+pub impl IntegerType for Int128Type with fn asIntegerTypeEnum(self) -> IntegerTypeEnum {
+  Int128Type(self)
+}
+
+///|
+/// Exposes integer-type classification on `Int128Type`.
+pub extend Int128Type with IntegerType::{asIntegerTypeEnum}
+
+///|
+/// Classifies this wrapper as `PrimitiveTypeEnum::Int128Type`.
+pub impl PrimitiveType for Int128Type with fn asPrimitiveTypeEnum(self) -> PrimitiveTypeEnum {
+  Int128Type(self)
+}
+
+///|
+/// Exposes primitive-type classification on `Int128Type`.
+pub extend Int128Type with PrimitiveType::{asPrimitiveTypeEnum}
+
+// ====================================================================
 // VoidType
 // ====================================================================
 
@@ -1637,9 +1764,10 @@ pub extend Int64Type with PrimitiveType::{asPrimitiveTypeEnum}
 /// type and is not sized.
 ///
 /// **Lifecycle:** The wrapper must not outlive its owning context.
+#derive(Eq)
 pub struct VoidType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn VoidType::from_raw(
@@ -1694,9 +1822,10 @@ pub extend VoidType with AbstractType::{asAbstractTypeEnum}
 /// Context-owned wrapper for LLVM's basic-block `label` type.
 ///
 /// **Lifecycle:** The wrapper must not outlive its owning context.
+#derive(Eq)
 pub struct LabelType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn LabelType::from_raw(
@@ -1754,9 +1883,10 @@ pub extend LabelType with AbstractType::{asAbstractTypeEnum}
 /// operations; it is not an ordinary data value type.
 ///
 /// **Lifecycle:** The wrapper must not outlive its owning context.
+#derive(Eq)
 pub struct MetadataType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn MetadataType::from_raw(
@@ -1814,9 +1944,10 @@ pub extend MetadataType with AbstractType::{asAbstractTypeEnum}
 /// are not ordinary loadable data.
 ///
 /// **Lifecycle:** The wrapper must not outlive its owning context.
+#derive(Eq)
 pub struct TokenType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn TokenType::from_raw(
@@ -1876,9 +2007,10 @@ pub extend TokenType with AbstractType::{asAbstractTypeEnum}
 ///
 /// **Lifecycle:** The wrapper and all type views returned from it must not
 /// outlive the context that created the signature.
+#derive(Eq)
 pub struct FunctionType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn FunctionType::from_raw(
@@ -1915,7 +2047,7 @@ pub fn FunctionType::getReturnType(self : FunctionType) -> &Type {
 ///
 /// **Notes:** This is an alias of `getNumParams`; variadic arguments are not
 /// included.
-pub fn FunctionType::numOfParams(self : FunctionType) -> Int {
+pub fn FunctionType::numOfParams(self : FunctionType) -> Int32 {
   @raw.llvm_count_param_types((self : &Type).get_raw_type_ref()).reinterpret_as_int()
 }
 
@@ -1946,7 +2078,7 @@ pub fn FunctionType::getParamTypes(self : FunctionType) -> Array[&Type] {
 ///
 /// **Notes:** Variadic arguments are not included. This is an alias of
 /// `numOfParams`.
-pub fn FunctionType::getNumParams(self : FunctionType) -> Int {
+pub fn FunctionType::getNumParams(self : FunctionType) -> Int32 {
   @raw.llvm_count_param_types((self : &Type).get_raw_type_ref()).reinterpret_as_int()
 }
 
@@ -1962,7 +2094,7 @@ pub fn FunctionType::getNumParams(self : FunctionType) -> Int {
 ///
 /// **Lifecycle:** A returned type is owned by the same context as this function
 /// type.
-pub fn FunctionType::getParamType(self : FunctionType, idx : Int) -> &Type? {
+pub fn FunctionType::getParamType(self : FunctionType, idx : Int32) -> &Type? {
   let param_types = @raw.llvm_get_param_types((self : &Type).get_raw_type_ref())
   guard idx >= 0 && idx < param_types.length() else { return None }
   let typeref = param_types[idx]
@@ -2019,9 +2151,10 @@ pub extend FunctionType with AbstractType::{asAbstractTypeEnum}
 ///
 /// **Lifecycle:** The wrapper and all element views returned from it must not
 /// outlive the context that owns the struct type.
+#derive(Eq)
 pub struct StructType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn StructType::from_raw(
@@ -2099,7 +2232,7 @@ pub fn StructType::isSized(self : StructType) -> Bool {
 ///
 /// **Notes:** Use `isOpaque` to distinguish an absent body from a complete
 /// zero-field body.
-pub fn StructType::numOfElements(self : StructType) -> Int {
+pub fn StructType::numOfElements(self : StructType) -> Int32 {
   @raw.llvm_count_struct_element_types((self : &Type).get_raw_type_ref()).reinterpret_as_int()
 }
 
@@ -2110,7 +2243,7 @@ pub fn StructType::numOfElements(self : StructType) -> Int {
 /// type cannot be represented by the safe type hierarchy.
 ///
 /// **Lifecycle:** A returned type is owned by the same context as this struct.
-pub fn StructType::getElementType(self : StructType, idx : Int) -> &Type? {
+pub fn StructType::getElementType(self : StructType, idx : Int32) -> &Type? {
   guard idx >= 0 && idx < self.numOfElements() else { return None }
   let typeref = @raw.llvm_struct_get_type_at_index(
     (self : &Type).get_raw_type_ref(),
@@ -2175,7 +2308,7 @@ pub suberror SetBodyForNonOpaqueStruct {
 pub fn StructType::setBody(
   self : StructType,
   elements : Array[&Type],
-  isPacked? : Bool = false,
+  isPacked~ : Bool = false,
 ) -> Unit raise {
   // only opaque struct can be set body.
   guard self.isOpaque() else {
@@ -2233,9 +2366,10 @@ pub extend StructType with AggregateType::{asAggregateTypeEnum}
 ///
 /// **Lifecycle:** The wrapper and its element-type view must not outlive the
 /// owning context.
+#derive(Eq)
 pub struct ArrayType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn ArrayType::from_raw(
@@ -2252,7 +2386,7 @@ fn ArrayType::get_context(self : ArrayType) -> Context {
 
 ///|
 /// Returns the fixed number of array elements.
-pub fn ArrayType::getElementCount(self : ArrayType) -> Int {
+pub fn ArrayType::getElementCount(self : ArrayType) -> Int32 {
   @raw.llvm_get_array_length((self : &Type).get_raw_type_ref()).reinterpret_as_int()
 }
 
@@ -2308,9 +2442,10 @@ pub extend ArrayType with AggregateType::{asAggregateTypeEnum}
 ///
 /// **Lifecycle:** The wrapper and its element-type view must not outlive the
 /// owning context.
+#derive(Eq)
 pub struct VectorType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn VectorType::from_raw(
@@ -2337,7 +2472,7 @@ pub fn VectorType::getElementType(self : VectorType) -> &Type {
 
 ///|
 /// Returns the vector's exact runtime lane count.
-pub fn VectorType::getElementCount(self : VectorType) -> Int {
+pub fn VectorType::getElementCount(self : VectorType) -> Int32 {
   @raw.llvm_get_vector_size((self : &Type).get_raw_type_ref()).reinterpret_as_int()
 }
 
@@ -2375,9 +2510,10 @@ pub extend VectorType with Type::{asTypeEnum}
 ///
 /// **Lifecycle:** The wrapper and its element-type view must not outlive the
 /// owning context.
+#derive(Eq)
 pub struct ScalableVectorType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn ScalableVectorType::from_raw(
@@ -2408,7 +2544,7 @@ pub fn ScalableVectorType::getElementType(self : ScalableVectorType) -> &Type {
 /// **Notes:** Unlike `VectorType::getElementCount`, this is not necessarily the
 /// exact runtime lane count. The actual count is this value multiplied by
 /// target-dependent `vscale`.
-pub fn ScalableVectorType::getElementCount(self : ScalableVectorType) -> Int {
+pub fn ScalableVectorType::getElementCount(self : ScalableVectorType) -> Int32 {
   @raw.llvm_get_vector_size((self : &Type).get_raw_type_ref()).reinterpret_as_int()
 }
 
@@ -2445,7 +2581,8 @@ pub extend ScalableVectorType with Type::{asTypeEnum}
 ///
 /// Address space `0` is LLVM's default address space. Other values are
 /// target-defined and must be interpreted using the target's data layout.
-pub struct AddressSpace(UInt) derive(Hash, Eq, Default)
+#derive(Hash, Eq, Default)
+pub struct AddressSpace(UInt32)
 
 ///|
 /// Creates an address-space identifier from its raw numeric value.
@@ -2456,7 +2593,7 @@ pub struct AddressSpace(UInt) derive(Hash, Eq, Default)
 ///
 /// **Notes:** This constructor does not validate whether the selected target
 /// recognizes the address space.
-pub fn AddressSpace::new(v : UInt) -> AddressSpace {
+pub fn AddressSpace::new(v : UInt32) -> AddressSpace {
   AddressSpace(v)
 }
 
@@ -2468,9 +2605,10 @@ pub fn AddressSpace::new(v : UInt) -> AddressSpace {
 ///
 /// **Lifecycle:** The wrapper borrows an interned type from its `Context` and
 /// must not outlive that context.
+#derive(Eq)
 pub struct PointerType {
   priv value : ContextAnchoredType
-} derive(Eq)
+}
 
 ///|
 fn PointerType::from_raw(

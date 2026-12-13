@@ -10,7 +10,7 @@ using @IR {
 }
 
 ///|
-fn type_enum_index(ty : TypeEnum) -> Int {
+fn type_enum_index(ty : TypeEnum) -> Int32 {
   match ty {
     HalfType(_) => 0
     BFloatType(_) => 1
@@ -22,21 +22,22 @@ fn type_enum_index(ty : TypeEnum) -> Int {
     Int16Type(_) => 7
     Int32Type(_) => 8
     Int64Type(_) => 9
-    VoidType(_) => 10
-    LabelType(_) => 11
-    MetadataType(_) => 12
-    TokenType(_) => 13
-    FunctionType(_) => 14
-    StructType(_) => 15
-    ArrayType(_) => 16
-    VectorType(_) => 17
-    ScalableVectorType(_) => 18
-    PointerType(_) => 19
+    Int128Type(_) => 10
+    VoidType(_) => 11
+    LabelType(_) => 12
+    MetadataType(_) => 13
+    TokenType(_) => 14
+    FunctionType(_) => 15
+    StructType(_) => 16
+    ArrayType(_) => 17
+    VectorType(_) => 18
+    ScalableVectorType(_) => 19
+    PointerType(_) => 20
   }
 }
 
 ///|
-fn assert_integer_primitive(ty : &Type, expected_width : Int) -> Unit raise {
+fn assert_integer_primitive(ty : &Type, expected_width : Int32) -> Unit raise {
   guard ty.tryAsPrimitiveType() is Some(primitive) else {
     fail("expected integer type to implement PrimitiveType")
   }
@@ -50,6 +51,7 @@ fn assert_integer_primitive(ty : &Type, expected_width : Int) -> Unit raise {
     Int16Type(_) => 16
     Int32Type(_) => 32
     Int64Type(_) => 64
+    Int128Type(_) => 128
     _ => fail("expected integer PrimitiveTypeEnum constructor")
   }
   assert_eq(actual_width, expected_width)
@@ -70,6 +72,7 @@ test "integer Type downcasts to PrimitiveType" {
   assert_integer_primitive(context.getInt16Ty(), 16)
   assert_integer_primitive(context.getInt32Ty(), 32)
   assert_integer_primitive(context.getInt64Ty(), 64)
+  assert_integer_primitive(context.getInt128Ty(), 128)
 }
 
 ///|
@@ -92,6 +95,7 @@ test "TypeEnum covers every public type class" {
     i16_type,
     i32_type,
     i64_type,
+    context.getInt128Ty(),
     context.getVoidTy(),
     context.getLabelTy(),
     context.getMetadataTy(),
@@ -124,6 +128,7 @@ test "TypeEnum covers every public type class" {
       #|  "i16",
       #|  "i32",
       #|  "i64",
+      #|  "i128",
       #|  "void",
       #|  "label",
       #|  "metadata",
@@ -148,13 +153,15 @@ test "IntegerType enums widths and extensions round trip" {
     context.getInt16Ty(),
     context.getInt32Ty(),
     context.getInt64Ty(),
+    context.getInt128Ty(),
   ]
-  let expected_widths = [1, 8, 16, 32, 64]
-  let expected_extensions : Array[Int?] = [
+  let expected_widths = [1, 8, 16, 32, 64, 128]
+  let expected_extensions : Array[Int32?] = [
     None,
     Some(16),
     Some(32),
     Some(64),
+    Some(128),
     None,
   ]
   for index, ty in types {
@@ -210,6 +217,7 @@ test "Type subclass downcasts cover positive and negative cases" {
     context.getInt16Ty(),
     context.getInt32Ty(),
     context.getInt64Ty(),
+    context.getInt128Ty(),
   ]
   for ty in primitive_types {
     assert_true(ty.tryAsPrimitiveType() is Some(_))

@@ -1124,6 +1124,18 @@ int llvm_inline_asm_dialect_to_int(LLVMInlineAsmDialect i) {
   }
 }
 
+static LLVMInlineAsmDialect llvm_inline_asm_dialect_from_int(int i) {
+  switch (i) {
+  case 0:
+    return LLVMInlineAsmDialectATT;
+  case 1:
+    return LLVMInlineAsmDialectIntel;
+  default:
+    panic("Unknown Error happened, loc: llvm_inline_asm_dialect_from_int");
+    return LLVMInlineAsmDialectATT;
+  }
+}
+
 int llvm_atomic_ordering_to_int(LLVMAtomicOrdering o) {
   switch (o) {
   case LLVMAtomicOrderingNotAtomic:
@@ -1414,6 +1426,23 @@ LLVMBool __llvm_print_module_to_file(void *m, void *filename,
                                      void **error_message) {
   return LLVMPrintModuleToFile((LLVMModuleRef)m, (const char *)filename,
                                (char **)error_message);
+}
+
+/*
+ * MoonBit extern: __llvm_get_inline_asm (internal/raw/Core.mbt).
+ * `asm_string` and `constraints` are borrowed for the call and interpreted
+ * with their explicit byte lengths. Returns a context-owned LLVMValueRef.
+ */
+void *__llvm_get_inline_asm(void *ty, const void *asm_string,
+                            size_t asm_string_size, const void *constraints,
+                            size_t constraints_size, LLVMBool has_side_effects,
+                            LLVMBool is_align_stack, int dialect,
+                            LLVMBool can_throw) {
+  return LLVMGetInlineAsm((LLVMTypeRef)ty, (const char *)asm_string,
+                          asm_string_size, (const char *)constraints,
+                          constraints_size, has_side_effects, is_align_stack,
+                          llvm_inline_asm_dialect_from_int(dialect),
+                          can_throw);
 }
 
 /* MoonBit extern: __llvm_get_inline_asm_dialect (internal/raw/Core.mbt). */

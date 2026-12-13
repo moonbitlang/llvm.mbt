@@ -614,6 +614,7 @@ pub fn Context::getConstDouble(Self, Double) -> ConstantFP
 pub fn Context::getConstFalse(Self) -> ConstantInt
 pub fn Context::getConstFloat(Self, Float) -> ConstantFP
 pub fn Context::getConstGEP(Self, &Constant, &Type, Array[&Constant], inbounds? : Bool) -> &Constant raise
+pub fn Context::getConstInt128(Self, Int64) -> ConstantInt
 pub fn Context::getConstInt16(Self, Int32) -> ConstantInt
 pub fn Context::getConstInt32(Self, Int32) -> ConstantInt
 pub fn Context::getConstInt64(Self, Int64) -> ConstantInt
@@ -621,6 +622,7 @@ pub fn Context::getConstInt8(Self, Int32) -> ConstantInt
 pub fn Context::getConstPointerNull(Self, &Type) -> ConstantPointerNull
 pub fn Context::getConstStruct(Self, Array[&Constant], isPacked? : Bool) -> ConstantStruct raise
 pub fn Context::getConstTrue(Self) -> ConstantInt
+pub fn Context::getConstUInt128(Self, UInt64, high? : UInt64) -> ConstantInt
 pub fn Context::getConstUInt16(Self, UInt16) -> ConstantInt
 pub fn Context::getConstUInt32(Self, UInt32) -> ConstantInt
 pub fn Context::getConstUInt64(Self, UInt64) -> ConstantInt
@@ -635,6 +637,7 @@ pub fn[T : Type] Context::getFixedVectorType(Self, T, Int32) -> VectorType
 pub fn Context::getFloatTy(Self) -> FloatType
 pub fn Context::getFunctionType(Self, &Type, Array[&Type], isVarArg? : Bool) -> FunctionType
 pub fn Context::getHalfTy(Self) -> HalfType
+pub fn Context::getInt128Ty(Self) -> Int128Type
 pub fn Context::getInt16Ty(Self) -> Int16Type
 pub fn Context::getInt1Ty(Self) -> Int1Type
 pub fn Context::getInt32Ty(Self) -> Int32Type
@@ -1484,6 +1487,8 @@ pub fn IRBuilder::createICmpULE(Self, &Value, &Value, name? : String, loc~ : Sou
 #callsite(autofill(loc))
 pub fn IRBuilder::createICmpULT(Self, &Value, &Value, name? : String, loc~ : SourceLoc) -> &Value raise
 #callsite(autofill(loc))
+pub fn IRBuilder::createInlineAsmCall(Self, InlineAsm, Array[&Value], name? : String, loc~ : SourceLoc) -> CallInst raise
+#callsite(autofill(loc))
 pub fn IRBuilder::createInsertValue(Self, &Value, &Value, Int32, name? : String, loc~ : SourceLoc) -> &Value raise
 pub fn IRBuilder::createIntToPtr(Self, &Value, name? : String) -> &Value raise
 #callsite(autofill(loc))
@@ -1559,6 +1564,39 @@ pub fn IRBuilder::setCurrentDebugLocation(Self, DILocation?) -> Unit raise Debug
 pub fn[T : InsertPoint] IRBuilder::setInsertPoint(Self, T) -> Unit raise
 pub fn IRBuilder::setInsertPointBefore(Self, &Instruction) -> Unit raise BuilderError
 
+pub struct InlineAsm {
+  // private fields
+}
+pub fn InlineAsm::asValueEnum(Self) -> ValueEnum
+pub fn InlineAsm::canThrow(Self) -> Bool
+pub fn InlineAsm::equal(Self, Self) -> Bool
+pub fn InlineAsm::get(FunctionType, String, String, Bool, isAlignStack? : Bool, dialect? : InlineAsmDialect, canThrow? : Bool) -> Self
+pub fn InlineAsm::getAsmString(Self) -> String raise StringError
+pub fn InlineAsm::getConstraintString(Self) -> String raise StringError
+pub fn InlineAsm::getContext(Self) -> Context
+pub fn InlineAsm::getDialect(Self) -> InlineAsmDialect
+pub fn InlineAsm::getFunctionType(Self) -> FunctionType
+pub fn InlineAsm::getType(Self) -> &Type
+pub fn InlineAsm::getValueName(Self) -> String? raise StringError
+pub fn InlineAsm::hasSideEffects(Self) -> Bool
+pub fn InlineAsm::isAlignStack(Self) -> Bool
+pub fn InlineAsm::not_equal(Self, Self) -> Bool
+pub fn InlineAsm::output(Self, &Logger) -> Unit
+pub fn InlineAsm::replaceAllUsesWith(Self, &Value) -> Unit
+pub fn InlineAsm::setValueName(Self, String) -> Unit raise StringError
+pub fn InlineAsm::to_string(Self) -> String
+pub fn InlineAsm::tryAsConstant(Self) -> &Constant?
+pub fn InlineAsm::tryAsConstantEnum(Self) -> ConstantEnum?
+pub impl Value for InlineAsm
+pub impl Eq for InlineAsm
+pub impl Show for InlineAsm
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InlineAsmDialect {
+  ATT
+  Intel
+}
+
 pub enum InsertPointEnum {
   BasicBlock(BasicBlock)
   Instruction(&Instruction)
@@ -1612,6 +1650,52 @@ pub enum InstructionEnum {
   SwitchInst(SwitchInst)
   CallInst(CallInst)
 }
+
+#derive(Eq)
+pub struct Int128Type {
+  // private fields
+}
+pub fn Int128Type::asIntegerTypeEnum(Self) -> IntegerTypeEnum
+pub fn Int128Type::asPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum
+pub fn Int128Type::asTypeEnum(Self) -> TypeEnum
+pub fn Int128Type::equal(Self, Self) -> Bool
+pub fn Int128Type::getBitWidth(Self) -> Int32
+pub fn Int128Type::getContext(Self) -> Context
+pub fn Int128Type::getExtendedType(Self) -> &IntegerType?
+pub fn Int128Type::getScalarType(Self) -> &Type
+pub fn Int128Type::is16bitFPTy(Self) -> Bool
+pub fn Int128Type::isAggregateType(Self) -> Bool
+pub fn Int128Type::isEmptyTy(Self) -> Bool
+pub fn Int128Type::isFPOrFPVectorTy(Self) -> Bool
+pub fn Int128Type::isFirstClassType(Self) -> Bool
+pub fn Int128Type::isFloatingPointTy(Self) -> Bool
+pub fn Int128Type::isIEEELikeFPTy(Self) -> Bool
+pub fn Int128Type::isIntOrIntVectorTy(Self) -> Bool
+pub fn Int128Type::isIntOrPtrTy(Self) -> Bool
+pub fn Int128Type::isPtrOrPtrVectorTy(Self) -> Bool
+pub fn Int128Type::isScalableTargetExtTy(Self) -> Bool
+pub fn Int128Type::isScalableTy(Self) -> Bool
+pub fn Int128Type::isSingleValueType(Self) -> Bool
+pub fn Int128Type::isSized(Self) -> Bool
+pub fn Int128Type::isValidGEPType(Self) -> Bool
+pub fn Int128Type::not_equal(Self, Self) -> Bool
+pub fn Int128Type::output(Self, &Logger) -> Unit
+pub fn Int128Type::sizeOf(Self) -> &Value?
+pub fn Int128Type::to_string(Self) -> String
+pub fn Int128Type::tryAsAbstractType(Self) -> &AbstractType?
+pub fn Int128Type::tryAsAbstractTypeEnum(Self) -> AbstractTypeEnum?
+pub fn Int128Type::tryAsAggregateType(Self) -> &AggregateType?
+pub fn Int128Type::tryAsAggregateTypeEnum(Self) -> AggregateTypeEnum?
+pub fn Int128Type::tryAsFPType(Self) -> &FPType?
+pub fn Int128Type::tryAsFPTypeEnum(Self) -> FPTypeEnum?
+pub fn Int128Type::tryAsIntType(Self) -> &IntegerType?
+pub fn Int128Type::tryAsIntTypeEnum(Self) -> IntegerTypeEnum?
+pub fn Int128Type::tryAsPrimitiveType(Self) -> &PrimitiveType?
+pub fn Int128Type::tryAsPrimitiveTypeEnum(Self) -> PrimitiveTypeEnum?
+pub impl IntegerType for Int128Type
+pub impl PrimitiveType for Int128Type
+pub impl Type for Int128Type
+pub impl Show for Int128Type
 
 #derive(Eq)
 pub struct Int16Type {
@@ -1863,6 +1947,7 @@ pub enum IntegerTypeEnum {
   Int16Type(Int16Type)
   Int32Type(Int32Type)
   Int64Type(Int64Type)
+  Int128Type(Int128Type)
 }
 pub fn IntegerTypeEnum::asTypeClass(Self) -> &Type
 pub fn IntegerTypeEnum::equal(Self, Self) -> Bool
@@ -2179,6 +2264,7 @@ pub enum PrimitiveTypeEnum {
   Int16Type(Int16Type)
   Int32Type(Int32Type)
   Int64Type(Int64Type)
+  Int128Type(Int128Type)
 }
 pub fn PrimitiveTypeEnum::equal(Self, Self) -> Bool
 pub fn PrimitiveTypeEnum::not_equal(Self, Self) -> Bool
@@ -2516,6 +2602,7 @@ pub enum TypeEnum {
   Int16Type(Int16Type)
   Int32Type(Int32Type)
   Int64Type(Int64Type)
+  Int128Type(Int128Type)
   VoidType(VoidType)
   LabelType(LabelType)
   MetadataType(MetadataType)
@@ -2633,6 +2720,7 @@ pub enum ValueEnum {
   ConstantExpr(ConstantExpr)
   UndefValue(UndefValue)
   PoisonValue(PoisonValue)
+  InlineAsm(InlineAsm)
   Argument(Argument)
   BasicBlock(BasicBlock)
   AllocaInst(AllocaInst)

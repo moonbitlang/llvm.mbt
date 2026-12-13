@@ -306,7 +306,7 @@ pub fn IRBuilder::createRetVoid(self : Self) -> ReturnInst raise {
 pub fn IRBuilder::createAlloca(
   self : Self,
   data_ty : &Type,
-  name? : String = "",
+  name~ : String = "",
 ) -> AllocaInst raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
   self.check_value_owners([])
@@ -362,7 +362,7 @@ pub fn IRBuilder::createLoad(
   self : Self,
   load_ty : &Type,
   ptr : &Value,
-  name? : String = "",
+  name~ : String = "",
 ) -> LoadInst raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
   self.check_value_owners([ptr])
@@ -577,7 +577,7 @@ pub fn IRBuilder::createAdd(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -643,7 +643,7 @@ pub fn IRBuilder::createNSWAdd(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -709,7 +709,7 @@ pub fn IRBuilder::createNUWAdd(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -772,7 +772,7 @@ pub fn IRBuilder::createSub(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -838,7 +838,7 @@ pub fn IRBuilder::createNSWSub(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -904,7 +904,7 @@ pub fn IRBuilder::createNUWSub(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -967,7 +967,7 @@ pub fn IRBuilder::createMul(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1033,7 +1033,7 @@ pub fn IRBuilder::createNSWMul(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1099,7 +1099,7 @@ pub fn IRBuilder::createNUWMul(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1163,7 +1163,7 @@ pub fn IRBuilder::createUDiv(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1227,7 +1227,7 @@ pub fn IRBuilder::createSDiv(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1293,7 +1293,7 @@ pub fn IRBuilder::createExactUDiv(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1358,7 +1358,7 @@ pub fn IRBuilder::createExactSDiv(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1421,7 +1421,7 @@ pub fn IRBuilder::createURem(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1484,7 +1484,7 @@ pub fn IRBuilder::createSRem(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1578,8 +1578,8 @@ pub fn IRBuilder::createFAdd(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
-  fast_math? : Array[FastMathFlags] = [],
+  name~ : String = "",
+  fast_math~ : Array[FastMathFlags] = [],
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1666,8 +1666,8 @@ pub fn IRBuilder::createFSub(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
-  fast_math? : Array[FastMathFlags] = [],
+  name~ : String = "",
+  fast_math~ : Array[FastMathFlags] = [],
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1743,7 +1743,7 @@ pub fn IRBuilder::createFMul(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1806,7 +1806,7 @@ pub fn IRBuilder::createFDiv(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1869,7 +1869,7 @@ pub fn IRBuilder::createFRem(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1929,7 +1929,7 @@ pub fn IRBuilder::createFRem(
 pub fn IRBuilder::createFNeg(
   self : Self,
   value : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -1993,7 +1993,7 @@ pub fn IRBuilder::createAnd(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -2056,7 +2056,7 @@ pub fn IRBuilder::createOr(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -2119,7 +2119,7 @@ pub fn IRBuilder::createXor(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -2180,7 +2180,7 @@ pub fn IRBuilder::createXor(
 pub fn IRBuilder::createNot(
   self : Self,
   value : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -2250,7 +2250,7 @@ pub fn IRBuilder::createShl(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -2315,7 +2315,7 @@ pub fn IRBuilder::createLShr(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -2380,7 +2380,7 @@ pub fn IRBuilder::createAShr(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -2448,7 +2448,7 @@ pub fn IRBuilder::createPtrDiff(
   elemTy : &Type,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -2578,7 +2578,7 @@ pub fn IRBuilder::createICmp(
   pred : IntPredicate,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -2611,7 +2611,7 @@ pub fn IRBuilder::createICmpEQ(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createICmp(EQ, lhs, rhs, name~, loc~)
@@ -2626,7 +2626,7 @@ pub fn IRBuilder::createICmpNE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createICmp(NE, lhs, rhs, name~, loc~)
@@ -2641,7 +2641,7 @@ pub fn IRBuilder::createICmpSGT(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createICmp(SGT, lhs, rhs, name~, loc~)
@@ -2656,7 +2656,7 @@ pub fn IRBuilder::createICmpSGE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createICmp(SGE, lhs, rhs, name~, loc~)
@@ -2671,7 +2671,7 @@ pub fn IRBuilder::createICmpSLT(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createICmp(SLT, lhs, rhs, name~, loc~)
@@ -2686,7 +2686,7 @@ pub fn IRBuilder::createICmpSLE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createICmp(SLE, lhs, rhs, name~, loc~)
@@ -2701,7 +2701,7 @@ pub fn IRBuilder::createICmpUGT(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createICmp(UGT, lhs, rhs, name~, loc~)
@@ -2716,7 +2716,7 @@ pub fn IRBuilder::createICmpUGE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createICmp(UGE, lhs, rhs, name~, loc~)
@@ -2731,7 +2731,7 @@ pub fn IRBuilder::createICmpULT(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createICmp(ULT, lhs, rhs, name~, loc~)
@@ -2746,7 +2746,7 @@ pub fn IRBuilder::createICmpULE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createICmp(ULE, lhs, rhs, name~, loc~)
@@ -2848,7 +2848,7 @@ pub fn IRBuilder::createFCmp(
   pred : FloatPredicate,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -2881,7 +2881,7 @@ pub fn IRBuilder::createFCmpOEQ(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(OEQ, lhs, rhs, name~, loc~)
@@ -2896,7 +2896,7 @@ pub fn IRBuilder::createFCmpOGT(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(OGT, lhs, rhs, name~, loc~)
@@ -2911,7 +2911,7 @@ pub fn IRBuilder::createFCmpOGE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(OGE, lhs, rhs, name~, loc~)
@@ -2926,7 +2926,7 @@ pub fn IRBuilder::createFCmpOLT(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(OLT, lhs, rhs, name~, loc~)
@@ -2941,7 +2941,7 @@ pub fn IRBuilder::createFCmpOLE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(OLE, lhs, rhs, name~, loc~)
@@ -2956,7 +2956,7 @@ pub fn IRBuilder::createFCmpONE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(ONE, lhs, rhs, name~, loc~)
@@ -2971,7 +2971,7 @@ pub fn IRBuilder::createFCmpORD(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(ORD, lhs, rhs, name~, loc~)
@@ -2986,7 +2986,7 @@ pub fn IRBuilder::createFCmpUEQ(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(UEQ, lhs, rhs, name~, loc~)
@@ -3001,7 +3001,7 @@ pub fn IRBuilder::createFCmpUGT(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(UGT, lhs, rhs, name~, loc~)
@@ -3016,7 +3016,7 @@ pub fn IRBuilder::createFCmpUGE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(UGE, lhs, rhs, name~, loc~)
@@ -3031,7 +3031,7 @@ pub fn IRBuilder::createFCmpULT(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(ULT, lhs, rhs, name~, loc~)
@@ -3046,7 +3046,7 @@ pub fn IRBuilder::createFCmpULE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(ULE, lhs, rhs, name~, loc~)
@@ -3061,7 +3061,7 @@ pub fn IRBuilder::createFCmpUNE(
   self : Self,
   lhs : &Value,
   rhs : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   self.createFCmp(UNE, lhs, rhs, name~, loc~)
@@ -3107,7 +3107,7 @@ pub fn IRBuilder::createTrunc(
   self : Self,
   from : &Value,
   to : &IntegerType,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -3177,7 +3177,7 @@ pub fn IRBuilder::createZExt(
   self : Self,
   from : &Value,
   to : &IntegerType,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -3247,7 +3247,7 @@ pub fn IRBuilder::createSExt(
   self : Self,
   from : &Value,
   to : &IntegerType,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -3317,7 +3317,7 @@ pub fn IRBuilder::createFPTrunc(
   self : Self,
   from : &Value,
   to : &FPType,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -3382,7 +3382,7 @@ pub fn IRBuilder::createFPExt(
   self : Self,
   from : &Value,
   to : &FPType,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -3447,7 +3447,7 @@ pub fn IRBuilder::createFPToSI(
   self : Self,
   from : &Value,
   to : &IntegerType,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -3517,7 +3517,7 @@ pub fn IRBuilder::createFPToUI(
   self : Self,
   from : &Value,
   to : &IntegerType,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -3582,7 +3582,7 @@ pub fn IRBuilder::createSIToFP(
   self : Self,
   from : &Value,
   to : &FPType,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -3651,7 +3651,7 @@ pub fn IRBuilder::createUIToFP(
   self : Self,
   from : &Value,
   to : &FPType,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -3722,7 +3722,7 @@ pub fn IRBuilder::createBitCast(
   self : Self,
   from : &Value,
   to : &Type,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   ignore(loc)
@@ -3779,7 +3779,7 @@ pub fn IRBuilder::createBitCast(
 pub fn IRBuilder::createIntToPtr(
   self : Self,
   from : &Value,
-  name? : String = "",
+  name~ : String = "",
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
   self.check_value_owners([from])
@@ -3842,7 +3842,7 @@ pub fn IRBuilder::createPtrToInt(
   self : Self,
   from : &Value,
   to : &IntegerType,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -3937,8 +3937,8 @@ pub fn IRBuilder::createGEP(
   ptr : &Value,
   pointeeType : &Type,
   indices : Array[&Value],
-  name? : String = "",
-  inbounds? : Bool = false,
+  name~ : String = "",
+  inbounds~ : Bool = false,
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -4140,7 +4140,7 @@ pub fn IRBuilder::createSelect(
   cond : &Value,
   trueVal : &Value,
   falseVal : &Value,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -4288,7 +4288,7 @@ pub fn IRBuilder::createSwitch(
 pub fn IRBuilder::createPHI(
   self : Self,
   type_ : &Type,
-  name? : String = "",
+  name~ : String = "",
 ) -> PHINode raise {
   // use `PHINode::addIncoming` to add incoming values.
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -4348,7 +4348,7 @@ pub fn IRBuilder::createCall(
   self : Self,
   func : Function,
   args : Array[&Value],
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> CallInst raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -4455,7 +4455,7 @@ pub fn IRBuilder::createCallPtr(
   funcPtr : &Value,
   funcType : FunctionType,
   args : Array[&Value],
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> CallInst raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -4478,6 +4478,121 @@ pub fn IRBuilder::createCallPtr(
     func_type_ref,
     func_ptr_ref,
     args_refs,
+    name,
+  ) catch {
+    @raw.EmbeddedNul => raise ContainsNul
+  }
+  CallInst::from_raw(res_valueref, self.get_insert_module())
+}
+
+///|
+/// Emits a call to the inline-assembly value `inlineAsm` with `args`.
+///
+/// The call signature is obtained from `inlineAsm.getFunctionType()` and
+/// validated against the runtime types of `args` before emitting the LLVM call
+/// instruction.
+///
+/// **Parameters:**
+///
+/// - `inlineAsm`: The inline-assembly callee created with `InlineAsm::get`.
+/// - `args`: Operand values matching `inlineAsm.getFunctionType()`'s parameter
+///   types.
+/// - `name`: Optional SSA result name for non-void inline-assembly calls.
+///   Defaults to `""`.
+///
+/// **Preconditions:** `inlineAsm` and every element of `args` must belong to
+/// this builder's `Context` (and to its insertion `Module` where module-owned).
+/// Template and constraint syntax are target-dependent and validated by the
+/// backend during lowering rather than by this builder method.
+///
+/// **Errors:** Raises `UnsetPosition` when the builder has no insertion point,
+/// `ValueOwnerError` when `inlineAsm` or an argument has a foreign `Context` or
+/// `Module`, `InValidArgument` when `args` do not match the inline assembly's
+/// parameter types, or `StringError::ContainsNul` when `name` contains an
+/// embedded NUL byte.
+///
+/// **Side effects:** Appends a `CallInst` at the builder's current insertion
+/// point.
+///
+/// **LLVM API:** `LLVMBuildCall2`.
+///
+/// **See also:** `InlineAsm::get`, `IRBuilder::createCall`,
+/// `IRBuilder::createCallPtr`.
+///
+/// **Examples:**
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
+///   let mod = ctx.addModule("inline_asm_barrier")
+///   let builder = ctx.createBuilder()
+///   let ptr_ty = ctx.getPtrTy()
+///   let asm_ty = ctx.getFunctionType(ctx.getVoidTy(), [ptr_ty])
+///   let barrier = @IR.InlineAsm::get(asm_ty, "", "r,~{memory}", true)
+///   let f = mod.addFunction(asm_ty, "barrier")
+///   guard f.getArg(0) is Some(slot) else { fail("missing argument") }
+///   builder.setInsertPoint(f.addBasicBlock())
+///   let call = builder.createInlineAsmCall(barrier, [slot])
+///   builder.createRetVoid() |> ignore
+///   inspect(
+///     call,
+///     content="  call void asm sideeffect \"\", \"r,~{memory}\"(ptr %0)",
+///   )
+///   mod.verify()
+/// }
+/// ```
+#callsite(autofill(loc))
+pub fn IRBuilder::createInlineAsmCall(
+  self : Self,
+  inlineAsm : InlineAsm,
+  args : Array[&Value],
+  name~ : String = "",
+  loc~ : SourceLoc,
+) -> CallInst raise {
+  guard self.positioned is Set(_) else { raise UnsetPosition }
+  self.check_value_owners([inlineAsm])
+  self.check_value_owners(args)
+  let func_ty = inlineAsm.getFunctionType()
+  let param_tys = func_ty.getParamTypes()
+  let arg_tys = args.map(v => v.getType())
+  if !func_ty.isVarArg() {
+    guard param_tys == arg_tys else {
+      raise InValidArgument(
+        (
+          $| loc: \{loc}:
+          $| Misuse `IRBuilder::createInlineAsmCall`, arguments must match inline assembly parameter types
+          $|    param_tys: \{format_type_list(param_tys)}
+          $|    arg_tys: \{format_type_list(arg_tys)}
+        ),
+      )
+    }
+  } else {
+    let param_len = param_tys.length()
+    let mut type_mismatch = arg_tys.length() < param_len
+    if !type_mismatch {
+      for i in 0..<param_len {
+        if param_tys[i] != arg_tys[i] {
+          type_mismatch = true
+          break
+        }
+      }
+    }
+    guard !type_mismatch else {
+      raise InValidArgument(
+        (
+          $| loc: \{loc}:
+          $| Misuse `IRBuilder::createInlineAsmCall`, fixed arguments must match inline assembly parameter types
+          $|    param_tys: \{format_type_list(param_tys)}
+          $|    arg_tys: \{format_type_list(arg_tys)}
+        ),
+      )
+    }
+  }
+  let res_valueref = @raw.llvm_build_call2(
+    self.get_raw_ref(),
+    (func_ty : &Type).get_raw_type_ref(),
+    inlineAsm.get_raw_value_ref(),
+    args.map(v => v.get_raw_value_ref()),
     name,
   ) catch {
     @raw.EmbeddedNul => raise ContainsNul
@@ -4530,8 +4645,8 @@ pub fn IRBuilder::createInsertValue(
   self : Self,
   aggregate : &Value,
   value : &Value,
-  index : Int,
-  name? : String = "",
+  index : Int32,
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -4615,8 +4730,8 @@ pub fn IRBuilder::createInsertValue(
 pub fn IRBuilder::createExtractValue(
   self : Self,
   aggregate : &Value,
-  index : Int,
-  name? : String = "",
+  index : Int32,
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> &Value raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -4710,7 +4825,7 @@ pub fn IRBuilder::createExtractValue(
 pub fn IRBuilder::createMalloc(
   self : Self,
   ty : &Type,
-  name? : String = "",
+  name~ : String = "",
   loc~ : SourceLoc,
 ) -> CallInst raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -4830,9 +4945,9 @@ pub fn IRBuilder::createFree(
 pub fn IRBuilder::createMemCpy(
   self : Self,
   dst : &Value,
-  dst_align : Int,
+  dst_align : Int32,
   src : &Value,
-  src_align : Int,
+  src_align : Int32,
   size : &Value,
   loc~ : SourceLoc,
 ) -> CallInst raise {
@@ -4927,7 +5042,7 @@ pub fn IRBuilder::createMemSet(
   dst : &Value,
   value : &Value,
   size : &Value,
-  align : Int,
+  align : Int32,
   loc~ : SourceLoc,
 ) -> CallInst raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
@@ -5015,9 +5130,9 @@ pub fn IRBuilder::createMemSet(
 pub fn IRBuilder::createMemMove(
   self : Self,
   dst : &Value,
-  dst_align : Int,
+  dst_align : Int32,
   src : &Value,
-  src_align : Int,
+  src_align : Int32,
   size : &Value,
   loc~ : SourceLoc,
 ) -> CallInst raise {
@@ -5083,7 +5198,7 @@ pub fn IRBuilder::createMemMove(
 pub fn IRBuilder::createGlobalString(
   self : Self,
   string : String,
-  name? : String = "",
+  name~ : String = "",
 ) -> GlobalConstant raise {
   guard self.positioned is Set(_) else { raise UnsetPosition }
   self.check_value_owners([])

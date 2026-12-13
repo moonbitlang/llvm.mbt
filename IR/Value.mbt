@@ -44,6 +44,8 @@ pub enum ValueEnum {
   UndefValue(UndefValue)
   /// Context-owned poison-value constant.
   PoisonValue(PoisonValue)
+  /// Context-owned uniqued inline-assembly callee value.
+  InlineAsm(InlineAsm)
   //
   //BlockAddress(BlockAddress)
 
@@ -162,6 +164,7 @@ fn &Value::get_raw_value_ref(self : &Value) -> ValueRef {
     ConstantExpr(value) => value.get_raw_value_ref()
     UndefValue(value) => value.get_raw_value_ref()
     PoisonValue(value) => value.get_raw_value_ref()
+    InlineAsm(value) => value.get_raw_value_ref()
     Argument(value) => value.get_raw_value_ref()
     BasicBlock(value) => value.get_raw_value_ref()
     AllocaInst(value) => value.get_raw_value_ref()
@@ -206,6 +209,7 @@ impl Value with fn getContext(self) {
     ConstantExpr(value) => value.getContext()
     UndefValue(value) => value.getContext()
     PoisonValue(value) => value.getContext()
+    InlineAsm(value) => value.getContext()
     Argument(value) => value.get_module().getContext()
     BasicBlock(value) => value.get_module().getContext()
     AllocaInst(value) => value.get_module().getContext()

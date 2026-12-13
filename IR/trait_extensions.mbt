@@ -1137,6 +1137,55 @@ pub extend Int64Type with Type::{
 }
 
 ///|
+/// Exposes the selected `Eq` methods as regular methods on `Int128Type`.
+pub extend Int128Type with Eq::{not_equal, equal}
+
+///|
+/// Exposes the selected `IntegerType` methods as regular methods on `Int128Type`.
+pub extend Int128Type with IntegerType::{getExtendedType}
+
+///|
+/// Exposes the selected `PrimitiveType` methods as regular methods on `Int128Type`.
+pub extend Int128Type with PrimitiveType::{getBitWidth}
+
+///|
+/// Exposes the selected `Show` methods as regular methods on `Int128Type`.
+pub extend Int128Type with Show::{to_string, output}
+
+///|
+/// Exposes the selected `Type` methods as regular methods on `Int128Type`.
+pub extend Int128Type with Type::{
+  tryAsIntTypeEnum,
+  isIEEELikeFPTy,
+  isIntOrPtrTy,
+  isValidGEPType,
+  tryAsIntType,
+  tryAsAbstractType,
+  tryAsAggregateTypeEnum,
+  isAggregateType,
+  getScalarType,
+  tryAsFPType,
+  tryAsAbstractTypeEnum,
+  tryAsAggregateType,
+  tryAsPrimitiveType,
+  isIntOrIntVectorTy,
+  isFirstClassType,
+  isScalableTy,
+  isSized,
+  isScalableTargetExtTy,
+  isEmptyTy,
+  is16bitFPTy,
+  isPtrOrPtrVectorTy,
+  tryAsPrimitiveTypeEnum,
+  tryAsFPTypeEnum,
+  getContext,
+  isSingleValueType,
+  sizeOf,
+  isFloatingPointTy,
+  isFPOrFPVectorTy,
+}
+
+///|
 /// Exposes the selected `Eq` methods as regular methods on `Int8Type`.
 pub extend Int8Type with Eq::{not_equal, equal}
 
@@ -1846,6 +1895,27 @@ pub extend GetElementPtrInst with InsertPoint::{asInsertPtEnum}
 ///|
 /// Exposes the selected `InsertPoint` methods as regular methods on `ICmpInst`.
 pub extend ICmpInst with InsertPoint::{asInsertPtEnum}
+
+///|
+/// Exposes the selected `Eq` methods as regular methods on `InlineAsm`.
+pub extend InlineAsm with Eq::{not_equal, equal}
+
+///|
+/// Exposes the selected `Show` methods as regular methods on `InlineAsm`.
+pub extend InlineAsm with Show::{to_string, output}
+
+///|
+/// Exposes the selected `Value` methods as regular methods on `InlineAsm`.
+pub extend InlineAsm with Value::{
+  tryAsConstantEnum,
+  getValueName,
+  getType,
+  tryAsConstant,
+  setValueName,
+  asValueEnum,
+  getContext,
+  replaceAllUsesWith,
+}
 
 ///|
 /// Exposes the selected `InsertPoint` methods as regular methods on `InsertValueInst`.

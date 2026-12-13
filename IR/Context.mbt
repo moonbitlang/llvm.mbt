@@ -319,6 +319,28 @@ pub fn Context::getInt64Ty(self : Context) -> Int64Type {
 }
 
 ///|
+/// Returns the 128-bit integer type uniqued in this context.
+///
+/// **Lifecycle:** The returned type retains this context.
+///
+/// **LLVM API:** `LLVMInt128TypeInContext`.
+///
+/// **Examples:**
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
+///   let i128ty = ctx.getInt128Ty()
+///   assert_eq(i128ty.getBitWidth(), 128)
+///   inspect(i128ty, content="i128")
+/// }
+/// ```
+pub fn Context::getInt128Ty(self : Context) -> Int128Type {
+  let typeref = @raw.llvm_int128_type_in_context(self.get_raw_ref())
+  Int128Type::from_raw(typeref, self)
+}
+
+///|
 /// Returns an opaque pointer type in this context.
 ///
 /// **Parameters:**
@@ -347,7 +369,7 @@ pub fn Context::getInt64Ty(self : Context) -> Int64Type {
 /// ```
 pub fn Context::getPtrTy(
   self : Context,
-  addressSpace? : AddressSpace = AddressSpace::default(),
+  addressSpace~ : AddressSpace = AddressSpace::default(),
 ) -> PointerType {
   let typeref = @raw.llvm_pointer_type_in_context(
     self.get_raw_ref(),
@@ -389,7 +411,7 @@ pub fn Context::getFunctionType(
   self : Context,
   returnType : &Type,
   paramTypes : Array[&Type],
-  isVarArg? : Bool = false,
+  isVarArg~ : Bool = false,
 ) -> FunctionType {
   let ret_ty = returnType.get_raw_type_ref()
   let param_tyrefs = paramTypes.map(v => v.get_raw_type_ref())
@@ -440,8 +462,8 @@ pub fn Context::getFunctionType(
 pub fn Context::getStructType(
   self : Context,
   elements : Array[&Type],
-  isPacked? : Bool = false,
-  name? : String = "",
+  isPacked~ : Bool = false,
+  name~ : String = "",
 ) -> StructType raise StringError {
   guard !(name.is_empty() && elements.is_empty()) else {
     println(
@@ -571,7 +593,7 @@ pub fn Context::getStructTypeByName(self : Self, name : String) -> StructType? {
 pub fn Context::getArrayType(
   self : Context,
   elementType : &Type,
-  numElements : Int,
+  numElements : Int32,
 ) -> ArrayType {
   let typeref = @raw.llvm_array_type(
     (elementType : &Type).get_raw_type_ref(),
@@ -610,7 +632,7 @@ pub fn Context::getArrayType(
 pub fn[T : Type] Context::getFixedVectorType(
   self : Context,
   elementType : T,
-  elementQuantity : Int,
+  elementQuantity : Int32,
 ) -> VectorType {
   //if elementQuantity <= 1 {}
   let typeref = @raw.llvm_vector_type(
@@ -653,7 +675,7 @@ pub fn[T : Type] Context::getFixedVectorType(
 pub fn Context::getScalableVectorType(
   self : Context,
   elementType : &Type,
-  elementQuantity : UInt,
+  elementQuantity : UInt32,
 ) -> ScalableVectorType {
   let typeref = @raw.llvm_scalable_vector_type(
     (elementType : &Type).get_raw_type_ref(),
@@ -764,7 +786,7 @@ pub fn Context::getConstFalse(self : Self) -> ConstantInt {
 ///   inspect(const_add, content="i8 41")
 /// }
 /// ```
-pub fn Context::getConstInt8(self : Self, val : Int) -> ConstantInt {
+pub fn Context::getConstInt8(self : Self, val : Int32) -> ConstantInt {
   let valueref = @raw.llvm_const_int(
     self.getInt8Ty().get_raw_type_ref(),
     val.to_uint64(),
@@ -800,7 +822,7 @@ pub fn Context::getConstInt8(self : Self, val : Int) -> ConstantInt {
 ///   inspect(const_add, content="i8 0")
 /// }
 /// ```
-pub fn Context::getConstUInt8(self : Self, val : Int) -> ConstantInt {
+pub fn Context::getConstUInt8(self : Self, val : Int32) -> ConstantInt {
   let valueref = @raw.llvm_const_int(
     self.getInt8Ty().get_raw_type_ref(),
     val.to_uint64(),
@@ -836,7 +858,7 @@ pub fn Context::getConstUInt8(self : Self, val : Int) -> ConstantInt {
 ///   inspect(const_sub, content="i16 1500")
 /// }
 /// ```
-pub fn Context::getConstInt16(self : Self, val : Int) -> ConstantInt {
+pub fn Context::getConstInt16(self : Self, val : Int32) -> ConstantInt {
   let valueref = @raw.llvm_const_int(
     self.getInt16Ty().get_raw_type_ref(),
     val.to_uint64(),
@@ -905,7 +927,7 @@ pub fn Context::getConstUInt16(self : Self, val : UInt16) -> ConstantInt {
 ///   inspect(const_mul, content="i32 -97406784")
 /// }
 /// ```
-pub fn Context::getConstInt32(self : Self, val : Int) -> ConstantInt {
+pub fn Context::getConstInt32(self : Self, val : Int32) -> ConstantInt {
   let valueref = @raw.llvm_const_int(
     self.getInt32Ty().get_raw_type_ref(),
     val.to_uint64(),
@@ -941,7 +963,7 @@ pub fn Context::getConstInt32(self : Self, val : Int) -> ConstantInt {
 ///   inspect(const_add, content="i32 0")
 /// }
 /// ```
-pub fn Context::getConstUInt32(self : Self, val : UInt) -> ConstantInt {
+pub fn Context::getConstUInt32(self : Self, val : UInt32) -> ConstantInt {
   let valueref = @raw.llvm_const_int(
     self.getInt32Ty().get_raw_type_ref(),
     val.to_uint64(),
@@ -1015,6 +1037,81 @@ pub fn Context::getConstUInt64(self : Self, val : UInt64) -> ConstantInt {
     self.getInt64Ty().get_raw_type_ref(),
     val,
     false,
+  )
+  ConstantInt::from_raw(valueref, self)
+}
+
+///|
+/// Returns an `i128` constant obtained by sign-extending `val` to 128 bits.
+///
+/// **Lifecycle:** The returned constant retains this context and is not owned
+/// by a Module.
+///
+/// **LLVM API:** `LLVMConstInt` with `SignExtend = true`.
+///
+/// **See also:** `Context::getConstUInt128`.
+///
+/// **Examples:**
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
+///   inspect(ctx.getConstInt128(64L), content="i128 64")
+///   inspect(ctx.getConstInt128(-1L), content="i128 -1")
+/// }
+/// ```
+pub fn Context::getConstInt128(self : Self, val : Int64) -> ConstantInt {
+  let valueref = @raw.llvm_const_int(
+    self.getInt128Ty().get_raw_type_ref(),
+    val.reinterpret_as_uint64(),
+    true,
+  )
+  ConstantInt::from_raw(valueref, self)
+}
+
+///|
+/// Returns an `i128` constant from its low and optional high 64-bit words.
+///
+/// LLVM integers are signless; the 128-bit pattern is `(high << 64) | low`.
+/// Omitting `high` zero-extends `low` to 128 bits.
+///
+/// **Parameters:**
+///
+/// - `low`: The least significant 64 bits (bits 0..63).
+/// - `high`: The most significant 64 bits (bits 64..127). Defaults to `0UL`.
+///
+/// **Lifecycle:** The returned constant retains this context and is not owned
+/// by a Module.
+///
+/// **LLVM API:** `LLVMConstIntOfArbitraryPrecision` with two 64-bit words
+/// `[low, high]`.
+///
+/// **See also:** `Context::getConstInt128`.
+///
+/// **Examples:**
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
+///   inspect(ctx.getConstUInt128(64UL), content="i128 64")
+///   inspect(
+///     ctx.getConstUInt128(0UL, high=1UL),
+///     content="i128 18446744073709551616",
+///   )
+///   inspect(
+///     ctx.getConstUInt128(0xFFFF_FFFF_FFFF_FFFFUL, high=0xFFFF_FFFF_FFFF_FFFFUL),
+///     content="i128 -1",
+///   )
+/// }
+/// ```
+pub fn Context::getConstUInt128(
+  self : Self,
+  low : UInt64,
+  high~ : UInt64 = 0UL,
+) -> ConstantInt {
+  let valueref = @raw.llvm_const_int_of_arbitrary_precision(
+    self.getInt128Ty().get_raw_type_ref(),
+    [low, high],
   )
   ConstantInt::from_raw(valueref, self)
 }
@@ -1350,7 +1447,7 @@ pub fn Context::getConstVector(
 pub fn Context::getConstStruct(
   self : Self,
   elements : Array[&Constant],
-  isPacked? : Bool = false,
+  isPacked~ : Bool = false,
 ) -> ConstantStruct raise {
   let owner_module = merge_value_owners(
     self,
@@ -1447,7 +1544,7 @@ pub fn Context::getConstGEP(
   ptr : &Constant,
   pointeeType : &Type,
   indices : Array[&Constant],
-  inbounds? : Bool = false,
+  inbounds~ : Bool = false,
 ) -> &Constant raise {
   check_type_context(self, pointeeType)
   let operands : Array[&Value] = [ptr]
@@ -1489,7 +1586,10 @@ pub fn Context::getConstGEP(
 // Mirrors GetElementPtrInst::getIndexedType so that invalid paths are rejected
 // before LLVM's constant folder sees them. The first index only scales the
 // source element type, so the walk starts at the second index.
-fn check_const_gep_path(source : &Type, indices : Array[&Constant]) -> Unit raise {
+fn check_const_gep_path(
+  source : &Type,
+  indices : Array[&Constant],
+) -> Unit raise {
   for position = 1, current = source; position < indices.length(); {
     let index = indices[position]
     match current.asTypeEnum() {
@@ -1507,7 +1607,9 @@ fn check_const_gep_path(source : &Type, indices : Array[&Constant]) -> Unit rais
           )
         }
         guard struct_ty.getElementType(field_index.to_int()) is Some(next) else {
-          raise InValidTypeError("Constant GEP struct field type is unsupported")
+          raise InValidTypeError(
+            "Constant GEP struct field type is unsupported",
+          )
         }
         continue position + 1, next
       }
@@ -1661,7 +1763,7 @@ pub fn Context::getConstPointerNull(
 pub fn Context::getConstBytes(
   self : Self,
   bytes : Bytes,
-  nullTerminate? : Bool = false,
+  nullTerminate~ : Bool = false,
 ) -> ConstantArray {
   ConstantArray::from_raw(
     @raw.llvm_const_bytes(self.get_raw_ref(), bytes, nullTerminate),

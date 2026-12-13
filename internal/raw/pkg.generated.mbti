@@ -6,11 +6,11 @@ import {
 }
 
 // Values
-pub fn llvm_abi_alignment_of_type(LLVMTargetDataRef, LLVMTypeRef) -> UInt
+pub fn llvm_abi_alignment_of_type(LLVMTargetDataRef, LLVMTypeRef) -> UInt32
 
 pub fn llvm_abi_size_of_type(LLVMTargetDataRef, LLVMTypeRef) -> UInt64
 
-pub fn llvm_add_alias2(LLVMModuleRef, LLVMTypeRef, UInt, LLVMValueRef, String) -> LLVMValueRef raise CStringError
+pub fn llvm_add_alias2(LLVMModuleRef, LLVMTypeRef, UInt32, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 
 pub fn llvm_add_attribute_at_index(LLVMValueRef, LLVMAttributeIndex, LLVMAttributeRef) -> Unit
 
@@ -26,9 +26,9 @@ pub fn llvm_add_function(LLVMModuleRef, String, LLVMTypeRef) -> LLVMValueRef rai
 
 pub fn llvm_add_global(LLVMModuleRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
 
-pub fn llvm_add_global_ifunc(LLVMModuleRef, String, LLVMTypeRef, UInt, LLVMValueRef) -> LLVMValueRef
+pub fn llvm_add_global_ifunc(LLVMModuleRef, String, LLVMTypeRef, UInt32, LLVMValueRef) -> LLVMValueRef
 
-pub fn llvm_add_global_in_address_space(LLVMModuleRef, LLVMTypeRef, String, UInt) -> LLVMValueRef raise CStringError
+pub fn llvm_add_global_in_address_space(LLVMModuleRef, LLVMTypeRef, String, UInt32) -> LLVMValueRef raise CStringError
 
 pub fn llvm_add_handler(LLVMValueRef, LLVMBasicBlockRef) -> Unit
 
@@ -56,7 +56,7 @@ pub fn llvm_append_existing_basic_block(LLVMValueRef, LLVMBasicBlockRef) -> Unit
 
 pub fn llvm_append_module_inline_asm(LLVMModuleRef, String) -> Unit
 
-pub fn llvm_array_type(LLVMTypeRef, UInt) -> LLVMTypeRef
+pub fn llvm_array_type(LLVMTypeRef, UInt32) -> LLVMTypeRef
 
 pub fn llvm_array_type2(LLVMTypeRef, UInt64) -> LLVMTypeRef
 
@@ -110,7 +110,7 @@ pub fn llvm_build_catch_pad(LLVMBuilderRef, LLVMValueRef, Array[LLVMValueRef], S
 
 pub fn llvm_build_catch_ret(LLVMBuilderRef, LLVMValueRef, LLVMBasicBlockRef) -> LLVMValueRef
 
-pub fn llvm_build_catch_switch(LLVMBuilderRef, LLVMValueRef, LLVMBasicBlockRef, UInt, String) -> LLVMValueRef raise CStringError
+pub fn llvm_build_catch_switch(LLVMBuilderRef, LLVMValueRef, LLVMBasicBlockRef, UInt32, String) -> LLVMValueRef raise CStringError
 
 pub fn llvm_build_cleanup_pad(LLVMBuilderRef, LLVMValueRef, Array[LLVMValueRef], String) -> LLVMValueRef raise CStringError
 
@@ -124,7 +124,7 @@ pub fn llvm_build_exact_u_div(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, String
 
 pub fn llvm_build_extract_element(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 
-pub fn llvm_build_extract_value(LLVMBuilderRef, LLVMValueRef, UInt, String) -> LLVMValueRef raise CStringError
+pub fn llvm_build_extract_value(LLVMBuilderRef, LLVMValueRef, UInt32, String) -> LLVMValueRef raise CStringError
 
 pub fn llvm_build_f_add(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 
@@ -166,11 +166,11 @@ pub fn llvm_build_icmp(LLVMBuilderRef, LLVMIntPredicate, LLVMValueRef, LLVMValue
 
 pub fn llvm_build_in_bounds_gep2(LLVMBuilderRef, LLVMTypeRef, LLVMValueRef, Array[LLVMValueRef], String) -> LLVMValueRef raise CStringError
 
-pub fn llvm_build_indirect_br(LLVMBuilderRef, LLVMValueRef, UInt) -> LLVMValueRef
+pub fn llvm_build_indirect_br(LLVMBuilderRef, LLVMValueRef, UInt32) -> LLVMValueRef
 
 pub fn llvm_build_insert_element(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 
-pub fn llvm_build_insert_value(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, UInt, String) -> LLVMValueRef raise CStringError
+pub fn llvm_build_insert_value(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, UInt32, String) -> LLVMValueRef raise CStringError
 
 pub fn llvm_build_int_cast(LLVMBuilderRef, LLVMValueRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
 
@@ -188,17 +188,17 @@ pub fn llvm_build_is_null(LLVMBuilderRef, LLVMValueRef, String) -> LLVMValueRef 
 
 pub fn llvm_build_l_shr(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 
-pub fn llvm_build_landing_pad(LLVMBuilderRef, LLVMTypeRef, LLVMValueRef, UInt, String) -> LLVMValueRef raise CStringError
+pub fn llvm_build_landing_pad(LLVMBuilderRef, LLVMTypeRef, LLVMValueRef, UInt32, String) -> LLVMValueRef raise CStringError
 
 pub fn llvm_build_load2(LLVMBuilderRef, LLVMTypeRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 
 pub fn llvm_build_malloc(LLVMBuilderRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
 
-pub fn llvm_build_mem_cpy(LLVMBuilderRef, LLVMValueRef, UInt, LLVMValueRef, UInt, LLVMValueRef) -> LLVMValueRef
+pub fn llvm_build_mem_cpy(LLVMBuilderRef, LLVMValueRef, UInt32, LLVMValueRef, UInt32, LLVMValueRef) -> LLVMValueRef
 
-pub fn llvm_build_mem_move(LLVMBuilderRef, LLVMValueRef, UInt, LLVMValueRef, UInt, LLVMValueRef) -> LLVMValueRef
+pub fn llvm_build_mem_move(LLVMBuilderRef, LLVMValueRef, UInt32, LLVMValueRef, UInt32, LLVMValueRef) -> LLVMValueRef
 
-pub fn llvm_build_mem_set(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, LLVMValueRef, UInt) -> LLVMValueRef
+pub fn llvm_build_mem_set(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, LLVMValueRef, UInt32) -> LLVMValueRef
 
 pub fn llvm_build_mul(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 
@@ -256,11 +256,11 @@ pub fn llvm_build_si_to_fp(LLVMBuilderRef, LLVMValueRef, LLVMTypeRef, String) ->
 
 pub fn llvm_build_store(LLVMBuilderRef, LLVMValueRef, LLVMValueRef) -> LLVMValueRef
 
-pub fn llvm_build_struct_gep2(LLVMBuilderRef, LLVMTypeRef, LLVMValueRef, UInt, String) -> LLVMValueRef raise CStringError
+pub fn llvm_build_struct_gep2(LLVMBuilderRef, LLVMTypeRef, LLVMValueRef, UInt32, String) -> LLVMValueRef raise CStringError
 
 pub fn llvm_build_sub(LLVMBuilderRef, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 
-pub fn llvm_build_switch(LLVMBuilderRef, LLVMValueRef, LLVMBasicBlockRef, UInt) -> LLVMValueRef
+pub fn llvm_build_switch(LLVMBuilderRef, LLVMValueRef, LLVMBasicBlockRef, UInt32) -> LLVMValueRef
 
 pub fn llvm_build_trunc(LLVMBuilderRef, LLVMValueRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
 
@@ -326,9 +326,9 @@ pub fn llvm_const_int_get_z_ext_value(LLVMValueRef) -> UInt64
 
 pub fn llvm_const_int_of_arbitrary_precision(LLVMTypeRef, Array[UInt64]) -> LLVMValueRef
 
-pub fn llvm_const_int_of_string(LLVMTypeRef, String, Int) -> LLVMValueRef
+pub fn llvm_const_int_of_string(LLVMTypeRef, String, Int32) -> LLVMValueRef
 
-pub fn llvm_const_int_of_string_and_size(LLVMTypeRef, String, Int) -> LLVMValueRef
+pub fn llvm_const_int_of_string_and_size(LLVMTypeRef, String, Int32) -> LLVMValueRef
 
 pub fn llvm_const_int_to_ptr(LLVMValueRef, LLVMTypeRef) -> LLVMValueRef
 
@@ -402,15 +402,15 @@ pub fn llvm_context_set_discard_value_names(LLVMContextRef, Bool) -> Unit
 
 pub fn llvm_context_should_discard_value_names(LLVMContextRef) -> LLVMBool
 
-pub fn llvm_count_basic_blocks(LLVMValueRef) -> UInt
+pub fn llvm_count_basic_blocks(LLVMValueRef) -> UInt32
 
-pub fn llvm_count_incoming(LLVMValueRef) -> UInt
+pub fn llvm_count_incoming(LLVMValueRef) -> UInt32
 
-pub fn llvm_count_param_types(LLVMTypeRef) -> UInt
+pub fn llvm_count_param_types(LLVMTypeRef) -> UInt32
 
-pub fn llvm_count_params(LLVMValueRef) -> UInt
+pub fn llvm_count_params(LLVMValueRef) -> UInt32
 
-pub fn llvm_count_struct_element_types(LLVMTypeRef) -> UInt
+pub fn llvm_count_struct_element_types(LLVMTypeRef) -> UInt32
 
 pub fn llvm_create_basic_block_in_context(LLVMContextRef, String) -> LLVMBasicBlockRef raise CStringError
 
@@ -422,7 +422,7 @@ pub fn llvm_create_di_builder(LLVMModuleRef) -> LLVMDIBuilderRef
 
 pub fn llvm_create_di_builder_disallow_unresolved(LLVMModuleRef) -> LLVMDIBuilderRef
 
-pub fn llvm_create_enum_attribute(LLVMContextRef, UInt, UInt64) -> LLVMAttributeRef
+pub fn llvm_create_enum_attribute(LLVMContextRef, UInt32, UInt64) -> LLVMAttributeRef
 
 pub fn llvm_create_execution_engine_for_module(LLVMModuleRef) -> (LLVMExecutionEngineRef?, String)
 
@@ -434,9 +434,9 @@ pub fn llvm_create_generic_value_of_int(LLVMTypeRef, UInt64, Bool) -> LLVMGeneri
 
 pub fn llvm_create_interpreter_for_module(LLVMModuleRef) -> (LLVMExecutionEngineRef?, String)
 
-pub fn llvm_create_memory_buffer_with_memory_range(String, Int, String, Bool) -> LLVMMemoryBufferRef
+pub fn llvm_create_memory_buffer_with_memory_range(String, Int32, String, Bool) -> LLVMMemoryBufferRef
 
-pub fn llvm_create_memory_buffer_with_memory_range_copy(String, Int, String) -> LLVMMemoryBufferRef
+pub fn llvm_create_memory_buffer_with_memory_range_copy(String, Int32, String) -> LLVMMemoryBufferRef
 
 pub fn llvm_create_module_provider_for_existing_module(LLVMModuleRef) -> LLVMModuleProviderRef
 
@@ -458,9 +458,9 @@ pub fn llvm_create_target_machine_options() -> LLVMTargetMachineOptionsRef
 
 pub fn llvm_create_target_machine_with_options(LLVMTargetRef, String, LLVMTargetMachineOptionsRef) -> LLVMTargetMachineRef raise CStringError
 
-pub fn llvm_create_type_attribute(LLVMContextRef, UInt, LLVMTypeRef) -> LLVMAttributeRef
+pub fn llvm_create_type_attribute(LLVMContextRef, UInt32, LLVMTypeRef) -> LLVMAttributeRef
 
-pub fn llvm_debug_metadata_version() -> UInt
+pub fn llvm_debug_metadata_version() -> UInt32
 
 pub fn llvm_delete_basic_block(LLVMBasicBlockRef) -> Unit
 
@@ -472,27 +472,27 @@ pub fn llvm_delete_instruction(LLVMValueRef) -> Unit
 
 pub fn llvm_di_builder_create_artificial_type(LLVMDIBuilderRef, LLVMMetadataRef) -> LLVMMetadataRef
 
-pub fn llvm_di_builder_create_basic_type(LLVMDIBuilderRef, String, UInt64, UInt, Int) -> LLVMMetadataRef
+pub fn llvm_di_builder_create_basic_type(LLVMDIBuilderRef, String, UInt64, UInt32, Int32) -> LLVMMetadataRef
 
-pub fn llvm_di_builder_create_compile_unit(LLVMDIBuilderRef, Int, LLVMMetadataRef, String, Bool, String, UInt, String, Int, UInt, Bool, Bool, String, String) -> LLVMMetadataRef
+pub fn llvm_di_builder_create_compile_unit(LLVMDIBuilderRef, Int32, LLVMMetadataRef, String, Bool, String, UInt32, String, Int32, UInt32, Bool, Bool, String, String) -> LLVMMetadataRef
 
 pub fn llvm_di_builder_create_constant_value_expression(LLVMDIBuilderRef, UInt64) -> LLVMMetadataRef
 
-pub fn llvm_di_builder_create_debug_location(LLVMContextRef, UInt, UInt, LLVMMetadataRef, LLVMMetadataRef) -> LLVMMetadataRef
+pub fn llvm_di_builder_create_debug_location(LLVMContextRef, UInt32, UInt32, LLVMMetadataRef, LLVMMetadataRef) -> LLVMMetadataRef
 
 pub fn llvm_di_builder_create_file(LLVMDIBuilderRef, String, String) -> LLVMMetadataRef
 
-pub fn llvm_di_builder_create_function(LLVMDIBuilderRef, LLVMMetadataRef, String, String, LLVMMetadataRef, UInt, LLVMMetadataRef, Bool, Bool, UInt, Int, Bool) -> LLVMMetadataRef
+pub fn llvm_di_builder_create_function(LLVMDIBuilderRef, LLVMMetadataRef, String, String, LLVMMetadataRef, UInt32, LLVMMetadataRef, Bool, Bool, UInt32, Int32, Bool) -> LLVMMetadataRef
 
-pub fn llvm_di_builder_create_lexical_block(LLVMDIBuilderRef, LLVMMetadataRef, LLVMMetadataRef, UInt, UInt) -> LLVMMetadataRef
+pub fn llvm_di_builder_create_lexical_block(LLVMDIBuilderRef, LLVMMetadataRef, LLVMMetadataRef, UInt32, UInt32) -> LLVMMetadataRef
 
 pub fn llvm_di_builder_create_null_ptr_type(LLVMDIBuilderRef) -> LLVMMetadataRef
 
-pub fn llvm_di_builder_create_qualified_type(LLVMDIBuilderRef, UInt, LLVMMetadataRef) -> LLVMMetadataRef
+pub fn llvm_di_builder_create_qualified_type(LLVMDIBuilderRef, UInt32, LLVMMetadataRef) -> LLVMMetadataRef
 
-pub fn llvm_di_builder_create_reference_type(LLVMDIBuilderRef, UInt, LLVMMetadataRef) -> LLVMMetadataRef
+pub fn llvm_di_builder_create_reference_type(LLVMDIBuilderRef, UInt32, LLVMMetadataRef) -> LLVMMetadataRef
 
-pub fn llvm_di_builder_create_subroutine_type(LLVMDIBuilderRef, LLVMMetadataRef, Array[LLVMMetadataRef], Int) -> LLVMMetadataRef
+pub fn llvm_di_builder_create_subroutine_type(LLVMDIBuilderRef, LLVMMetadataRef, Array[LLVMMetadataRef], Int32) -> LLVMMetadataRef
 
 pub fn llvm_di_builder_create_unspecified_type(LLVMDIBuilderRef, String) -> LLVMMetadataRef
 
@@ -524,23 +524,23 @@ pub fn llvm_di_global_variable_expression_get_expression(LLVMMetadataRef) -> LLV
 
 pub fn llvm_di_global_variable_expression_get_variable(LLVMMetadataRef) -> LLVMMetadataRef
 
-pub fn llvm_di_location_get_column(LLVMMetadataRef) -> UInt
+pub fn llvm_di_location_get_column(LLVMMetadataRef) -> UInt32
 
 pub fn llvm_di_location_get_inlined_at(LLVMMetadataRef) -> LLVMMetadataRef
 
-pub fn llvm_di_location_get_line(LLVMMetadataRef) -> UInt
+pub fn llvm_di_location_get_line(LLVMMetadataRef) -> UInt32
 
 pub fn llvm_di_location_get_scope(LLVMMetadataRef) -> LLVMMetadataRef
 
 pub fn llvm_di_scope_get_file(LLVMMetadataRef) -> LLVMMetadataRef
 
-pub fn llvm_di_subprogram_get_line(LLVMMetadataRef) -> UInt
+pub fn llvm_di_subprogram_get_line(LLVMMetadataRef) -> UInt32
 
-pub fn llvm_di_type_get_align_in_bits(LLVMMetadataRef) -> UInt
+pub fn llvm_di_type_get_align_in_bits(LLVMMetadataRef) -> UInt32
 
 pub fn llvm_di_type_get_flags(LLVMMetadataRef) -> LLVMDIFlags
 
-pub fn llvm_di_type_get_line(LLVMMetadataRef) -> UInt
+pub fn llvm_di_type_get_line(LLVMMetadataRef) -> UInt32
 
 pub fn llvm_di_type_get_name(LLVMMetadataRef) -> String raise @utf8.Malformed
 
@@ -550,7 +550,7 @@ pub fn llvm_di_type_get_size_in_bits(LLVMMetadataRef) -> UInt64
 
 pub fn llvm_di_variable_get_file(LLVMMetadataRef) -> LLVMMetadataRef
 
-pub fn llvm_di_variable_get_line(LLVMMetadataRef) -> UInt
+pub fn llvm_di_variable_get_line(LLVMMetadataRef) -> UInt32
 
 pub fn llvm_di_variable_get_scope(LLVMMetadataRef) -> LLVMMetadataRef
 
@@ -602,21 +602,21 @@ pub fn llvm_fp128_type_in_context(LLVMContextRef) -> LLVMTypeRef
 
 pub fn llvm_function_type(LLVMTypeRef, Array[LLVMTypeRef], Bool) -> LLVMTypeRef
 
-pub fn llvm_generic_value_int_width(LLVMGenericValueRef) -> UInt
+pub fn llvm_generic_value_int_width(LLVMGenericValueRef) -> UInt32
 
 pub fn llvm_generic_value_to_float(LLVMTypeRef, LLVMGenericValueRef) -> Double
 
 pub fn llvm_generic_value_to_int(LLVMGenericValueRef, Bool) -> UInt64
 
-pub fn llvm_get_aggregate_element(LLVMValueRef, UInt) -> LLVMValueRef
+pub fn llvm_get_aggregate_element(LLVMValueRef, UInt32) -> LLVMValueRef
 
-pub fn llvm_get_alignment(LLVMValueRef) -> UInt
+pub fn llvm_get_alignment(LLVMValueRef) -> UInt32
 
 pub fn llvm_get_allocated_type(LLVMValueRef) -> LLVMTypeRef
 
-pub fn llvm_get_arg_operand(LLVMValueRef, UInt) -> LLVMValueRef
+pub fn llvm_get_arg_operand(LLVMValueRef, UInt32) -> LLVMValueRef
 
-pub fn llvm_get_array_length(LLVMTypeRef) -> UInt
+pub fn llvm_get_array_length(LLVMTypeRef) -> UInt32
 
 pub fn llvm_get_array_length2(LLVMTypeRef) -> UInt64
 
@@ -624,7 +624,7 @@ pub fn llvm_get_as_string(LLVMValueRef) -> String
 
 pub fn llvm_get_atomic_rmw_bin_op(LLVMValueRef) -> LLVMAtomicRMWBinOp
 
-pub fn llvm_get_attribute_count_at_index(LLVMValueRef, LLVMAttributeIndex) -> UInt
+pub fn llvm_get_attribute_count_at_index(LLVMValueRef, LLVMAttributeIndex) -> UInt32
 
 pub fn llvm_get_attributes_at_index(LLVMValueRef, LLVMAttributeIndex) -> Array[LLVMAttributeRef]
 
@@ -648,19 +648,19 @@ pub fn llvm_get_block_address_basic_block(LLVMValueRef) -> LLVMBasicBlockRef
 
 pub fn llvm_get_block_address_function(LLVMValueRef) -> LLVMValueRef
 
-pub fn llvm_get_buffer_size(LLVMMemoryBufferRef) -> Int
+pub fn llvm_get_buffer_size(LLVMMemoryBufferRef) -> Int32
 
 pub fn llvm_get_buffer_start(LLVMMemoryBufferRef) -> String
 
 pub fn llvm_get_call_br_default_dest(LLVMValueRef) -> LLVMBasicBlockRef
 
-pub fn llvm_get_call_br_indirect_dest(LLVMValueRef, UInt) -> LLVMBasicBlockRef
+pub fn llvm_get_call_br_indirect_dest(LLVMValueRef, UInt32) -> LLVMBasicBlockRef
 
-pub fn llvm_get_call_br_num_indirect_dests(LLVMValueRef) -> UInt
+pub fn llvm_get_call_br_num_indirect_dests(LLVMValueRef) -> UInt32
 
-pub fn llvm_get_call_site_attribute_count(LLVMValueRef, LLVMAttributeIndex) -> UInt
+pub fn llvm_get_call_site_attribute_count(LLVMValueRef, LLVMAttributeIndex) -> UInt32
 
-pub fn llvm_get_call_site_enum_attribute(LLVMValueRef, LLVMAttributeIndex, UInt) -> LLVMAttributeRef
+pub fn llvm_get_call_site_enum_attribute(LLVMValueRef, LLVMAttributeIndex, UInt32) -> LLVMAttributeRef
 
 pub fn llvm_get_call_site_string_attribute(LLVMValueRef, LLVMAttributeIndex, String) -> LLVMAttributeRef
 
@@ -670,7 +670,7 @@ pub fn llvm_get_called_value(LLVMValueRef) -> LLVMValueRef
 
 pub fn llvm_get_cast_opcode(LLVMValueRef, Bool, LLVMTypeRef, Bool) -> LLVMOpcode
 
-pub fn llvm_get_clause(LLVMValueRef, UInt) -> LLVMValueRef
+pub fn llvm_get_clause(LLVMValueRef, UInt32) -> LLVMValueRef
 
 pub fn llvm_get_cmp_xchg_failure_ordering(LLVMValueRef) -> LLVMAtomicOrdering
 
@@ -692,13 +692,13 @@ pub fn llvm_get_data_layout(LLVMModuleRef) -> String raise @utf8.Malformed
 
 pub fn llvm_get_data_layout_str(LLVMModuleRef) -> String raise @utf8.Malformed
 
-pub fn llvm_get_debug_loc_column(LLVMValueRef) -> UInt
+pub fn llvm_get_debug_loc_column(LLVMValueRef) -> UInt32
 
 pub fn llvm_get_debug_loc_directory(LLVMValueRef) -> String raise @utf8.Malformed
 
 pub fn llvm_get_debug_loc_filename(LLVMValueRef) -> String raise @utf8.Malformed
 
-pub fn llvm_get_debug_loc_line(LLVMValueRef) -> UInt
+pub fn llvm_get_debug_loc_line(LLVMValueRef) -> UInt32
 
 pub fn llvm_get_default_target_triple() -> String raise @utf8.Malformed
 
@@ -712,11 +712,11 @@ pub fn llvm_get_element_type(LLVMTypeRef) -> LLVMTypeRef
 
 pub fn llvm_get_entry_basic_block(LLVMValueRef) -> LLVMBasicBlockRef
 
-pub fn llvm_get_enum_attribute_at_index(LLVMValueRef, LLVMAttributeIndex, UInt) -> LLVMAttributeRef
+pub fn llvm_get_enum_attribute_at_index(LLVMValueRef, LLVMAttributeIndex, UInt32) -> LLVMAttributeRef
 
-pub fn llvm_get_enum_attribute_kind(LLVMAttributeRef) -> UInt
+pub fn llvm_get_enum_attribute_kind(LLVMAttributeRef) -> UInt32
 
-pub fn llvm_get_enum_attribute_kind_for_name(String) -> UInt
+pub fn llvm_get_enum_attribute_kind_for_name(String) -> UInt32
 
 pub fn llvm_get_enum_attribute_value(LLVMAttributeRef) -> UInt64
 
@@ -752,7 +752,7 @@ pub fn llvm_get_first_use(LLVMValueRef) -> LLVMUseRef
 
 pub fn llvm_get_function_address(LLVMExecutionEngineRef, String) -> UInt64
 
-pub fn llvm_get_function_call_conv(LLVMValueRef) -> UInt
+pub fn llvm_get_function_call_conv(LLVMValueRef) -> UInt32
 
 pub fn llvm_get_gc(LLVMValueRef) -> String raise @utf8.Malformed
 
@@ -772,15 +772,15 @@ pub fn llvm_get_host_cpu_name() -> String raise @utf8.Malformed
 
 pub fn llvm_get_icmp_predicate(LLVMValueRef) -> LLVMIntPredicate
 
-pub fn llvm_get_incoming_block(LLVMValueRef, UInt) -> LLVMBasicBlockRef
+pub fn llvm_get_incoming_block(LLVMValueRef, UInt32) -> LLVMBasicBlockRef
 
-pub fn llvm_get_incoming_value(LLVMValueRef, UInt) -> LLVMValueRef
+pub fn llvm_get_incoming_value(LLVMValueRef, UInt32) -> LLVMValueRef
 
-pub fn llvm_get_indices(LLVMValueRef) -> Array[UInt]
+pub fn llvm_get_indices(LLVMValueRef) -> Array[UInt32]
 
 pub fn llvm_get_initializer(LLVMValueRef) -> LLVMValueRef
 
-pub fn llvm_get_inline_asm(LLVMTypeRef, String, String, LLVMBool, LLVMBool, LLVMInlineAsmDialect, LLVMBool) -> LLVMValueRef
+pub fn llvm_get_inline_asm(LLVMTypeRef, String, String, Bool, Bool, LLVMInlineAsmDialect, Bool) -> LLVMValueRef
 
 pub fn llvm_get_inline_asm_can_unwind(LLVMValueRef) -> Bool
 
@@ -798,23 +798,23 @@ pub fn llvm_get_inline_asm_string(LLVMValueRef) -> String raise @utf8.Malformed
 
 pub fn llvm_get_insert_block(LLVMBuilderRef) -> LLVMBasicBlockRef
 
-pub fn llvm_get_instruction_call_conv(LLVMValueRef) -> UInt
+pub fn llvm_get_instruction_call_conv(LLVMValueRef) -> UInt32
 
 pub fn llvm_get_instruction_opcode(LLVMValueRef) -> LLVMOpcode
 
 pub fn llvm_get_instruction_parent(LLVMValueRef) -> LLVMBasicBlockRef
 
-pub fn llvm_get_int_type_width(LLVMTypeRef) -> UInt
+pub fn llvm_get_int_type_width(LLVMTypeRef) -> UInt32
 
-pub fn llvm_get_intrinsic_declaration(LLVMModuleRef, UInt, Array[LLVMTypeRef]) -> LLVMValueRef
+pub fn llvm_get_intrinsic_declaration(LLVMModuleRef, UInt32, Array[LLVMTypeRef]) -> LLVMValueRef
 
-pub fn llvm_get_intrinsic_id(LLVMValueRef) -> UInt
+pub fn llvm_get_intrinsic_id(LLVMValueRef) -> UInt32
 
 pub fn llvm_get_last_basic_block(LLVMValueRef) -> LLVMBasicBlockRef
 
 pub fn llvm_get_last_dbg_record(LLVMValueRef) -> LLVMDbgRecordRef
 
-pub fn llvm_get_last_enum_attribute_kind() -> UInt
+pub fn llvm_get_last_enum_attribute_kind() -> UInt32
 
 pub fn llvm_get_last_function(LLVMModuleRef) -> LLVMValueRef
 
@@ -832,19 +832,19 @@ pub fn llvm_get_last_param(LLVMValueRef) -> LLVMValueRef
 
 pub fn llvm_get_linkage(LLVMValueRef) -> LLVMLinkage
 
-pub fn llvm_get_mask_value(LLVMValueRef, UInt) -> Int
+pub fn llvm_get_mask_value(LLVMValueRef, UInt32) -> Int32
 
-pub fn llvm_get_md_kind_id(String) -> UInt
+pub fn llvm_get_md_kind_id(String) -> UInt32
 
-pub fn llvm_get_md_kind_id_in_context(LLVMContextRef, String) -> UInt
+pub fn llvm_get_md_kind_id_in_context(LLVMContextRef, String) -> UInt32
 
-pub fn llvm_get_md_node_num_operands(LLVMValueRef) -> UInt
+pub fn llvm_get_md_node_num_operands(LLVMValueRef) -> UInt32
 
 pub fn llvm_get_md_node_operands(LLVMValueRef) -> Array[LLVMValueRef]
 
 pub fn llvm_get_md_string(LLVMValueRef) -> String
 
-pub fn llvm_get_metadata(LLVMValueRef, UInt) -> LLVMValueRef
+pub fn llvm_get_metadata(LLVMValueRef, UInt32) -> LLVMValueRef
 
 pub fn llvm_get_metadata_kind(LLVMMetadataRef) -> LLVMMetadataKind
 
@@ -852,7 +852,7 @@ pub fn llvm_get_module_context(LLVMModuleRef) -> LLVMContextRef
 
 pub fn llvm_get_module_data_layout(LLVMModuleRef) -> LLVMTargetDataRef
 
-pub fn llvm_get_module_debug_metadata_version(LLVMModuleRef) -> UInt
+pub fn llvm_get_module_debug_metadata_version(LLVMModuleRef) -> UInt32
 
 pub fn llvm_get_module_flag(LLVMModuleRef, String) -> LLVMMetadataRef
 
@@ -874,7 +874,7 @@ pub fn llvm_get_named_metadata(LLVMModuleRef, String) -> LLVMNamedMDNodeRef
 
 pub fn llvm_get_named_metadata_name(LLVMNamedMDNodeRef) -> String raise @utf8.Malformed
 
-pub fn llvm_get_named_metadata_num_operands(LLVMModuleRef, String) -> UInt
+pub fn llvm_get_named_metadata_num_operands(LLVMModuleRef, String) -> UInt32
 
 pub fn llvm_get_named_metadata_operands(LLVMModuleRef, String) -> Array[LLVMValueRef]
 
@@ -904,37 +904,37 @@ pub fn llvm_get_normal_dest(LLVMValueRef) -> LLVMBasicBlockRef
 
 pub fn llvm_get_nsw(LLVMValueRef) -> Bool
 
-pub fn llvm_get_num_arg_operands(LLVMValueRef) -> UInt
+pub fn llvm_get_num_arg_operands(LLVMValueRef) -> UInt32
 
-pub fn llvm_get_num_clauses(LLVMValueRef) -> UInt
+pub fn llvm_get_num_clauses(LLVMValueRef) -> UInt32
 
-pub fn llvm_get_num_contained_types(LLVMTypeRef) -> UInt
+pub fn llvm_get_num_contained_types(LLVMTypeRef) -> UInt32
 
-pub fn llvm_get_num_handlers(LLVMValueRef) -> UInt
+pub fn llvm_get_num_handlers(LLVMValueRef) -> UInt32
 
-pub fn llvm_get_num_indices(LLVMValueRef) -> UInt
+pub fn llvm_get_num_indices(LLVMValueRef) -> UInt32
 
-pub fn llvm_get_num_mask_elements(LLVMValueRef) -> UInt
+pub fn llvm_get_num_mask_elements(LLVMValueRef) -> UInt32
 
-pub fn llvm_get_num_operand_bundle_args(LLVMOperandBundleRef) -> UInt
+pub fn llvm_get_num_operand_bundle_args(LLVMOperandBundleRef) -> UInt32
 
-pub fn llvm_get_num_operand_bundles(LLVMValueRef) -> UInt
+pub fn llvm_get_num_operand_bundles(LLVMValueRef) -> UInt32
 
-pub fn llvm_get_num_operands(LLVMValueRef) -> Int
+pub fn llvm_get_num_operands(LLVMValueRef) -> Int32
 
-pub fn llvm_get_num_successors(LLVMValueRef) -> UInt
+pub fn llvm_get_num_successors(LLVMValueRef) -> UInt32
 
 pub fn llvm_get_nuw(LLVMValueRef) -> Bool
 
-pub fn llvm_get_operand(LLVMValueRef, UInt) -> LLVMValueRef
+pub fn llvm_get_operand(LLVMValueRef, UInt32) -> LLVMValueRef
 
-pub fn llvm_get_operand_bundle_arg_at_index(LLVMOperandBundleRef, UInt) -> LLVMValueRef
+pub fn llvm_get_operand_bundle_arg_at_index(LLVMOperandBundleRef, UInt32) -> LLVMValueRef
 
-pub fn llvm_get_operand_bundle_at_index(LLVMValueRef, UInt) -> LLVMOperandBundleRef
+pub fn llvm_get_operand_bundle_at_index(LLVMValueRef, UInt32) -> LLVMOperandBundleRef
 
 pub fn llvm_get_operand_bundle_tag(LLVMOperandBundleRef) -> String raise @utf8.Malformed
 
-pub fn llvm_get_operand_use(LLVMValueRef, UInt) -> LLVMUseRef
+pub fn llvm_get_operand_use(LLVMValueRef, UInt32) -> LLVMUseRef
 
 pub fn llvm_get_or_insert_comdat(LLVMModuleRef, String) -> LLVMComdatRef raise CStringError
 
@@ -942,7 +942,7 @@ pub fn llvm_get_or_insert_named_metadata(LLVMModuleRef, String) -> LLVMNamedMDNo
 
 pub fn llvm_get_ordering(LLVMValueRef) -> LLVMAtomicOrdering
 
-pub fn llvm_get_param(LLVMValueRef, UInt) -> LLVMValueRef
+pub fn llvm_get_param(LLVMValueRef, UInt32) -> LLVMValueRef
 
 pub fn llvm_get_param_parent(LLVMValueRef) -> LLVMValueRef
 
@@ -954,7 +954,7 @@ pub fn llvm_get_parent_catch_switch(LLVMValueRef) -> LLVMValueRef
 
 pub fn llvm_get_personality_fn(LLVMValueRef) -> LLVMValueRef
 
-pub fn llvm_get_pointer_address_space(LLVMTypeRef) -> UInt
+pub fn llvm_get_pointer_address_space(LLVMTypeRef) -> UInt32
 
 pub fn llvm_get_poison(LLVMTypeRef) -> LLVMValueRef
 
@@ -1000,7 +1000,7 @@ pub fn llvm_get_subprogram(LLVMValueRef) -> LLVMMetadataRef
 
 pub fn llvm_get_subtypes(LLVMTypeRef) -> Array[LLVMTypeRef]
 
-pub fn llvm_get_successor(LLVMValueRef, UInt) -> LLVMBasicBlockRef
+pub fn llvm_get_successor(LLVMValueRef, UInt32) -> LLVMBasicBlockRef
 
 pub fn llvm_get_switch_default_dest(LLVMValueRef) -> LLVMBasicBlockRef
 
@@ -1010,15 +1010,15 @@ pub fn llvm_get_target(LLVMModuleRef) -> String raise @utf8.Malformed
 
 pub fn llvm_get_target_description(LLVMTargetRef) -> String raise @utf8.Malformed
 
-pub fn llvm_get_target_ext_type_int_param(LLVMTypeRef, UInt) -> UInt
+pub fn llvm_get_target_ext_type_int_param(LLVMTypeRef, UInt32) -> UInt32
 
 pub fn llvm_get_target_ext_type_name(LLVMTypeRef) -> String raise @utf8.Malformed
 
-pub fn llvm_get_target_ext_type_num_int_params(LLVMTypeRef) -> UInt
+pub fn llvm_get_target_ext_type_num_int_params(LLVMTypeRef) -> UInt32
 
-pub fn llvm_get_target_ext_type_num_type_params(LLVMTypeRef) -> UInt
+pub fn llvm_get_target_ext_type_num_type_params(LLVMTypeRef) -> UInt32
 
-pub fn llvm_get_target_ext_type_type_param(LLVMTypeRef, UInt) -> LLVMTypeRef
+pub fn llvm_get_target_ext_type_type_param(LLVMTypeRef, UInt32) -> LLVMTypeRef
 
 pub fn llvm_get_target_from_name(String) -> LLVMTargetRef
 
@@ -1040,7 +1040,7 @@ pub fn llvm_get_type_kind(LLVMTypeRef) -> LLVMTypeKind
 
 pub fn llvm_get_undef(LLVMTypeRef) -> LLVMValueRef
 
-pub fn llvm_get_undef_mask_elem() -> Int
+pub fn llvm_get_undef_mask_elem() -> Int32
 
 pub fn llvm_get_unnamed_address(LLVMValueRef) -> LLVMUnnamedAddr
 
@@ -1054,9 +1054,9 @@ pub fn llvm_get_value_kind(LLVMValueRef) -> LLVMValueKind
 
 pub fn llvm_get_value_name(LLVMValueRef) -> String raise @utf8.Malformed
 
-pub fn llvm_get_vector_size(LLVMTypeRef) -> UInt
+pub fn llvm_get_vector_size(LLVMTypeRef) -> UInt32
 
-pub fn llvm_get_version() -> (UInt, UInt, UInt)
+pub fn llvm_get_version() -> (UInt32, UInt32, UInt32)
 
 pub fn llvm_get_visibility(LLVMValueRef) -> LLVMVisibility
 
@@ -1066,11 +1066,11 @@ pub fn llvm_get_weak(LLVMValueRef) -> Bool
 
 pub fn llvm_global_clear_metadata(LLVMValueRef) -> Unit
 
-pub fn llvm_global_erase_metadata(LLVMValueRef, UInt) -> Unit
+pub fn llvm_global_erase_metadata(LLVMValueRef, UInt32) -> Unit
 
 pub fn llvm_global_get_value_type(LLVMValueRef) -> LLVMTypeRef
 
-pub fn llvm_global_set_metadata(LLVMValueRef, UInt, LLVMMetadataRef) -> Unit
+pub fn llvm_global_set_metadata(LLVMValueRef, UInt32, LLVMMetadataRef) -> Unit
 
 pub fn llvm_half_type() -> LLVMTypeRef
 
@@ -1156,19 +1156,19 @@ pub fn llvm_int8_type() -> LLVMTypeRef
 
 pub fn llvm_int8_type_in_context(LLVMContextRef) -> LLVMTypeRef
 
-pub fn llvm_int_type(UInt) -> LLVMTypeRef
+pub fn llvm_int_type(UInt32) -> LLVMTypeRef
 
-pub fn llvm_int_type_in_context(LLVMContextRef, UInt) -> LLVMTypeRef
+pub fn llvm_int_type_in_context(LLVMContextRef, UInt32) -> LLVMTypeRef
 
-pub fn llvm_intrinsic_copy_overloaded_name(UInt, Array[LLVMTypeRef]) -> String raise
+pub fn llvm_intrinsic_copy_overloaded_name(UInt32, Array[LLVMTypeRef]) -> String raise
 
-pub fn llvm_intrinsic_copy_overloaded_name2(LLVMModuleRef, UInt, Array[LLVMTypeRef]) -> String raise
+pub fn llvm_intrinsic_copy_overloaded_name2(LLVMModuleRef, UInt32, Array[LLVMTypeRef]) -> String raise
 
-pub fn llvm_intrinsic_get_name(UInt) -> String raise @utf8.Malformed
+pub fn llvm_intrinsic_get_name(UInt32) -> String raise @utf8.Malformed
 
-pub fn llvm_intrinsic_get_type(LLVMContextRef, UInt, Array[LLVMTypeRef]) -> LLVMTypeRef
+pub fn llvm_intrinsic_get_type(LLVMContextRef, UInt32, Array[LLVMTypeRef]) -> LLVMTypeRef
 
-pub fn llvm_intrinsic_is_overloaded(UInt) -> Bool
+pub fn llvm_intrinsic_is_overloaded(UInt32) -> Bool
 
 pub fn llvm_is_atomic(LLVMValueRef) -> Bool
 
@@ -1408,7 +1408,7 @@ pub fn llvm_label_type_in_context(LLVMContextRef) -> LLVMTypeRef
 
 pub fn llvm_link_modules(LLVMModuleRef, LLVMModuleRef) -> Bool
 
-pub fn llvm_lookup_intrinsic_id(String) -> UInt
+pub fn llvm_lookup_intrinsic_id(String) -> UInt32
 
 pub fn llvm_md_node(Array[LLVMValueRef]) -> LLVMValueRef
 
@@ -1438,7 +1438,7 @@ pub fn llvm_move_basic_block_after(LLVMBasicBlockRef, LLVMBasicBlockRef) -> Unit
 
 pub fn llvm_move_basic_block_before(LLVMBasicBlockRef, LLVMBasicBlockRef) -> Unit
 
-pub fn llvm_offset_of_element(LLVMTargetDataRef, LLVMTypeRef, UInt) -> UInt64
+pub fn llvm_offset_of_element(LLVMTargetDataRef, LLVMTypeRef, UInt32) -> UInt64
 
 pub fn llvm_orc_create_lljit() -> (LLVMOrcLLJITRef, String, Bool)
 
@@ -1462,7 +1462,7 @@ pub fn llvm_orc_lljit_add_llvm_ir_module_with_rt(LLVMOrcLLJITRef, LLVMOrcResourc
 
 pub fn llvm_orc_lljit_get_data_layout_str(LLVMOrcLLJITRef) -> String raise @utf8.Malformed
 
-pub fn llvm_orc_lljit_get_global_prefix(LLVMOrcLLJITRef) -> Int
+pub fn llvm_orc_lljit_get_global_prefix(LLVMOrcLLJITRef) -> Int32
 
 pub fn llvm_orc_lljit_get_main_jit_dylib(LLVMOrcLLJITRef) -> LLVMOrcJITDylibRef
 
@@ -1490,11 +1490,11 @@ pub fn llvm_pass_builder_options_set_debug_logging(LLVMPassBuilderOptionsRef, Bo
 
 pub fn llvm_pass_builder_options_set_forget_all_scev_in_loop_unroll(LLVMPassBuilderOptionsRef, Bool) -> Unit
 
-pub fn llvm_pass_builder_options_set_inliner_threshold(LLVMPassBuilderOptionsRef, Int) -> Unit
+pub fn llvm_pass_builder_options_set_inliner_threshold(LLVMPassBuilderOptionsRef, Int32) -> Unit
 
-pub fn llvm_pass_builder_options_set_licm_mssa_no_acc_for_promotion_cap(LLVMPassBuilderOptionsRef, UInt) -> Unit
+pub fn llvm_pass_builder_options_set_licm_mssa_no_acc_for_promotion_cap(LLVMPassBuilderOptionsRef, UInt32) -> Unit
 
-pub fn llvm_pass_builder_options_set_licm_mssa_opt_cap(LLVMPassBuilderOptionsRef, UInt) -> Unit
+pub fn llvm_pass_builder_options_set_licm_mssa_opt_cap(LLVMPassBuilderOptionsRef, UInt32) -> Unit
 
 pub fn llvm_pass_builder_options_set_loop_interleaving(LLVMPassBuilderOptionsRef, Bool) -> Unit
 
@@ -1508,9 +1508,9 @@ pub fn llvm_pass_builder_options_set_slp_vectorization(LLVMPassBuilderOptionsRef
 
 pub fn llvm_pass_builder_options_set_verify_each(LLVMPassBuilderOptionsRef, Bool) -> Unit
 
-pub fn llvm_pointer_type(LLVMTypeRef, UInt) -> LLVMTypeRef
+pub fn llvm_pointer_type(LLVMTypeRef, UInt32) -> LLVMTypeRef
 
-pub fn llvm_pointer_type_in_context(LLVMContextRef, UInt) -> LLVMTypeRef
+pub fn llvm_pointer_type_in_context(LLVMContextRef, UInt32) -> LLVMTypeRef
 
 pub fn llvm_pointer_type_is_opaque(LLVMTypeRef) -> Bool
 
@@ -1538,15 +1538,15 @@ pub fn llvm_print_value_to_string(LLVMValueRef) -> String raise
 
 pub fn llvm_remark_string_get_data(LLVMRemarkStringRef) -> String raise @utf8.Malformed
 
-pub fn llvm_remark_string_get_len(LLVMRemarkStringRef) -> UInt
+pub fn llvm_remark_string_get_len(LLVMRemarkStringRef) -> UInt32
 
 pub fn llvm_remove_basic_block_from_parent(LLVMBasicBlockRef) -> Unit
 
-pub fn llvm_remove_call_site_enum_attribute(LLVMValueRef, LLVMAttributeIndex, UInt) -> Unit
+pub fn llvm_remove_call_site_enum_attribute(LLVMValueRef, LLVMAttributeIndex, UInt32) -> Unit
 
 pub fn llvm_remove_call_site_string_attribute(LLVMValueRef, LLVMAttributeIndex, String) -> Unit
 
-pub fn llvm_remove_enum_attribute_at_index(LLVMValueRef, LLVMAttributeIndex, UInt) -> Unit
+pub fn llvm_remove_enum_attribute_at_index(LLVMValueRef, LLVMAttributeIndex, UInt32) -> Unit
 
 pub fn llvm_remove_global_ifunc(LLVMValueRef) -> Unit
 
@@ -1554,7 +1554,7 @@ pub fn llvm_remove_string_attribute_at_index(LLVMValueRef, LLVMAttributeIndex, S
 
 pub fn llvm_replace_all_uses_with(LLVMValueRef, LLVMValueRef) -> Unit
 
-pub fn llvm_replace_md_node_operand_with(LLVMValueRef, UInt, LLVMMetadataRef) -> Unit
+pub fn llvm_replace_md_node_operand_with(LLVMValueRef, UInt32, LLVMMetadataRef) -> Unit
 
 pub fn llvm_run_function(LLVMExecutionEngineRef, LLVMValueRef, Array[LLVMGenericValueRef]) -> LLVMGenericValueRef
 
@@ -1564,11 +1564,11 @@ pub fn llvm_run_pass_manager(LLVMPassManagerRef, LLVMModuleRef) -> LLVMBool
 
 pub fn llvm_run_passes(LLVMModuleRef, String, LLVMTargetMachineRef, LLVMPassBuilderOptionsRef) -> LLVMErrorRef
 
-pub fn llvm_scalable_vector_type(LLVMTypeRef, UInt) -> LLVMTypeRef
+pub fn llvm_scalable_vector_type(LLVMTypeRef, UInt32) -> LLVMTypeRef
 
-pub fn llvm_set_alignment(LLVMValueRef, UInt) -> Unit
+pub fn llvm_set_alignment(LLVMValueRef, UInt32) -> Unit
 
-pub fn llvm_set_arg_operand(LLVMValueRef, UInt, LLVMValueRef) -> Unit
+pub fn llvm_set_arg_operand(LLVMValueRef, UInt32, LLVMValueRef) -> Unit
 
 pub fn llvm_set_atomic_rmw_bin_op(LLVMValueRef, LLVMAtomicRMWBinOp) -> Unit
 
@@ -1596,7 +1596,7 @@ pub fn llvm_set_externally_initialized(LLVMValueRef, Bool) -> Unit
 
 pub fn llvm_set_fast_math_flags(LLVMValueRef, LLVMFastMathFlags) -> Unit
 
-pub fn llvm_set_function_call_conv(LLVMValueRef, UInt) -> Unit
+pub fn llvm_set_function_call_conv(LLVMValueRef, UInt32) -> Unit
 
 pub fn llvm_set_gc(LLVMValueRef, String) -> Unit raise CStringError
 
@@ -1608,9 +1608,9 @@ pub fn llvm_set_initializer(LLVMValueRef, LLVMValueRef) -> Unit
 
 pub fn llvm_set_inst_debug_location(LLVMBuilderRef, LLVMValueRef) -> Unit
 
-pub fn llvm_set_instr_param_alignment(LLVMValueRef, LLVMAttributeIndex, UInt) -> Unit
+pub fn llvm_set_instr_param_alignment(LLVMValueRef, LLVMAttributeIndex, UInt32) -> Unit
 
-pub fn llvm_set_instruction_call_conv(LLVMValueRef, UInt) -> Unit
+pub fn llvm_set_instruction_call_conv(LLVMValueRef, UInt32) -> Unit
 
 pub fn llvm_set_is_disjoint(LLVMValueRef, Bool) -> Unit
 
@@ -1620,7 +1620,7 @@ pub fn llvm_set_is_new_dbg_info_format(LLVMModuleRef, Bool) -> Unit
 
 pub fn llvm_set_linkage(LLVMValueRef, LLVMLinkage) -> Unit
 
-pub fn llvm_set_metadata(LLVMValueRef, UInt, LLVMValueRef) -> Unit
+pub fn llvm_set_metadata(LLVMValueRef, UInt32, LLVMValueRef) -> Unit
 
 pub fn llvm_set_module_identifier(LLVMModuleRef, String) -> Unit
 
@@ -1636,11 +1636,11 @@ pub fn llvm_set_nsw(LLVMValueRef, Bool) -> Unit
 
 pub fn llvm_set_nuw(LLVMValueRef, Bool) -> Unit
 
-pub fn llvm_set_operand(LLVMValueRef, UInt, LLVMValueRef) -> Unit
+pub fn llvm_set_operand(LLVMValueRef, UInt32, LLVMValueRef) -> Unit
 
 pub fn llvm_set_ordering(LLVMValueRef, LLVMAtomicOrdering) -> Unit
 
-pub fn llvm_set_param_alignment(LLVMValueRef, UInt) -> Unit
+pub fn llvm_set_param_alignment(LLVMValueRef, UInt32) -> Unit
 
 pub fn llvm_set_parent_catch_switch(LLVMValueRef, LLVMValueRef) -> Unit
 
@@ -1656,7 +1656,7 @@ pub fn llvm_set_source_file_name(LLVMModuleRef, String) -> Unit
 
 pub fn llvm_set_subprogram(LLVMValueRef, LLVMMetadataRef) -> Unit
 
-pub fn llvm_set_successor(LLVMValueRef, UInt, LLVMBasicBlockRef) -> Unit
+pub fn llvm_set_successor(LLVMValueRef, UInt32, LLVMBasicBlockRef) -> Unit
 
 pub fn llvm_set_tail_call(LLVMValueRef, Bool) -> Unit
 
@@ -1698,7 +1698,7 @@ pub fn llvm_strip_module_debug_info(LLVMModuleRef) -> Bool
 
 pub fn llvm_struct_create_named(LLVMContextRef, String) -> LLVMTypeRef raise CStringError
 
-pub fn llvm_struct_get_type_at_index(LLVMTypeRef, UInt) -> LLVMTypeRef
+pub fn llvm_struct_get_type_at_index(LLVMTypeRef, UInt32) -> LLVMTypeRef
 
 pub fn llvm_struct_set_body(LLVMTypeRef, Array[LLVMTypeRef], Bool) -> Unit
 
@@ -1750,7 +1750,7 @@ pub fn llvm_value_is_null(LLVMValueRef) -> LLVMBool
 
 pub fn llvm_value_ref_is_null(LLVMValueRef) -> Bool
 
-pub fn llvm_vector_type(LLVMTypeRef, UInt) -> LLVMTypeRef
+pub fn llvm_vector_type(LLVMTypeRef, UInt32) -> LLVMTypeRef
 
 pub fn llvm_verify_function(LLVMValueRef, LLVMVerifierFailureAction) -> LLVMBool
 
@@ -1766,11 +1766,11 @@ pub fn llvm_void_type_in_context(LLVMContextRef) -> LLVMTypeRef
 
 pub fn llvm_write_bitcode_to_bytes(LLVMModuleRef) -> Bytes
 
-pub fn llvm_write_bitcode_to_fd(LLVMModuleRef, Int, Int, Int) -> Int
+pub fn llvm_write_bitcode_to_fd(LLVMModuleRef, Int32, Int32, Int32) -> Int32
 
-pub fn llvm_write_bitcode_to_file(LLVMModuleRef, String) -> Int
+pub fn llvm_write_bitcode_to_file(LLVMModuleRef, String) -> Int32
 
-pub fn llvm_write_bitcode_to_file_handle(LLVMModuleRef, Int) -> Int
+pub fn llvm_write_bitcode_to_file_handle(LLVMModuleRef, Int32) -> Int32
 
 pub fn llvm_x86_amx_type() -> LLVMTypeRef
 
@@ -1799,8 +1799,8 @@ pub(all) enum LLVMAtomicOrdering {
   LLVMAtomicOrderingAcquireRelease
   LLVMAtomicOrderingSequentiallyConsistent
 }
-pub fn LLVMAtomicOrdering::from_int(Int) -> Self
-pub fn LLVMAtomicOrdering::to_int(Self) -> Int
+pub fn LLVMAtomicOrdering::from_int(Int32) -> Self
+pub fn LLVMAtomicOrdering::to_int(Self) -> Int32
 
 pub(all) enum LLVMAtomicRMWBinOp {
   LLVMAtomicRMWBinOpXchg
@@ -1821,18 +1821,19 @@ pub(all) enum LLVMAtomicRMWBinOp {
   LLVMAtomicRMWBinOpUIncWrap
   LLVMAtomicRMWBinOpUDecWrap
 }
-pub fn LLVMAtomicRMWBinOp::from_int(Int) -> Self
-pub fn LLVMAtomicRMWBinOp::to_int(Self) -> Int
+pub fn LLVMAtomicRMWBinOp::from_int(Int32) -> Self
+pub fn LLVMAtomicRMWBinOp::to_int(Self) -> Int32
 
-pub(all) struct LLVMAttributeIndex(UInt) derive(Eq)
+#derive(Eq)
+pub(all) struct LLVMAttributeIndex(UInt32)
 pub fn LLVMAttributeIndex::equal(Self, Self) -> Bool
-pub fn LLVMAttributeIndex::new(UInt) -> Self
+pub fn LLVMAttributeIndex::new(UInt32) -> Self
 pub fn LLVMAttributeIndex::not_equal(Self, Self) -> Bool
 
 #external
 pub type LLVMAttributeRef
 pub fn LLVMAttributeRef::equal(Self, Self) -> Bool
-pub fn LLVMAttributeRef::get_enum_attribute_kind(Self) -> UInt
+pub fn LLVMAttributeRef::get_enum_attribute_kind(Self) -> UInt32
 pub fn LLVMAttributeRef::get_enum_attribute_value(Self) -> UInt64
 pub fn LLVMAttributeRef::get_type_attribute_value(Self) -> LLVMTypeRef
 pub fn LLVMAttributeRef::is_enum_attribute(Self) -> Bool
@@ -1884,10 +1885,11 @@ pub(all) enum LLVMBinaryType {
   LLVMBinaryTypeWasm
   LLVMBinaryTypeOffload
 }
-pub fn LLVMBinaryType::from_int(Int) -> Self
-pub fn LLVMBinaryType::to_int(Self) -> Int
+pub fn LLVMBinaryType::from_int(Int32) -> Self
+pub fn LLVMBinaryType::to_int(Self) -> Int32
 
-type LLVMBool derive(Eq)
+#derive(Eq)
+type LLVMBool
 pub fn LLVMBool::equal(Self, Self) -> Bool
 pub fn LLVMBool::not_equal(Self, Self) -> Bool
 
@@ -1907,12 +1909,12 @@ pub fn LLVMBuilderRef::build_call_with_operand_bundles(Self, LLVMTypeRef, LLVMVa
 pub fn LLVMBuilderRef::build_cast(Self, LLVMOpcode, LLVMValueRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_catch_pad(Self, LLVMValueRef, Array[LLVMValueRef], String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_catch_ret(Self, LLVMValueRef, LLVMBasicBlockRef) -> LLVMValueRef
-pub fn LLVMBuilderRef::build_catch_switch(Self, LLVMValueRef, LLVMBasicBlockRef, UInt, String) -> LLVMValueRef raise CStringError
+pub fn LLVMBuilderRef::build_catch_switch(Self, LLVMValueRef, LLVMBasicBlockRef, UInt32, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_cleanup_pad(Self, LLVMValueRef, Array[LLVMValueRef], String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_cleanup_ret(Self, LLVMValueRef, LLVMBasicBlockRef) -> LLVMValueRef
 pub fn LLVMBuilderRef::build_cond_br(Self, LLVMValueRef, LLVMBasicBlockRef, LLVMBasicBlockRef) -> LLVMValueRef
 pub fn LLVMBuilderRef::build_extract_element(Self, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
-pub fn LLVMBuilderRef::build_extract_value(Self, LLVMValueRef, UInt, String) -> LLVMValueRef raise CStringError
+pub fn LLVMBuilderRef::build_extract_value(Self, LLVMValueRef, UInt32, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_f_neg(Self, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_fcmp(Self, LLVMRealPredicate, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_fp_cast(Self, LLVMValueRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
@@ -1927,9 +1929,9 @@ pub fn LLVMBuilderRef::build_global_string(Self, String, String) -> LLVMValueRef
 pub fn LLVMBuilderRef::build_global_string_ptr(Self, String, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_icmp(Self, LLVMIntPredicate, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_in_bounds_gep2(Self, LLVMTypeRef, LLVMValueRef, Array[LLVMValueRef], String) -> LLVMValueRef raise CStringError
-pub fn LLVMBuilderRef::build_indirect_br(Self, LLVMValueRef, UInt) -> LLVMValueRef
+pub fn LLVMBuilderRef::build_indirect_br(Self, LLVMValueRef, UInt32) -> LLVMValueRef
 pub fn LLVMBuilderRef::build_insert_element(Self, LLVMValueRef, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
-pub fn LLVMBuilderRef::build_insert_value(Self, LLVMValueRef, LLVMValueRef, UInt, String) -> LLVMValueRef raise CStringError
+pub fn LLVMBuilderRef::build_insert_value(Self, LLVMValueRef, LLVMValueRef, UInt32, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_int_cast(Self, LLVMValueRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_int_cast2(Self, LLVMValueRef, LLVMTypeRef, Bool, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_int_to_ptr(Self, LLVMValueRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
@@ -1937,12 +1939,12 @@ pub fn LLVMBuilderRef::build_invoke2(Self, LLVMTypeRef, LLVMValueRef, Array[LLVM
 pub fn LLVMBuilderRef::build_invoke_with_operand_bundles(Self, LLVMTypeRef, LLVMValueRef, Array[LLVMValueRef], LLVMBasicBlockRef, LLVMBasicBlockRef, Array[LLVMOperandBundleRef], String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_is_not_null(Self, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_is_null(Self, LLVMValueRef, String) -> LLVMValueRef raise CStringError
-pub fn LLVMBuilderRef::build_landing_pad(Self, LLVMTypeRef, LLVMValueRef, UInt, String) -> LLVMValueRef raise CStringError
+pub fn LLVMBuilderRef::build_landing_pad(Self, LLVMTypeRef, LLVMValueRef, UInt32, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_load2(Self, LLVMTypeRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_malloc(Self, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
-pub fn LLVMBuilderRef::build_mem_cpy(Self, LLVMValueRef, UInt, LLVMValueRef, UInt, LLVMValueRef) -> LLVMValueRef
-pub fn LLVMBuilderRef::build_mem_move(Self, LLVMValueRef, UInt, LLVMValueRef, UInt, LLVMValueRef) -> LLVMValueRef
-pub fn LLVMBuilderRef::build_mem_set(Self, LLVMValueRef, LLVMValueRef, LLVMValueRef, UInt) -> LLVMValueRef
+pub fn LLVMBuilderRef::build_mem_cpy(Self, LLVMValueRef, UInt32, LLVMValueRef, UInt32, LLVMValueRef) -> LLVMValueRef
+pub fn LLVMBuilderRef::build_mem_move(Self, LLVMValueRef, UInt32, LLVMValueRef, UInt32, LLVMValueRef) -> LLVMValueRef
+pub fn LLVMBuilderRef::build_mem_set(Self, LLVMValueRef, LLVMValueRef, LLVMValueRef, UInt32) -> LLVMValueRef
 pub fn LLVMBuilderRef::build_neg(Self, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_not(Self, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_nsw_neg(Self, LLVMValueRef, String) -> LLVMValueRef raise CStringError
@@ -1960,8 +1962,8 @@ pub fn LLVMBuilderRef::build_select(Self, LLVMValueRef, LLVMValueRef, LLVMValueR
 pub fn LLVMBuilderRef::build_shuffle_vector(Self, LLVMValueRef, LLVMValueRef, LLVMValueRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_si_to_fp(Self, LLVMValueRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_store(Self, LLVMValueRef, LLVMValueRef) -> LLVMValueRef
-pub fn LLVMBuilderRef::build_struct_gep2(Self, LLVMTypeRef, LLVMValueRef, UInt, String) -> LLVMValueRef raise CStringError
-pub fn LLVMBuilderRef::build_switch(Self, LLVMValueRef, LLVMBasicBlockRef, UInt) -> LLVMValueRef
+pub fn LLVMBuilderRef::build_struct_gep2(Self, LLVMTypeRef, LLVMValueRef, UInt32, String) -> LLVMValueRef raise CStringError
+pub fn LLVMBuilderRef::build_switch(Self, LLVMValueRef, LLVMBasicBlockRef, UInt32) -> LLVMValueRef
 pub fn LLVMBuilderRef::build_trunc(Self, LLVMValueRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_trunc_or_bit_cast(Self, LLVMValueRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
 pub fn LLVMBuilderRef::build_ui_to_fp(Self, LLVMValueRef, LLVMTypeRef, String) -> LLVMValueRef raise CStringError
@@ -2030,15 +2032,15 @@ pub(all) enum LLVMCallConv {
   LLVMAMDGPULSCallConv
   LLVMAMDGPUESCallConv
 }
-pub fn LLVMCallConv::from_int(Int) -> Self
-pub fn LLVMCallConv::to_int(Self) -> Int
+pub fn LLVMCallConv::from_int(Int32) -> Self
+pub fn LLVMCallConv::to_int(Self) -> Int32
 
 pub(all) enum LLVMCodeGenFileType {
   LLVMAssemblyFile
   LLVMObjectFile
 }
-pub fn LLVMCodeGenFileType::from_int(Int) -> Self
-pub fn LLVMCodeGenFileType::to_int(Self) -> Int
+pub fn LLVMCodeGenFileType::from_int(Int32) -> Self
+pub fn LLVMCodeGenFileType::to_int(Self) -> Int32
 
 pub(all) enum LLVMCodeGenOptLevel {
   LLVMCodeGenLevelNone
@@ -2046,8 +2048,8 @@ pub(all) enum LLVMCodeGenOptLevel {
   LLVMCodeGenLevelDefault
   LLVMCodeGenLevelAggressive
 }
-pub fn LLVMCodeGenOptLevel::from_int(Int) -> Self
-pub fn LLVMCodeGenOptLevel::to_int(Self) -> Int
+pub fn LLVMCodeGenOptLevel::from_int(Int32) -> Self
+pub fn LLVMCodeGenOptLevel::to_int(Self) -> Int32
 
 pub(all) enum LLVMCodeModel {
   LLVMCodeModelDefault
@@ -2058,8 +2060,8 @@ pub(all) enum LLVMCodeModel {
   LLVMCodeModelMedium
   LLVMCodeModelLarge
 }
-pub fn LLVMCodeModel::from_int(Int) -> Self
-pub fn LLVMCodeModel::to_int(Self) -> Int
+pub fn LLVMCodeModel::from_int(Int32) -> Self
+pub fn LLVMCodeModel::to_int(Self) -> Int32
 
 #external
 pub type LLVMComdatRef
@@ -2073,8 +2075,8 @@ pub(all) enum LLVMComdatSelectionKind {
   LLVMNoDeduplicateComdatSelectionKind
   LLVMSameSizeComdatSelectionKind
 }
-pub fn LLVMComdatSelectionKind::from_int(Int) -> Self
-pub fn LLVMComdatSelectionKind::to_int(Self) -> Int
+pub fn LLVMComdatSelectionKind::from_int(Int32) -> Self
+pub fn LLVMComdatSelectionKind::to_int(Self) -> Int32
 
 #external
 pub type LLVMContextRef
@@ -2096,8 +2098,8 @@ pub fn LLVMContextRef::int1_type(Self) -> LLVMTypeRef
 pub fn LLVMContextRef::int32_type(Self) -> LLVMTypeRef
 pub fn LLVMContextRef::int64_type(Self) -> LLVMTypeRef
 pub fn LLVMContextRef::int8_type(Self) -> LLVMTypeRef
-pub fn LLVMContextRef::int_type(Self, UInt) -> LLVMTypeRef
-pub fn LLVMContextRef::intrinsic_get_type(Self, UInt, Array[LLVMTypeRef]) -> LLVMTypeRef
+pub fn LLVMContextRef::int_type(Self, UInt32) -> LLVMTypeRef
+pub fn LLVMContextRef::intrinsic_get_type(Self, UInt32, Array[LLVMTypeRef]) -> LLVMTypeRef
 pub fn LLVMContextRef::label_type(Self) -> LLVMTypeRef
 pub fn LLVMContextRef::md_node_in_context(Self, Array[LLVMValueRef]) -> LLVMValueRef
 pub fn LLVMContextRef::md_node_in_context2(Self, Array[LLVMMetadataRef]) -> LLVMMetadataRef
@@ -2107,7 +2109,7 @@ pub fn LLVMContextRef::metadata_type(Self) -> LLVMTypeRef
 pub fn LLVMContextRef::module_create_with_name(Self, String) -> LLVMModuleRef raise CStringError
 pub fn LLVMContextRef::not_equal(Self, Self) -> Bool
 pub fn LLVMContextRef::parse_ir(Self, LLVMMemoryBufferRef) -> (LLVMModuleRef, String, Bool)
-pub fn LLVMContextRef::pointer_type(Self, UInt) -> LLVMTypeRef
+pub fn LLVMContextRef::pointer_type(Self, UInt32) -> LLVMTypeRef
 pub fn LLVMContextRef::ppc_fp128_type(Self) -> LLVMTypeRef
 pub fn LLVMContextRef::set_discard_value_names(Self, Bool) -> Unit
 pub fn LLVMContextRef::should_discard_value_names(Self) -> Bool
@@ -2160,24 +2162,24 @@ pub(all) enum LLVMDIFlags {
   LLVMDIFlagAccessibility
   LLVMDIFlagPtrToMemberRep
 }
-pub fn LLVMDIFlags::from_int(Int) -> Self
-pub fn LLVMDIFlags::to_int(Self) -> Int
+pub fn LLVMDIFlags::from_int(Int32) -> Self
+pub fn LLVMDIFlags::to_int(Self) -> Int32
 
 pub(all) enum LLVMDLLStorageClass {
   LLVMDefaultStorageClass
   LLVMDLLImportStorageClass
   LLVMDLLExportStorageClass
 }
-pub fn LLVMDLLStorageClass::from_int(Int) -> Self
-pub fn LLVMDLLStorageClass::to_int(Self) -> Int
+pub fn LLVMDLLStorageClass::from_int(Int32) -> Self
+pub fn LLVMDLLStorageClass::to_int(Self) -> Int32
 
 pub(all) enum LLVMDWARFEmissionKind {
   LLVMDWARFEmissionNone
   LLVMDWARFEmissionFull
   LLVMDWARFEmissionLineTablesOnly
 }
-pub fn LLVMDWARFEmissionKind::from_int(Int) -> Self
-pub fn LLVMDWARFEmissionKind::to_int(Self) -> Int
+pub fn LLVMDWARFEmissionKind::from_int(Int32) -> Self
+pub fn LLVMDWARFEmissionKind::to_int(Self) -> Int32
 
 pub(all) enum LLVMDWARFSourceLanguage {
   LLVMDWARFSourceLanguageC89
@@ -2244,13 +2246,14 @@ pub(all) enum LLVMDWARFSourceLanguage {
   LLVMDWARFSourceLanguageGOOGLE_RenderScript
   LLVMDWARFSourceLanguageBORLAND_Delphi
 }
-pub fn LLVMDWARFSourceLanguage::from_int(Int) -> Self
-pub fn LLVMDWARFSourceLanguage::to_int(Self) -> Int
+pub fn LLVMDWARFSourceLanguage::from_int(Int32) -> Self
+pub fn LLVMDWARFSourceLanguage::to_int(Self) -> Int32
 
-pub(all) struct LLVMDWARFTypeEncoding(UInt) derive(Eq)
+#derive(Eq)
+pub(all) struct LLVMDWARFTypeEncoding(UInt32)
 pub fn LLVMDWARFTypeEncoding::equal(Self, Self) -> Bool
-pub fn LLVMDWARFTypeEncoding::into(Self) -> UInt
-pub fn LLVMDWARFTypeEncoding::new(UInt) -> Self
+pub fn LLVMDWARFTypeEncoding::into(Self) -> UInt32
+pub fn LLVMDWARFTypeEncoding::new(UInt32) -> Self
 pub fn LLVMDWARFTypeEncoding::not_equal(Self, Self) -> Bool
 
 #external
@@ -2270,8 +2273,8 @@ pub(all) enum LLVMDiagnosticSeverity {
   LLVMDSRemark
   LLVMDSNote
 }
-pub fn LLVMDiagnosticSeverity::from_int(Int) -> Self
-pub fn LLVMDiagnosticSeverity::to_int(Self) -> Int
+pub fn LLVMDiagnosticSeverity::from_int(Int32) -> Self
+pub fn LLVMDiagnosticSeverity::to_int(Self) -> Int32
 
 #external
 pub type LLVMErrorRef
@@ -2299,15 +2302,15 @@ pub(all) enum LLVMGlobalISelAbortMode {
   LLVMGlobalISelAbortDisable
   LLVMGlobalISelAbortDisableWithDiag
 }
-pub fn LLVMGlobalISelAbortMode::from_int(Int) -> Self
-pub fn LLVMGlobalISelAbortMode::to_int(Self) -> Int
+pub fn LLVMGlobalISelAbortMode::from_int(Int32) -> Self
+pub fn LLVMGlobalISelAbortMode::to_int(Self) -> Int32
 
 pub(all) enum LLVMInlineAsmDialect {
   LLVMInlineAsmDialectATT
   LLVMInlineAsmDialectIntel
 }
-pub fn LLVMInlineAsmDialect::from_int(Int) -> Self
-pub fn LLVMInlineAsmDialect::to_int(Self) -> Int
+pub fn LLVMInlineAsmDialect::from_int(Int32) -> Self
+pub fn LLVMInlineAsmDialect::to_int(Self) -> Int32
 
 pub(all) enum LLVMIntPredicate {
   LLVMIntEQ
@@ -2321,8 +2324,8 @@ pub(all) enum LLVMIntPredicate {
   LLVMIntSLT
   LLVMIntSLE
 }
-pub fn LLVMIntPredicate::from_int(Int) -> Self
-pub fn LLVMIntPredicate::to_int(Self) -> Int
+pub fn LLVMIntPredicate::from_int(Int32) -> Self
+pub fn LLVMIntPredicate::to_int(Self) -> Int32
 
 #external
 pub type LLVMJITEventListenerRef
@@ -2334,10 +2337,11 @@ pub(all) enum LLVMJITSymbolGenericFlags {
   LLVMJITSymbolGenericFlagsCallable
   LLVMJITSymbolGenericFlagsMaterializationSideEffectsOnly
 }
-pub fn LLVMJITSymbolGenericFlags::from_int(Int) -> Self
-pub fn LLVMJITSymbolGenericFlags::to_int(Self) -> Int
+pub fn LLVMJITSymbolGenericFlags::from_int(Int32) -> Self
+pub fn LLVMJITSymbolGenericFlags::to_int(Self) -> Int32
 
-pub(all) struct LLVMJITSymbolTargetFlags(UInt) derive(Eq)
+#derive(Eq)
+pub(all) struct LLVMJITSymbolTargetFlags(UInt32)
 pub fn LLVMJITSymbolTargetFlags::equal(Self, Self) -> Bool
 pub fn LLVMJITSymbolTargetFlags::not_equal(Self, Self) -> Bool
 pub fn LLVMJITSymbolTargetFlags::output(Self, &Logger) -> Unit
@@ -2348,8 +2352,8 @@ pub(all) enum LLVMLandingPadClauseTy {
   LLVMLandingPadCatch
   LLVMLandingPadFilter
 }
-pub fn LLVMLandingPadClauseTy::from_int(Int) -> Self
-pub fn LLVMLandingPadClauseTy::to_int(Self) -> Int
+pub fn LLVMLandingPadClauseTy::from_int(Int32) -> Self
+pub fn LLVMLandingPadClauseTy::to_int(Self) -> Int32
 
 pub(all) enum LLVMLinkage {
   LLVMExternalLinkage
@@ -2370,14 +2374,14 @@ pub(all) enum LLVMLinkage {
   LLVMLinkerPrivateLinkage
   LLVMLinkerPrivateWeakLinkage
 }
-pub fn LLVMLinkage::to_int(Self) -> Int
+pub fn LLVMLinkage::to_int(Self) -> Int32
 
 pub(all) enum LLVMLinkerMode {
   LLVMLinkerDestroySource
   LLVMLinkerPreserveSource_Removed
 }
-pub fn LLVMLinkerMode::from_int(Int) -> Self
-pub fn LLVMLinkerMode::to_int(Self) -> Int
+pub fn LLVMLinkerMode::from_int(Int32) -> Self
+pub fn LLVMLinkerMode::to_int(Self) -> Int32
 
 pub(all) enum LLVMMDNodeKind {
   LLVMMDStringMetadataKind
@@ -2417,19 +2421,20 @@ pub(all) enum LLVMMDNodeKind {
   LLVMDIArgListMetadataKind
   LLVMDIAssignIDMetadataKind
 }
-pub fn LLVMMDNodeKind::from_int(Int) -> Self
-pub fn LLVMMDNodeKind::to_int(Self) -> Int
+pub fn LLVMMDNodeKind::from_int(Int32) -> Self
+pub fn LLVMMDNodeKind::to_int(Self) -> Int32
 
 #external
 pub type LLVMMemoryBufferRef
 pub fn LLVMMemoryBufferRef::dispose_memory_buffer(Self) -> Unit
-pub fn LLVMMemoryBufferRef::get_buffer_size(Self) -> Int
+pub fn LLVMMemoryBufferRef::get_buffer_size(Self) -> Int32
 pub fn LLVMMemoryBufferRef::get_buffer_start(Self) -> String
 
-pub(all) struct LLVMMetadataKind(UInt) derive(Eq)
+#derive(Eq)
+pub(all) struct LLVMMetadataKind(UInt32)
 pub fn LLVMMetadataKind::equal(Self, Self) -> Bool
-pub fn LLVMMetadataKind::into(Self) -> UInt
-pub fn LLVMMetadataKind::new(UInt) -> Self
+pub fn LLVMMetadataKind::into(Self) -> UInt32
+pub fn LLVMMetadataKind::new(UInt32) -> Self
 pub fn LLVMMetadataKind::not_equal(Self, Self) -> Bool
 
 #external
@@ -2448,8 +2453,8 @@ pub(all) enum LLVMModuleFlagBehavior {
   LLVMModuleFlagBehaviorAppend
   LLVMModuleFlagBehaviorAppendUnique
 }
-pub fn LLVMModuleFlagBehavior::from_int(Int) -> Self
-pub fn LLVMModuleFlagBehavior::to_int(Self) -> Int
+pub fn LLVMModuleFlagBehavior::from_int(Int32) -> Self
+pub fn LLVMModuleFlagBehavior::to_int(Self) -> Int32
 
 #external
 pub type LLVMModuleFlagEntry
@@ -2460,7 +2465,7 @@ pub type LLVMModuleProviderRef
 #external
 pub type LLVMModuleRef
 pub fn LLVMModuleRef::add_function(Self, String, LLVMTypeRef) -> LLVMValueRef raise CStringError
-pub fn LLVMModuleRef::add_global_ifunc(Self, String, LLVMTypeRef, UInt, LLVMValueRef) -> LLVMValueRef
+pub fn LLVMModuleRef::add_global_ifunc(Self, String, LLVMTypeRef, UInt32, LLVMValueRef) -> LLVMValueRef
 pub fn LLVMModuleRef::add_named_metadata_operand(Self, String, LLVMValueRef) -> Unit raise CStringError
 pub fn LLVMModuleRef::clone(Self) -> Self
 pub fn LLVMModuleRef::create_function_pass_manager(Self) -> LLVMPassManagerRef
@@ -2479,7 +2484,7 @@ pub fn LLVMModuleRef::get_named_alias(Self, String) -> LLVMValueRef
 pub fn LLVMModuleRef::get_named_function(Self, String) -> LLVMValueRef
 pub fn LLVMModuleRef::get_named_global_ifunc(Self, String) -> LLVMValueRef
 pub fn LLVMModuleRef::get_named_metadata(Self, String) -> Array[LLVMValueRef]
-pub fn LLVMModuleRef::get_named_metadata_num_operands(Self, String) -> UInt
+pub fn LLVMModuleRef::get_named_metadata_num_operands(Self, String) -> UInt32
 pub fn LLVMModuleRef::get_or_insert_comdat(Self, String) -> LLVMComdatRef raise CStringError
 pub fn LLVMModuleRef::get_target(Self) -> String raise @utf8.Malformed
 pub fn LLVMModuleRef::get_type_by_name(Self, String) -> LLVMTypeRef
@@ -2561,22 +2566,23 @@ pub(all) enum LLVMOpcode {
   LLVMCleanupPad
   LLVMCatchSwitch
 }
-pub fn LLVMOpcode::from_int(Int) -> Self
+pub fn LLVMOpcode::from_int(Int32) -> Self
 pub fn LLVMOpcode::output(Self, &Logger) -> Unit
-pub fn LLVMOpcode::to_int(Self) -> Int
+pub fn LLVMOpcode::to_int(Self) -> Int32
 pub fn LLVMOpcode::to_string(Self) -> String
 pub impl Show for LLVMOpcode
 
 #external
 pub type LLVMOperandBundleRef
 pub fn LLVMOperandBundleRef::dispose(Self) -> Unit
-pub fn LLVMOperandBundleRef::get_arg(Self, UInt) -> LLVMValueRef
-pub fn LLVMOperandBundleRef::get_num_args(Self) -> UInt
+pub fn LLVMOperandBundleRef::get_arg(Self, UInt32) -> LLVMValueRef
+pub fn LLVMOperandBundleRef::get_num_args(Self) -> UInt32
 
 #external
 pub type LLVMOrcExecutionSessionRef
 
-pub(all) struct LLVMOrcExecutorAddress(UInt64) derive(Default, Eq)
+#derive(Default, Eq)
+pub(all) struct LLVMOrcExecutorAddress(UInt64)
 pub fn LLVMOrcExecutorAddress::default() -> Self
 pub fn LLVMOrcExecutorAddress::equal(Self, Self) -> Bool
 pub fn LLVMOrcExecutorAddress::not_equal(Self, Self) -> Bool
@@ -2588,7 +2594,8 @@ pub impl Show for LLVMOrcExecutorAddress
 #external
 pub type LLVMOrcJITDylibRef
 
-pub(all) struct LLVMOrcJITTargetAddress(UInt64) derive(Eq)
+#derive(Eq)
+pub(all) struct LLVMOrcJITTargetAddress(UInt64)
 pub fn LLVMOrcJITTargetAddress::equal(Self, Self) -> Bool
 pub fn LLVMOrcJITTargetAddress::not_equal(Self, Self) -> Bool
 pub fn LLVMOrcJITTargetAddress::output(Self, &Logger) -> Unit
@@ -2652,8 +2659,8 @@ pub(all) enum LLVMRealPredicate {
   LLVMRealUNE
   LLVMRealPredicateTrue
 }
-pub fn LLVMRealPredicate::from_int(Int) -> Self
-pub fn LLVMRealPredicate::to_int(Self) -> Int
+pub fn LLVMRealPredicate::from_int(Int32) -> Self
+pub fn LLVMRealPredicate::to_int(Self) -> Int32
 
 pub(all) enum LLVMRelocMode {
   LLVMRelocDefault
@@ -2664,8 +2671,8 @@ pub(all) enum LLVMRelocMode {
   LLVMRelocRWPI
   LLVMRelocROPI_RWPI
 }
-pub fn LLVMRelocMode::from_int(Int) -> Self
-pub fn LLVMRelocMode::to_int(Self) -> Int
+pub fn LLVMRelocMode::from_int(Int32) -> Self
+pub fn LLVMRelocMode::to_int(Self) -> Int32
 
 #external
 pub type LLVMRemarkStringRef
@@ -2679,19 +2686,20 @@ pub(all) enum LLVMRemarkType {
   LLVMRemarkTypeAnalysisAliasing
   LLVMRemarkTypeFailure
 }
-pub fn LLVMRemarkType::from_int(Int) -> Self
-pub fn LLVMRemarkType::to_int(Self) -> Int
+pub fn LLVMRemarkType::from_int(Int32) -> Self
+pub fn LLVMRemarkType::to_int(Self) -> Int32
 
+#derive(Eq)
 pub(all) enum LLVMTailCallKind {
   LLVMTailCallKindNone
   LLVMTailCallKindTail
   LLVMTailCallKindMustTail
   LLVMTailCallKindNoTail
-} derive(Eq)
+}
 pub fn LLVMTailCallKind::equal(Self, Self) -> Bool
-pub fn LLVMTailCallKind::from_int(Int) -> Self
+pub fn LLVMTailCallKind::from_int(Int32) -> Self
 pub fn LLVMTailCallKind::not_equal(Self, Self) -> Bool
-pub fn LLVMTailCallKind::to_int(Self) -> Int
+pub fn LLVMTailCallKind::to_int(Self) -> Int32
 
 #external
 pub type LLVMTargetDataRef
@@ -2715,9 +2723,10 @@ pub(all) enum LLVMThreadLocalMode {
   LLVMInitialExecTLSModel
   LLVMLocalExecTLSModel
 }
-pub fn LLVMThreadLocalMode::from_int(Int) -> Self
-pub fn LLVMThreadLocalMode::to_int(Self) -> Int
+pub fn LLVMThreadLocalMode::from_int(Int32) -> Self
+pub fn LLVMThreadLocalMode::to_int(Self) -> Int32
 
+#derive(Eq)
 pub(all) enum LLVMTypeKind {
   LLVMVoidTypeKind
   LLVMHalfTypeKind
@@ -2740,19 +2749,19 @@ pub(all) enum LLVMTypeKind {
   LLVMBFloatTypeKind
   LLVMX86_AMXTypeKind
   LLVMTargetExtTypeKind
-} derive(Eq)
+}
 pub fn LLVMTypeKind::equal(Self, Self) -> Bool
-pub fn LLVMTypeKind::from_int(Int) -> Self
+pub fn LLVMTypeKind::from_int(Int32) -> Self
 pub fn LLVMTypeKind::not_equal(Self, Self) -> Bool
 pub fn LLVMTypeKind::output(Self, &Logger) -> Unit
-pub fn LLVMTypeKind::to_int(Self) -> Int
+pub fn LLVMTypeKind::to_int(Self) -> Int32
 pub fn LLVMTypeKind::to_string(Self) -> String
 pub impl Show for LLVMTypeKind
 
 #external
 pub type LLVMTypeRef
 pub fn LLVMTypeRef::align_of(Self) -> LLVMValueRef
-pub fn LLVMTypeRef::array_type(Self, UInt) -> Self
+pub fn LLVMTypeRef::array_type(Self, UInt32) -> Self
 pub fn LLVMTypeRef::array_type2(Self, UInt64) -> Self
 pub fn LLVMTypeRef::bfloat_type() -> Self
 pub fn LLVMTypeRef::const_all_ones(Self) -> LLVMValueRef
@@ -2760,39 +2769,39 @@ pub fn LLVMTypeRef::const_gep2(Self, LLVMValueRef, Array[LLVMValueRef]) -> LLVMV
 pub fn LLVMTypeRef::const_in_bounds_gep2(Self, LLVMValueRef, Array[LLVMValueRef]) -> LLVMValueRef
 pub fn LLVMTypeRef::const_inline_asm(Self, String, String, Bool, Bool) -> LLVMValueRef
 pub fn LLVMTypeRef::const_int(Self, UInt64, Bool) -> LLVMValueRef
-pub fn LLVMTypeRef::const_int_of_string(Self, String, Int) -> LLVMValueRef
+pub fn LLVMTypeRef::const_int_of_string(Self, String, Int32) -> LLVMValueRef
 pub fn LLVMTypeRef::const_null(Self) -> LLVMValueRef
 pub fn LLVMTypeRef::const_pointer_null(Self) -> LLVMValueRef
 pub fn LLVMTypeRef::const_real(Self, Double) -> LLVMValueRef
 pub fn LLVMTypeRef::const_real_of_string(Self, String) -> LLVMValueRef
-pub fn LLVMTypeRef::count_param_types(Self) -> UInt
-pub fn LLVMTypeRef::count_struct_element_types(Self) -> UInt
+pub fn LLVMTypeRef::count_param_types(Self) -> UInt32
+pub fn LLVMTypeRef::count_struct_element_types(Self) -> UInt32
 pub fn LLVMTypeRef::double_type() -> Self
 pub fn LLVMTypeRef::dump(Self) -> Unit
 pub fn LLVMTypeRef::equal(Self, Self) -> Bool
 pub fn LLVMTypeRef::float_type() -> Self
 pub fn LLVMTypeRef::fp128_type() -> Self
 pub fn LLVMTypeRef::function_type(Self, Array[Self], Bool) -> Self
-pub fn LLVMTypeRef::get_array_length(Self) -> UInt
+pub fn LLVMTypeRef::get_array_length(Self) -> UInt32
 pub fn LLVMTypeRef::get_array_length2(Self) -> UInt64
 pub fn LLVMTypeRef::get_context(Self) -> LLVMContextRef
 pub fn LLVMTypeRef::get_element_type(Self) -> Self
-pub fn LLVMTypeRef::get_int_type_width(Self) -> UInt
-pub fn LLVMTypeRef::get_num_contained_types(Self) -> UInt
-pub fn LLVMTypeRef::get_pointer_address_space(Self) -> UInt
+pub fn LLVMTypeRef::get_int_type_width(Self) -> UInt32
+pub fn LLVMTypeRef::get_num_contained_types(Self) -> UInt32
+pub fn LLVMTypeRef::get_pointer_address_space(Self) -> UInt32
 pub fn LLVMTypeRef::get_poison(Self) -> LLVMValueRef
 pub fn LLVMTypeRef::get_return_type(Self) -> Self
 pub fn LLVMTypeRef::get_struct_element_types(Self) -> Array[Self]
 pub fn LLVMTypeRef::get_struct_name(Self) -> String raise @utf8.Malformed
 pub fn LLVMTypeRef::get_subtypes(Self) -> Array[Self]
-pub fn LLVMTypeRef::get_target_ext_type_int_param(Self, UInt) -> UInt
+pub fn LLVMTypeRef::get_target_ext_type_int_param(Self, UInt32) -> UInt32
 pub fn LLVMTypeRef::get_target_ext_type_name(Self) -> String raise @utf8.Malformed
-pub fn LLVMTypeRef::get_target_ext_type_num_int_params(Self) -> UInt
-pub fn LLVMTypeRef::get_target_ext_type_num_type_params(Self) -> UInt
-pub fn LLVMTypeRef::get_target_ext_type_type_param(Self, UInt) -> Self
-pub fn LLVMTypeRef::get_type_at_index(Self, UInt) -> Self
+pub fn LLVMTypeRef::get_target_ext_type_num_int_params(Self) -> UInt32
+pub fn LLVMTypeRef::get_target_ext_type_num_type_params(Self) -> UInt32
+pub fn LLVMTypeRef::get_target_ext_type_type_param(Self, UInt32) -> Self
+pub fn LLVMTypeRef::get_type_at_index(Self, UInt32) -> Self
 pub fn LLVMTypeRef::get_undef(Self) -> LLVMValueRef
-pub fn LLVMTypeRef::get_vector_size(Self) -> UInt
+pub fn LLVMTypeRef::get_vector_size(Self) -> UInt32
 pub fn LLVMTypeRef::half_type() -> Self
 pub fn LLVMTypeRef::int128_type() -> Self
 pub fn LLVMTypeRef::int16_type() -> Self
@@ -2800,7 +2809,7 @@ pub fn LLVMTypeRef::int1_type() -> Self
 pub fn LLVMTypeRef::int32_type() -> Self
 pub fn LLVMTypeRef::int64_type() -> Self
 pub fn LLVMTypeRef::int8_type() -> Self
-pub fn LLVMTypeRef::int_type(UInt) -> Self
+pub fn LLVMTypeRef::int_type(UInt32) -> Self
 pub fn LLVMTypeRef::is_function_var_arg(Self) -> Bool
 pub fn LLVMTypeRef::is_literal_struct(Self) -> Bool
 pub fn LLVMTypeRef::is_not_null(Self) -> Bool
@@ -2812,15 +2821,15 @@ pub fn LLVMTypeRef::is_sized(Self) -> Bool
 pub fn LLVMTypeRef::label_type() -> Self
 pub fn LLVMTypeRef::not_equal(Self, Self) -> Bool
 pub fn LLVMTypeRef::output(Self, &Logger) -> Unit
-pub fn LLVMTypeRef::pointer_type(Self, UInt) -> Self
+pub fn LLVMTypeRef::pointer_type(Self, UInt32) -> Self
 pub fn LLVMTypeRef::ppc_fp128_type() -> Self
 pub fn LLVMTypeRef::print_to_string(Self) -> String raise
-pub fn LLVMTypeRef::scalable_vector_type(Self, UInt) -> Self
+pub fn LLVMTypeRef::scalable_vector_type(Self, UInt32) -> Self
 pub fn LLVMTypeRef::set_body(Self, Array[Self], Bool) -> Unit
 pub fn LLVMTypeRef::size_of(Self) -> LLVMValueRef
 pub fn LLVMTypeRef::struct_type(Array[Self], Bool) -> Self
 pub fn LLVMTypeRef::to_string(Self) -> String raise
-pub fn LLVMTypeRef::vector_type(Self, UInt) -> Self
+pub fn LLVMTypeRef::vector_type(Self, UInt32) -> Self
 pub fn LLVMTypeRef::void_type() -> Self
 pub fn LLVMTypeRef::x86_amx_type() -> Self
 pub fn LLVMTypeRef::x86_fp80_type() -> Self
@@ -2828,16 +2837,17 @@ pub fn LLVMTypeRef::x86_mmx_type() -> Self
 pub impl Eq for LLVMTypeRef
 pub impl Show for LLVMTypeRef
 
+#derive(Eq)
 pub(all) enum LLVMUnnamedAddr {
   LLVMNoUnnamedAddr
   LLVMLocalUnnamedAddr
   LLVMGlobalUnnamedAddr
-} derive(Eq)
+}
 pub fn LLVMUnnamedAddr::equal(Self, Self) -> Bool
-pub fn LLVMUnnamedAddr::from_int(Int) -> Self
+pub fn LLVMUnnamedAddr::from_int(Int32) -> Self
 pub fn LLVMUnnamedAddr::not_equal(Self, Self) -> Bool
 pub fn LLVMUnnamedAddr::output(Self, &Logger) -> Unit
-pub fn LLVMUnnamedAddr::to_int(Self) -> Int
+pub fn LLVMUnnamedAddr::to_int(Self) -> Int32
 pub fn LLVMUnnamedAddr::to_string(Self) -> String
 pub impl Show for LLVMUnnamedAddr
 
@@ -2878,8 +2888,8 @@ pub(all) enum LLVMValueKind {
   LLVMPoisonValueValueKind
   LLVMConstantTargetNoneValueKind
 }
-pub fn LLVMValueKind::from_int(Int) -> Self
-pub fn LLVMValueKind::to_int(Self) -> Int
+pub fn LLVMValueKind::from_int(Int32) -> Self
+pub fn LLVMValueKind::to_int(Self) -> Int32
 
 #external
 pub type LLVMValueMetadataEntry
@@ -2924,30 +2934,30 @@ pub fn LLVMValueRef::const_trunc(Self, LLVMTypeRef) -> Self
 pub fn LLVMValueRef::const_trunc_or_bit_cast(Self, LLVMTypeRef) -> Self
 pub fn LLVMValueRef::const_vector(Array[Self]) -> Self
 pub fn LLVMValueRef::const_xor(Self, Self) -> Self
-pub fn LLVMValueRef::count_basic_blocks(Self) -> UInt
-pub fn LLVMValueRef::count_incoming(Self) -> UInt
+pub fn LLVMValueRef::count_basic_blocks(Self) -> UInt32
+pub fn LLVMValueRef::count_incoming(Self) -> UInt32
 pub fn LLVMValueRef::delete_instruction(Self) -> Unit
 pub fn LLVMValueRef::dump(Self) -> Unit
 pub fn LLVMValueRef::equal(Self, Self) -> Bool
 pub fn LLVMValueRef::erase_global_ifunc(Self) -> Unit
-pub fn LLVMValueRef::get_aggregate_element(Self, UInt) -> Self
-pub fn LLVMValueRef::get_alignment(Self) -> UInt
+pub fn LLVMValueRef::get_aggregate_element(Self, UInt32) -> Self
+pub fn LLVMValueRef::get_alignment(Self) -> UInt32
 pub fn LLVMValueRef::get_allocated_type(Self) -> LLVMTypeRef
 pub fn LLVMValueRef::get_atomic_rmw_bin_op(Self) -> LLVMAtomicRMWBinOp
 pub fn LLVMValueRef::get_basic_blocks(Self) -> Array[LLVMBasicBlockRef]
 pub fn LLVMValueRef::get_block_address_basic_block(Self) -> LLVMBasicBlockRef
 pub fn LLVMValueRef::get_block_address_function(Self) -> Self
 pub fn LLVMValueRef::get_call_br_default_dest(Self) -> LLVMBasicBlockRef
-pub fn LLVMValueRef::get_call_br_indirect_dest(Self, UInt) -> LLVMBasicBlockRef
-pub fn LLVMValueRef::get_call_br_num_indirect_dests(Self) -> UInt
+pub fn LLVMValueRef::get_call_br_indirect_dest(Self, UInt32) -> LLVMBasicBlockRef
+pub fn LLVMValueRef::get_call_br_num_indirect_dests(Self) -> UInt32
 pub fn LLVMValueRef::get_called_function_type(Self) -> LLVMTypeRef
 pub fn LLVMValueRef::get_called_value(Self) -> Self
 pub fn LLVMValueRef::get_cast_opcode(Self, Bool, LLVMTypeRef, Bool) -> LLVMOpcode
-pub fn LLVMValueRef::get_clause(Self, UInt) -> Self
+pub fn LLVMValueRef::get_clause(Self, UInt32) -> Self
 pub fn LLVMValueRef::get_condition(Self) -> Self
-pub fn LLVMValueRef::get_debug_loc_column(Self) -> UInt
+pub fn LLVMValueRef::get_debug_loc_column(Self) -> UInt32
 pub fn LLVMValueRef::get_debug_loc_filename(Self) -> String raise @utf8.Malformed
-pub fn LLVMValueRef::get_debug_loc_line(Self) -> UInt
+pub fn LLVMValueRef::get_debug_loc_line(Self) -> UInt32
 pub fn LLVMValueRef::get_dll_storage_class(Self) -> LLVMDLLStorageClass
 pub fn LLVMValueRef::get_entry_basic_block(Self) -> LLVMBasicBlockRef
 pub fn LLVMValueRef::get_exact(Self) -> Bool
@@ -2960,26 +2970,26 @@ pub fn LLVMValueRef::get_gep_source_element_type(Self) -> LLVMTypeRef
 pub fn LLVMValueRef::get_global_ifunc_resolver(Self) -> Self
 pub fn LLVMValueRef::get_global_parent(Self) -> LLVMModuleRef
 pub fn LLVMValueRef::get_icmp_predicate(Self) -> LLVMIntPredicate
-pub fn LLVMValueRef::get_incoming_block(Self, UInt) -> LLVMBasicBlockRef
-pub fn LLVMValueRef::get_incoming_value(Self, UInt) -> Self
-pub fn LLVMValueRef::get_indices(Self) -> Array[UInt]
+pub fn LLVMValueRef::get_incoming_block(Self, UInt32) -> LLVMBasicBlockRef
+pub fn LLVMValueRef::get_incoming_value(Self, UInt32) -> Self
+pub fn LLVMValueRef::get_indices(Self) -> Array[UInt32]
 pub fn LLVMValueRef::get_inline_asm_can_unwind(Self) -> Bool
 pub fn LLVMValueRef::get_inline_asm_dialect(Self) -> LLVMInlineAsmDialect
 pub fn LLVMValueRef::get_inline_asm_function_type(Self) -> LLVMTypeRef
 pub fn LLVMValueRef::get_inline_asm_has_side_effects(Self) -> Bool
 pub fn LLVMValueRef::get_inline_asm_needs_aligned_stack(Self) -> Bool
-pub fn LLVMValueRef::get_instruction_call_conv(Self) -> UInt
+pub fn LLVMValueRef::get_instruction_call_conv(Self) -> UInt32
 pub fn LLVMValueRef::get_instruction_parent(Self) -> LLVMBasicBlockRef
 pub fn LLVMValueRef::get_is_disjoint(Self) -> Bool
 pub fn LLVMValueRef::get_last_basic_block(Self) -> LLVMBasicBlockRef
 pub fn LLVMValueRef::get_last_dbg_record(Self) -> LLVMDbgRecordRef
 pub fn LLVMValueRef::get_last_param(Self) -> Self
 pub fn LLVMValueRef::get_linkage(Self) -> LLVMLinkage
-pub fn LLVMValueRef::get_mask_value(Self, UInt) -> Int
-pub fn LLVMValueRef::get_md_node_num_operands(Self) -> UInt
+pub fn LLVMValueRef::get_mask_value(Self, UInt32) -> Int32
+pub fn LLVMValueRef::get_md_node_num_operands(Self) -> UInt32
 pub fn LLVMValueRef::get_md_node_operands(Self) -> Array[Self]
 pub fn LLVMValueRef::get_md_string(Self) -> String
-pub fn LLVMValueRef::get_metadata(Self, UInt) -> Self
+pub fn LLVMValueRef::get_metadata(Self, UInt32) -> Self
 pub fn LLVMValueRef::get_n_neg(Self) -> Bool
 pub fn LLVMValueRef::get_name(Self) -> String raise @utf8.Malformed
 pub fn LLVMValueRef::get_next_function(Self) -> Self
@@ -2989,18 +2999,18 @@ pub fn LLVMValueRef::get_next_instruction(Self) -> Self
 pub fn LLVMValueRef::get_next_param(Self) -> Self
 pub fn LLVMValueRef::get_normal_dest(Self) -> LLVMBasicBlockRef
 pub fn LLVMValueRef::get_nsw(Self) -> Bool
-pub fn LLVMValueRef::get_num_arg_operands(Self) -> UInt
-pub fn LLVMValueRef::get_num_clauses(Self) -> UInt
-pub fn LLVMValueRef::get_num_indices(Self) -> UInt
-pub fn LLVMValueRef::get_num_mask_elements(Self) -> UInt
-pub fn LLVMValueRef::get_num_operand_bundles(Self) -> UInt
-pub fn LLVMValueRef::get_num_operands(Self) -> Int
-pub fn LLVMValueRef::get_num_successors(Self) -> UInt
+pub fn LLVMValueRef::get_num_arg_operands(Self) -> UInt32
+pub fn LLVMValueRef::get_num_clauses(Self) -> UInt32
+pub fn LLVMValueRef::get_num_indices(Self) -> UInt32
+pub fn LLVMValueRef::get_num_mask_elements(Self) -> UInt32
+pub fn LLVMValueRef::get_num_operand_bundles(Self) -> UInt32
+pub fn LLVMValueRef::get_num_operands(Self) -> Int32
+pub fn LLVMValueRef::get_num_successors(Self) -> UInt32
 pub fn LLVMValueRef::get_nuw(Self) -> Bool
-pub fn LLVMValueRef::get_operand(Self, UInt) -> Self
-pub fn LLVMValueRef::get_operand_bundle_at_index(Self, UInt) -> LLVMOperandBundleRef
-pub fn LLVMValueRef::get_operand_use(Self, UInt) -> LLVMUseRef
-pub fn LLVMValueRef::get_param(Self, UInt) -> Self
+pub fn LLVMValueRef::get_operand(Self, UInt32) -> Self
+pub fn LLVMValueRef::get_operand_bundle_at_index(Self, UInt32) -> LLVMOperandBundleRef
+pub fn LLVMValueRef::get_operand_use(Self, UInt32) -> LLVMUseRef
+pub fn LLVMValueRef::get_param(Self, UInt32) -> Self
 pub fn LLVMValueRef::get_param_parent(Self) -> Self
 pub fn LLVMValueRef::get_params(Self) -> Array[Self]
 pub fn LLVMValueRef::get_previous_function(Self) -> Self
@@ -3008,7 +3018,7 @@ pub fn LLVMValueRef::get_previous_global_ifunc(Self) -> Self
 pub fn LLVMValueRef::get_previous_instruction(Self) -> Self
 pub fn LLVMValueRef::get_previous_param(Self) -> Self
 pub fn LLVMValueRef::get_section(Self) -> String raise @utf8.Malformed
-pub fn LLVMValueRef::get_successor(Self, UInt) -> LLVMBasicBlockRef
+pub fn LLVMValueRef::get_successor(Self, UInt32) -> LLVMBasicBlockRef
 pub fn LLVMValueRef::get_switch_default_dest(Self) -> LLVMBasicBlockRef
 pub fn LLVMValueRef::get_tail_call_kind(Self) -> LLVMTailCallKind
 pub fn LLVMValueRef::get_type(Self) -> LLVMTypeRef
@@ -3019,9 +3029,9 @@ pub fn LLVMValueRef::get_visibility(Self) -> LLVMVisibility
 pub fn LLVMValueRef::get_volatile(Self) -> Bool
 pub fn LLVMValueRef::get_weak(Self) -> Bool
 pub fn LLVMValueRef::global_clear_metadata(Self) -> Unit
-pub fn LLVMValueRef::global_erase_metadata(Self, UInt) -> Unit
+pub fn LLVMValueRef::global_erase_metadata(Self, UInt32) -> Unit
 pub fn LLVMValueRef::global_get_value_type(Self) -> LLVMTypeRef
-pub fn LLVMValueRef::global_set_metadata(Self, UInt, LLVMMetadataRef) -> Unit
+pub fn LLVMValueRef::global_set_metadata(Self, UInt32, LLVMMetadataRef) -> Unit
 pub fn LLVMValueRef::has_metadata(Self) -> Bool
 pub fn LLVMValueRef::has_unnamed_addr(Self) -> Bool
 pub fn LLVMValueRef::instruction_clone(Self) -> Self
@@ -3136,30 +3146,30 @@ pub fn LLVMValueRef::output(Self, &Logger) -> Unit
 pub fn LLVMValueRef::print(Self) -> String raise
 pub fn LLVMValueRef::remove_global_ifunc(Self) -> Unit
 pub fn LLVMValueRef::replace_all_uses_with(Self, Self) -> Unit
-pub fn LLVMValueRef::replace_md_node_operand_with(Self, UInt, LLVMMetadataRef) -> Unit
-pub fn LLVMValueRef::set_alignment(Self, UInt) -> Unit
+pub fn LLVMValueRef::replace_md_node_operand_with(Self, UInt32, LLVMMetadataRef) -> Unit
+pub fn LLVMValueRef::set_alignment(Self, UInt32) -> Unit
 pub fn LLVMValueRef::set_atomic_rmw_bin_op(Self, LLVMAtomicRMWBinOp) -> Unit
 pub fn LLVMValueRef::set_atomic_single_thread(Self, Bool) -> Unit
 pub fn LLVMValueRef::set_condition(Self, Self) -> Unit
 pub fn LLVMValueRef::set_exact(Self, Bool) -> Unit
 pub fn LLVMValueRef::set_fast_math_flags(Self, LLVMFastMathFlags) -> Unit
 pub fn LLVMValueRef::set_global_ifunc_resolver(Self, Self) -> Unit
-pub fn LLVMValueRef::set_instr_param_alignment(Self, LLVMAttributeIndex, UInt) -> Unit
-pub fn LLVMValueRef::set_instruction_call_conv(Self, UInt) -> Unit
+pub fn LLVMValueRef::set_instr_param_alignment(Self, LLVMAttributeIndex, UInt32) -> Unit
+pub fn LLVMValueRef::set_instruction_call_conv(Self, UInt32) -> Unit
 pub fn LLVMValueRef::set_is_disjoint(Self, Bool) -> Unit
 pub fn LLVMValueRef::set_is_in_bounds(Self, Bool) -> Unit
 pub fn LLVMValueRef::set_linkage(Self, LLVMLinkage) -> Unit
-pub fn LLVMValueRef::set_metadata(Self, UInt, Self) -> Unit
+pub fn LLVMValueRef::set_metadata(Self, UInt32, Self) -> Unit
 pub fn LLVMValueRef::set_n_neg(Self, Bool) -> Unit
 pub fn LLVMValueRef::set_name(Self, String) -> Unit
 pub fn LLVMValueRef::set_normal_dest(Self, LLVMBasicBlockRef) -> Unit
 pub fn LLVMValueRef::set_nsw(Self, Bool) -> Unit
 pub fn LLVMValueRef::set_nuw(Self, Bool) -> Unit
-pub fn LLVMValueRef::set_operand(Self, UInt, Self) -> Unit
+pub fn LLVMValueRef::set_operand(Self, UInt32, Self) -> Unit
 pub fn LLVMValueRef::set_ordering(Self, LLVMAtomicOrdering) -> Unit
-pub fn LLVMValueRef::set_param_alignment(Self, UInt) -> Unit
+pub fn LLVMValueRef::set_param_alignment(Self, UInt32) -> Unit
 pub fn LLVMValueRef::set_section(Self, String) -> Unit raise CStringError
-pub fn LLVMValueRef::set_successor(Self, UInt, LLVMBasicBlockRef) -> Unit
+pub fn LLVMValueRef::set_successor(Self, UInt32, LLVMBasicBlockRef) -> Unit
 pub fn LLVMValueRef::set_tail_call(Self, Bool) -> Unit
 pub fn LLVMValueRef::set_tail_call_kind(Self, LLVMTailCallKind) -> Unit
 pub fn LLVMValueRef::set_unnamed_addr(Self, Bool) -> Unit
@@ -3177,16 +3187,16 @@ pub(all) enum LLVMVerifierFailureAction {
   LLVMPrintMessageAction
   LLVMReturnStatusAction
 }
-pub fn LLVMVerifierFailureAction::from_int(Int) -> Self
-pub fn LLVMVerifierFailureAction::to_int(Self) -> Int
+pub fn LLVMVerifierFailureAction::from_int(Int32) -> Self
+pub fn LLVMVerifierFailureAction::to_int(Self) -> Int32
 
 pub(all) enum LLVMVisibility {
   LLVMDefaultVisibility
   LLVMHiddenVisibility
   LLVMProtectedVisibility
 }
-pub fn LLVMVisibility::from_int(Int) -> Self
-pub fn LLVMVisibility::to_int(Self) -> Int
+pub fn LLVMVisibility::from_int(Int32) -> Self
+pub fn LLVMVisibility::to_int(Self) -> Int32
 
 #external
 pub type LVMExecutionEngineRef

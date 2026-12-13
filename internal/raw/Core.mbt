@@ -11,7 +11,7 @@ pub extern "C" fn llvm_shutdown() = "LLVMShutdown"
 //
 
 ///|
-pub fn llvm_get_version() -> (UInt, UInt, UInt) {
+pub fn llvm_get_version() -> (UInt32, UInt32, UInt32) {
   let major = Ref(0U)
   let minor = Ref(0U)
   let patch = Ref(0U)
@@ -22,9 +22,9 @@ pub fn llvm_get_version() -> (UInt, UInt, UInt) {
 ///|
 #borrow(major, minor, patch)
 extern "C" fn __llvm_get_version(
-  major : Ref[UInt],
-  minor : Ref[UInt],
-  patch : Ref[UInt],
+  major : Ref[UInt32],
+  minor : Ref[UInt32],
+  patch : Ref[UInt32],
 ) = "LLVMGetVersion"
 
 ///|
@@ -150,7 +150,9 @@ fn llvm_get_diag_info_severity(
 }
 
 ///|
-extern "C" fn __llvm_get_diag_info_severity(di : LLVMDiagnosticInfoRef) -> Int = "__llvm_get_diag_info_severity"
+extern "C" fn __llvm_get_diag_info_severity(
+  di : LLVMDiagnosticInfoRef,
+) -> Int32 = "__llvm_get_diag_info_severity"
 
 ///|
 /// Return an enum llvm_diagnostic_severity.
@@ -168,14 +170,14 @@ pub fn LLVMDiagnosticInfoRef::get_severity(
 extern "C" fn __llvm_get_md_kind_id_in_context(
   context : LLVMContextRef,
   name : Bytes,
-  s_len : UInt,
-) -> UInt = "LLVMGetMDKindIDInContext"
+  s_len : UInt32,
+) -> UInt32 = "LLVMGetMDKindIDInContext"
 
 ///|
 pub fn llvm_get_md_kind_id_in_context(
   context : LLVMContextRef,
   name : String,
-) -> UInt {
+) -> UInt32 {
   let name = @utf8.encode(name)
   __llvm_get_md_kind_id_in_context(
     context,
@@ -186,10 +188,10 @@ pub fn llvm_get_md_kind_id_in_context(
 
 ///|
 #borrow(name)
-extern "C" fn __llvm_get_md_kind_id(name : Bytes, s_len : UInt) -> UInt = "LLVMGetMDKindID"
+extern "C" fn __llvm_get_md_kind_id(name : Bytes, s_len : UInt32) -> UInt32 = "LLVMGetMDKindID"
 
 ///|
-pub fn llvm_get_md_kind_id(name : String) -> UInt {
+pub fn llvm_get_md_kind_id(name : String) -> UInt32 {
   let name = @utf8.encode(name)
   __llvm_get_md_kind_id(name, name.length().reinterpret_as_uint())
 }
@@ -199,34 +201,34 @@ pub fn llvm_get_md_kind_id(name : String) -> UInt {
 extern "C" fn __llvm_get_enum_attribute_kind_for_name(
   name : Bytes,
   s_len : UInt64,
-) -> UInt = "LLVMGetEnumAttributeKindForName"
+) -> UInt32 = "LLVMGetEnumAttributeKindForName"
 
 ///|
-pub fn llvm_get_enum_attribute_kind_for_name(name : String) -> UInt {
+pub fn llvm_get_enum_attribute_kind_for_name(name : String) -> UInt32 {
   let name = @utf8.encode(name)
   __llvm_get_enum_attribute_kind_for_name(name, name.length().to_uint64())
 }
 
 ///|
-pub extern "C" fn llvm_get_last_enum_attribute_kind() -> UInt = "LLVMGetLastEnumAttributeKind"
+pub extern "C" fn llvm_get_last_enum_attribute_kind() -> UInt32 = "LLVMGetLastEnumAttributeKind"
 
 // Create an enum attribute.
 
 ///|
 pub extern "C" fn llvm_create_enum_attribute(
   context : LLVMContextRef,
-  kind_id : UInt,
+  kind_id : UInt32,
   val : UInt64,
 ) -> LLVMAttributeRef = "LLVMCreateEnumAttribute"
 
 ///|
 /// Get the unique id corresponding to the enum attribute passed as argument.
-pub extern "C" fn llvm_get_enum_attribute_kind(a : LLVMAttributeRef) -> UInt = "LLVMGetEnumAttributeKind"
+pub extern "C" fn llvm_get_enum_attribute_kind(a : LLVMAttributeRef) -> UInt32 = "LLVMGetEnumAttributeKind"
 
 ///|
 pub fn LLVMAttributeRef::get_enum_attribute_kind(
   self : LLVMAttributeRef,
-) -> UInt {
+) -> UInt32 {
   llvm_get_enum_attribute_kind(self)
 }
 
@@ -246,7 +248,7 @@ pub fn LLVMAttributeRef::get_enum_attribute_value(
 /// Create a type attribute
 pub extern "C" fn llvm_create_type_attribute(
   context : LLVMContextRef,
-  kind_id : UInt,
+  kind_id : UInt32,
   type_ref : LLVMTypeRef,
 ) -> LLVMAttributeRef = "LLVMCreateTypeAttribute"
 
@@ -270,9 +272,9 @@ pub fn LLVMAttributeRef::get_type_attribute_value(
 extern "C" fn __llvm_create_string_attribute(
   ctx : LLVMContextRef,
   k : Bytes,
-  k_len : UInt,
+  k_len : UInt32,
   v : Bytes,
-  v_len : UInt,
+  v_len : UInt32,
 ) -> LLVMAttributeRef = "LLVMCreateStringAttribute"
 
 ///|
@@ -830,7 +832,7 @@ pub fn llvm_add_module_flag(
 #borrow(key)
 extern "C" fn __llvm_add_module_flag(
   m : LLVMModuleRef,
-  behavior : Int,
+  behavior : Int32,
   key : Bytes,
   key_len : UInt64,
   val : LLVMMetadataRef,
@@ -968,19 +970,19 @@ extern "C" fn __llvm_get_inline_asm(
   constraints_size : UInt64,
   has_side_effects : LLVMBool,
   is_align_stack : LLVMBool,
-  dialect : LLVMInlineAsmDialect,
+  dialect : Int32,
   can_throw : LLVMBool,
-) -> LLVMValueRef = "LLVMGetInlineAsm"
+) -> LLVMValueRef = "__llvm_get_inline_asm"
 
 ///|
 pub fn llvm_get_inline_asm(
   ty : LLVMTypeRef,
   asm_string : String,
   constraints : String,
-  has_side_effects : LLVMBool,
-  is_align_stack : LLVMBool,
+  has_side_effects : Bool,
+  is_align_stack : Bool,
   dialect : LLVMInlineAsmDialect,
-  can_throw : LLVMBool,
+  can_throw : Bool,
 ) -> LLVMValueRef {
   let asm_string = @utf8.encode(asm_string)
   let constraints = @utf8.encode(constraints)
@@ -990,10 +992,10 @@ pub fn llvm_get_inline_asm(
     asm_string.length().to_uint64(),
     constraints,
     constraints.length().to_uint64(),
-    has_side_effects,
-    is_align_stack,
-    dialect,
-    can_throw,
+    to_llvm_bool(has_side_effects),
+    to_llvm_bool(is_align_stack),
+    dialect.to_int(),
+    to_llvm_bool(can_throw),
   )
 }
 
@@ -1037,7 +1039,7 @@ pub fn llvm_get_inline_asm_dialect(
 ///|
 extern "C" fn __llvm_get_inline_asm_dialect(
   inline_asm_val : LLVMValueRef,
-) -> Int = "__llvm_get_inline_asm_dialect"
+) -> Int32 = "__llvm_get_inline_asm_dialect"
 
 ///|
 /// Get the dialect used by the inline asm snippet
@@ -1273,7 +1275,7 @@ pub fn llvm_get_named_metadata_name(
 extern "C" fn __llvm_get_named_metadata_num_operands(
   m : LLVMModuleRef,
   name : Utf8Z,
-) -> UInt = "LLVMGetNamedMetadataNumOperands"
+) -> UInt32 = "LLVMGetNamedMetadataNumOperands"
 
 ///|
 /// Retrieve the name of a NamedMDNode.
@@ -1283,7 +1285,7 @@ extern "C" fn __llvm_get_named_metadata_num_operands(
 pub fn llvm_get_named_metadata_num_operands(
   m : LLVMModuleRef,
   name : String,
-) -> UInt {
+) -> UInt32 {
   let cstr = Utf8Z::from_string(name) catch { EmbeddedNul => return 0 }
   __llvm_get_named_metadata_num_operands(m, cstr)
 }
@@ -1296,7 +1298,7 @@ pub fn llvm_get_named_metadata_num_operands(
 pub fn LLVMModuleRef::get_named_metadata_num_operands(
   self : LLVMModuleRef,
   name : String,
-) -> UInt {
+) -> UInt32 {
   llvm_get_named_metadata_num_operands(self, name)
 }
 
@@ -1444,7 +1446,7 @@ pub fn LLVMValueRef::get_debug_loc_filename(
 /// - see llvm::Instruction::getDebugLoc()
 /// - see llvm::GlobalVariable::getDebugInfo()
 /// - see llvm::Function::getSubprogram()
-pub extern "C" fn llvm_get_debug_loc_line(val : LLVMValueRef) -> UInt = "LLVMGetDebugLocLine"
+pub extern "C" fn llvm_get_debug_loc_line(val : LLVMValueRef) -> UInt32 = "LLVMGetDebugLocLine"
 
 ///|
 /// Return the line number of the debug location for this value.
@@ -1455,7 +1457,7 @@ pub extern "C" fn llvm_get_debug_loc_line(val : LLVMValueRef) -> UInt = "LLVMGet
 /// - see llvm::Instruction::getDebugLoc()
 /// - see llvm::GlobalVariable::getDebugInfo()
 /// - see llvm::Function::getSubprogram()
-pub fn LLVMValueRef::get_debug_loc_line(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_debug_loc_line(self : LLVMValueRef) -> UInt32 {
   llvm_get_debug_loc_line(self)
 }
 
@@ -1467,7 +1469,7 @@ pub fn LLVMValueRef::get_debug_loc_line(self : LLVMValueRef) -> UInt {
 /// 
 /// - see llvm::Instruction::getDebugLoc()
 /// 
-pub extern "C" fn llvm_get_debug_loc_column(val : LLVMValueRef) -> UInt = "LLVMGetDebugLocColumn"
+pub extern "C" fn llvm_get_debug_loc_column(val : LLVMValueRef) -> UInt32 = "LLVMGetDebugLocColumn"
 
 ///|
 /// Return the column number of the debug location for this value
@@ -1477,7 +1479,7 @@ pub extern "C" fn llvm_get_debug_loc_column(val : LLVMValueRef) -> UInt = "LLVMG
 /// 
 /// - see llvm::Instruction::getDebugLoc()
 /// 
-pub fn LLVMValueRef::get_debug_loc_column(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_debug_loc_column(self : LLVMValueRef) -> UInt32 {
   llvm_get_debug_loc_column(self)
 }
 
@@ -1625,7 +1627,7 @@ pub fn LLVMValueRef::get_previous_function(self : LLVMValueRef) -> LLVMValueRef 
 /// Obtain the enumerated type of a Type instance.
 /// 
 /// - see llvm::Type:getTypeID()
-extern "C" fn __llvm_get_type_kind(ty : LLVMTypeRef) -> Int = "__llvm_get_type_kind"
+extern "C" fn __llvm_get_type_kind(ty : LLVMTypeRef) -> Int32 = "__llvm_get_type_kind"
 
 ///|
 /// Decrement a Function iterator to the previous Function.
@@ -1807,14 +1809,14 @@ pub fn LLVMContextRef::int128_type(self : LLVMContextRef) -> LLVMTypeRef {
 /// Obtain an integer type with the specified number of bits.
 pub extern "C" fn llvm_int_type_in_context(
   context : LLVMContextRef,
-  num_bits : UInt,
+  num_bits : UInt32,
 ) -> LLVMTypeRef = "LLVMIntTypeInContext"
 
 ///|
 /// Obtain an integer type with the specified number of bits.
 pub fn LLVMContextRef::int_type(
   self : LLVMContextRef,
-  num_bits : UInt,
+  num_bits : UInt32,
 ) -> LLVMTypeRef {
   llvm_int_type_in_context(self, num_bits)
 }
@@ -1881,21 +1883,21 @@ pub fn LLVMTypeRef::int128_type() -> LLVMTypeRef {
 
 ///|
 /// Obtain an integer type from the global context with the specified number of bits.
-pub extern "C" fn llvm_int_type(num_bits : UInt) -> LLVMTypeRef = "LLVMIntType"
+pub extern "C" fn llvm_int_type(num_bits : UInt32) -> LLVMTypeRef = "LLVMIntType"
 
 ///|
 /// Obtain an integer type from the global context with the specified number of bits.
-pub fn LLVMTypeRef::int_type(num_bits : UInt) -> LLVMTypeRef {
+pub fn LLVMTypeRef::int_type(num_bits : UInt32) -> LLVMTypeRef {
   llvm_int_type(num_bits)
 }
 
 ///|
 /// Return the number of bits in an integer type.
-pub extern "C" fn llvm_get_int_type_width(integer_ty : LLVMTypeRef) -> UInt = "LLVMGetIntTypeWidth"
+pub extern "C" fn llvm_get_int_type_width(integer_ty : LLVMTypeRef) -> UInt32 = "LLVMGetIntTypeWidth"
 
 ///|
 /// Return the number of bits in an integer type.
-pub fn LLVMTypeRef::get_int_type_width(self : LLVMTypeRef) -> UInt {
+pub fn LLVMTypeRef::get_int_type_width(self : LLVMTypeRef) -> UInt32 {
   llvm_get_int_type_width(self)
 }
 
@@ -2063,7 +2065,7 @@ pub fn LLVMTypeRef::ppc_fp128_type() -> LLVMTypeRef {
 extern "C" fn __llvm_function_type(
   return_type : LLVMTypeRef,
   param_types : FixedArray[LLVMTypeRef],
-  param_count : UInt,
+  param_count : UInt32,
   is_var_arg : LLVMBool,
 ) -> LLVMTypeRef = "LLVMFunctionType"
 
@@ -2127,11 +2129,11 @@ pub fn LLVMTypeRef::get_return_type(self : LLVMTypeRef) -> LLVMTypeRef {
 
 ///|
 /// Obtain the number of parameters this function accepts.
-pub extern "C" fn llvm_count_param_types(function_ty : LLVMTypeRef) -> UInt = "LLVMCountParamTypes"
+pub extern "C" fn llvm_count_param_types(function_ty : LLVMTypeRef) -> UInt32 = "LLVMCountParamTypes"
 
 ///|
 /// Obtain the number of parameters this function accepts.
-pub fn LLVMTypeRef::count_param_types(self : LLVMTypeRef) -> UInt {
+pub fn LLVMTypeRef::count_param_types(self : LLVMTypeRef) -> UInt32 {
   llvm_count_param_types(self)
 }
 
@@ -2172,7 +2174,7 @@ extern "C" fn __llvm_get_param_types(
 extern "C" fn __llvm_struct_type_in_context(
   context : LLVMContextRef,
   element_types : FixedArray[LLVMTypeRef],
-  element_count : UInt,
+  element_count : UInt32,
   packed : LLVMBool,
 ) -> LLVMTypeRef = "LLVMStructTypeInContext"
 
@@ -2222,7 +2224,7 @@ pub fn LLVMContextRef::struct_type(
 #borrow(element_types)
 extern "C" fn __llvm_struct_type(
   element_types : FixedArray[LLVMTypeRef],
-  element_count : UInt,
+  element_count : UInt32,
   packed : LLVMBool,
 ) -> LLVMTypeRef = "LLVMStructType"
 
@@ -2315,7 +2317,7 @@ pub fn LLVMTypeRef::get_struct_name(
 extern "C" fn __llvm_struct_set_body(
   struct_ty : LLVMTypeRef,
   element_types : FixedArray[LLVMTypeRef],
-  element_count : UInt,
+  element_count : UInt32,
   packed : LLVMBool,
 ) = "LLVMStructSetBody"
 
@@ -2346,14 +2348,14 @@ pub fn LLVMTypeRef::set_body(
 /// 
 pub extern "C" fn llvm_count_struct_element_types(
   struct_ty : LLVMTypeRef,
-) -> UInt = "LLVMCountStructElementTypes"
+) -> UInt32 = "LLVMCountStructElementTypes"
 
 ///|
 /// Get the number of elements defined inside the structure.
 /// 
 /// - see llvm::StructType::getNumElements()
 /// 
-pub fn LLVMTypeRef::count_struct_element_types(self : LLVMTypeRef) -> UInt {
+pub fn LLVMTypeRef::count_struct_element_types(self : LLVMTypeRef) -> UInt32 {
   llvm_count_struct_element_types(self)
 }
 
@@ -2413,7 +2415,7 @@ pub fn LLVMTypeRef::get_struct_element_types(
 /// 
 pub extern "C" fn llvm_struct_get_type_at_index(
   struct_ty : LLVMTypeRef,
-  i : UInt,
+  i : UInt32,
 ) -> LLVMTypeRef = "LLVMStructGetTypeAtIndex"
 
 ///|
@@ -2423,7 +2425,7 @@ pub extern "C" fn llvm_struct_get_type_at_index(
 /// 
 pub fn LLVMTypeRef::get_type_at_index(
   self : LLVMTypeRef,
-  i : UInt,
+  i : UInt32,
 ) -> LLVMTypeRef {
   llvm_struct_get_type_at_index(self, i)
 }
@@ -2549,14 +2551,14 @@ pub fn LLVMTypeRef::get_subtypes(self : LLVMTypeRef) -> Array[LLVMTypeRef] {
 /// 
 /// - see llvm::Type::getNumContainedTypes()
 /// 
-pub extern "C" fn llvm_get_num_contained_types(tp : LLVMTypeRef) -> UInt = "LLVMGetNumContainedTypes"
+pub extern "C" fn llvm_get_num_contained_types(tp : LLVMTypeRef) -> UInt32 = "LLVMGetNumContainedTypes"
 
 ///|
 /// Return the number of types in the derived type.
 /// 
 /// - see llvm::Type::getNumContainedTypes()
 /// 
-pub fn LLVMTypeRef::get_num_contained_types(self : LLVMTypeRef) -> UInt {
+pub fn LLVMTypeRef::get_num_contained_types(self : LLVMTypeRef) -> UInt32 {
   llvm_get_num_contained_types(self)
 }
 
@@ -2574,7 +2576,7 @@ pub fn LLVMTypeRef::get_num_contained_types(self : LLVMTypeRef) -> UInt {
 /// 
 pub extern "C" fn llvm_array_type(
   element_type : LLVMTypeRef,
-  element_count : UInt,
+  element_count : UInt32,
 ) -> LLVMTypeRef = "LLVMArrayType"
 
 ///|
@@ -2589,7 +2591,7 @@ pub extern "C" fn llvm_array_type(
 /// 
 pub fn LLVMTypeRef::array_type(
   self : LLVMTypeRef,
-  element_count : UInt,
+  element_count : UInt32,
 ) -> LLVMTypeRef {
   llvm_array_type(self, element_count)
 }
@@ -2629,7 +2631,7 @@ pub fn LLVMTypeRef::array_type2(
 /// LLVMGetArrayLength2
 /// - see llvm::ArrayType::getNumElements()
 /// 
-pub extern "C" fn llvm_get_array_length(array_ty : LLVMTypeRef) -> UInt = "LLVMGetArrayLength"
+pub extern "C" fn llvm_get_array_length(array_ty : LLVMTypeRef) -> UInt32 = "LLVMGetArrayLength"
 
 ///|
 /// Obtain the length of an array type.
@@ -2640,7 +2642,7 @@ pub extern "C" fn llvm_get_array_length(array_ty : LLVMTypeRef) -> UInt = "LLVMG
 /// LLVMGetArrayLength2
 /// - see llvm::ArrayType::getNumElements()
 /// 
-pub fn LLVMTypeRef::get_array_length(self : LLVMTypeRef) -> UInt {
+pub fn LLVMTypeRef::get_array_length(self : LLVMTypeRef) -> UInt32 {
   llvm_get_array_length(self)
 }
 
@@ -2674,7 +2676,7 @@ pub fn LLVMTypeRef::get_array_length2(self : LLVMTypeRef) -> UInt64 {
 /// 
 pub extern "C" fn llvm_pointer_type(
   element_type : LLVMTypeRef,
-  address_space : UInt,
+  address_space : UInt32,
 ) -> LLVMTypeRef = "LLVMPointerType"
 
 ///|
@@ -2687,7 +2689,7 @@ pub extern "C" fn llvm_pointer_type(
 /// 
 pub fn LLVMTypeRef::pointer_type(
   self : LLVMTypeRef,
-  address_space : UInt,
+  address_space : UInt32,
 ) -> LLVMTypeRef {
   llvm_pointer_type(self, address_space)
 }
@@ -2730,7 +2732,7 @@ pub fn LLVMTypeRef::is_opaque_pointer(self : LLVMTypeRef) -> Bool {
 /// 
 pub extern "C" fn llvm_pointer_type_in_context(
   context : LLVMContextRef,
-  address_space : UInt,
+  address_space : UInt32,
 ) -> LLVMTypeRef = "LLVMPointerTypeInContext"
 
 ///|
@@ -2740,7 +2742,7 @@ pub extern "C" fn llvm_pointer_type_in_context(
 /// 
 pub fn LLVMContextRef::pointer_type(
   self : LLVMContextRef,
-  address_space : UInt,
+  address_space : UInt32,
 ) -> LLVMTypeRef {
   llvm_pointer_type_in_context(self, address_space)
 }
@@ -2754,7 +2756,7 @@ pub fn LLVMContextRef::pointer_type(
 /// 
 pub extern "C" fn llvm_get_pointer_address_space(
   pointer_ty : LLVMTypeRef,
-) -> UInt = "LLVMGetPointerAddressSpace"
+) -> UInt32 = "LLVMGetPointerAddressSpace"
 
 ///|
 /// Obtain the address space of a pointer type.
@@ -2763,7 +2765,7 @@ pub extern "C" fn llvm_get_pointer_address_space(
 /// 
 /// - see llvm::PointerType::getAddressSpace()
 /// 
-pub fn LLVMTypeRef::get_pointer_address_space(self : LLVMTypeRef) -> UInt {
+pub fn LLVMTypeRef::get_pointer_address_space(self : LLVMTypeRef) -> UInt32 {
   llvm_get_pointer_address_space(self)
 }
 
@@ -2777,7 +2779,7 @@ pub fn LLVMTypeRef::get_pointer_address_space(self : LLVMTypeRef) -> UInt {
 /// 
 pub extern "C" fn llvm_vector_type(
   element_type : LLVMTypeRef,
-  element_count : UInt,
+  element_count : UInt32,
 ) -> LLVMTypeRef = "LLVMVectorType"
 
 ///|
@@ -2790,7 +2792,7 @@ pub extern "C" fn llvm_vector_type(
 /// 
 pub fn LLVMTypeRef::vector_type(
   self : LLVMTypeRef,
-  element_count : UInt,
+  element_count : UInt32,
 ) -> LLVMTypeRef {
   llvm_vector_type(self, element_count)
 }
@@ -2804,7 +2806,7 @@ pub fn LLVMTypeRef::vector_type(
 /// - see llvm::ScalableVectorType::get()
 pub extern "C" fn llvm_scalable_vector_type(
   element_type : LLVMTypeRef,
-  element_count : UInt,
+  element_count : UInt32,
 ) -> LLVMTypeRef = "LLVMScalableVectorType"
 
 ///|
@@ -2816,7 +2818,7 @@ pub extern "C" fn llvm_scalable_vector_type(
 /// - see llvm::ScalableVectorType::get()
 pub fn LLVMTypeRef::scalable_vector_type(
   self : LLVMTypeRef,
-  element_count : UInt,
+  element_count : UInt32,
 ) -> LLVMTypeRef {
   llvm_scalable_vector_type(self, element_count)
 }
@@ -2827,7 +2829,7 @@ pub fn LLVMTypeRef::scalable_vector_type(
 /// This only works on types that represent vectors (fixed or scalable).
 /// 
 /// - see llvm::VectorType::getNumElements()
-pub extern "C" fn llvm_get_vector_size(vector_ty : LLVMTypeRef) -> UInt = "LLVMGetVectorSize"
+pub extern "C" fn llvm_get_vector_size(vector_ty : LLVMTypeRef) -> UInt32 = "LLVMGetVectorSize"
 
 ///|
 /// Obtain the (possibly scalable) number of elements in a vector type.
@@ -2835,7 +2837,7 @@ pub extern "C" fn llvm_get_vector_size(vector_ty : LLVMTypeRef) -> UInt = "LLVMG
 /// This only works on types that represent vectors (fixed or scalable).
 /// 
 /// - see llvm::VectorType::getNumElements()
-pub fn LLVMTypeRef::get_vector_size(self : LLVMTypeRef) -> UInt {
+pub fn LLVMTypeRef::get_vector_size(self : LLVMTypeRef) -> UInt32 {
   llvm_get_vector_size(self)
 }
 
@@ -2996,7 +2998,7 @@ pub fn LLVMTypeRef::get_target_ext_type_name(
 /// 
 pub extern "C" fn llvm_get_target_ext_type_num_type_params(
   target_ext_ty : LLVMTypeRef,
-) -> UInt = "LLVMGetTargetExtTypeNumTypeParams"
+) -> UInt32 = "LLVMGetTargetExtTypeNumTypeParams"
 
 ///|
 /// Obtain the number of type parameters for this target extension type.
@@ -3005,7 +3007,7 @@ pub extern "C" fn llvm_get_target_ext_type_num_type_params(
 /// 
 pub fn LLVMTypeRef::get_target_ext_type_num_type_params(
   self : LLVMTypeRef,
-) -> UInt {
+) -> UInt32 {
   llvm_get_target_ext_type_num_type_params(self)
 }
 
@@ -3016,7 +3018,7 @@ pub fn LLVMTypeRef::get_target_ext_type_num_type_params(
 /// 
 pub extern "C" fn llvm_get_target_ext_type_type_param(
   target_ext_ty : LLVMTypeRef,
-  idx : UInt,
+  idx : UInt32,
 ) -> LLVMTypeRef = "LLVMGetTargetExtTypeTypeParam"
 
 ///|
@@ -3026,7 +3028,7 @@ pub extern "C" fn llvm_get_target_ext_type_type_param(
 /// 
 pub fn LLVMTypeRef::get_target_ext_type_type_param(
   self : LLVMTypeRef,
-  idx : UInt,
+  idx : UInt32,
 ) -> LLVMTypeRef {
   llvm_get_target_ext_type_type_param(self, idx)
 }
@@ -3038,7 +3040,7 @@ pub fn LLVMTypeRef::get_target_ext_type_type_param(
 /// 
 pub extern "C" fn llvm_get_target_ext_type_num_int_params(
   target_ext_ty : LLVMTypeRef,
-) -> UInt = "LLVMGetTargetExtTypeNumIntParams"
+) -> UInt32 = "LLVMGetTargetExtTypeNumIntParams"
 
 ///|
 /// Obtain the number of int parameters for this target extension type.
@@ -3047,7 +3049,7 @@ pub extern "C" fn llvm_get_target_ext_type_num_int_params(
 /// 
 pub fn LLVMTypeRef::get_target_ext_type_num_int_params(
   self : LLVMTypeRef,
-) -> UInt {
+) -> UInt32 {
   llvm_get_target_ext_type_num_int_params(self)
 }
 
@@ -3058,8 +3060,8 @@ pub fn LLVMTypeRef::get_target_ext_type_num_int_params(
 /// 
 pub extern "C" fn llvm_get_target_ext_type_int_param(
   target_ext_ty : LLVMTypeRef,
-  idx : UInt,
-) -> UInt = "LLVMGetTargetExtTypeIntParam"
+  idx : UInt32,
+) -> UInt32 = "LLVMGetTargetExtTypeIntParam"
 
 ///|
 /// Get the int parameter at the given index for the target extension type.
@@ -3068,8 +3070,8 @@ pub extern "C" fn llvm_get_target_ext_type_int_param(
 /// 
 pub fn LLVMTypeRef::get_target_ext_type_int_param(
   self : LLVMTypeRef,
-  idx : UInt,
-) -> UInt {
+  idx : UInt32,
+) -> UInt32 {
   llvm_get_target_ext_type_int_param(self, idx)
 }
 
@@ -3097,7 +3099,7 @@ pub fn llvm_get_value_kind(val : LLVMValueRef) -> LLVMValueKind {
 }
 
 ///|
-extern "C" fn __llvm_get_value_kind(val : LLVMValueRef) -> Int = "__llvm_get_value_kind"
+extern "C" fn __llvm_get_value_kind(val : LLVMValueRef) -> Int32 = "__llvm_get_value_kind"
 
 ///|
 /// Obtain the enumerated type of a Value instance.
@@ -4381,7 +4383,7 @@ pub fn LLVMUseRef::get_used_value(self : LLVMUseRef) -> LLVMValueRef {
 /// 
 pub extern "C" fn llvm_get_operand(
   val : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMValueRef = "LLVMGetOperand"
 
 ///|
@@ -4391,7 +4393,7 @@ pub extern "C" fn llvm_get_operand(
 /// 
 pub fn LLVMValueRef::get_operand(
   self : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMValueRef {
   llvm_get_operand(self, index)
 }
@@ -4402,7 +4404,7 @@ pub fn LLVMValueRef::get_operand(
 /// - see llvm::User::getOperandUse()
 pub extern "C" fn llvm_get_operand_use(
   val : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMUseRef = "LLVMGetOperandUse"
 
 ///|
@@ -4411,7 +4413,7 @@ pub extern "C" fn llvm_get_operand_use(
 /// - see llvm::User::getOperandUse()
 pub fn LLVMValueRef::get_operand_use(
   self : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMUseRef {
   llvm_get_operand_use(self, index)
 }
@@ -4423,7 +4425,7 @@ pub fn LLVMValueRef::get_operand_use(
 /// 
 pub extern "C" fn llvm_set_operand(
   user : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
   val : LLVMValueRef,
 ) = "LLVMSetOperand"
 
@@ -4434,7 +4436,7 @@ pub extern "C" fn llvm_set_operand(
 /// 
 pub fn LLVMValueRef::set_operand(
   self : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
   val : LLVMValueRef,
 ) -> Unit {
   llvm_set_operand(self, index, val)
@@ -4444,13 +4446,13 @@ pub fn LLVMValueRef::set_operand(
 /// Obtain the number of operands in a llvm::User value.
 /// 
 /// - see llvm::User::getNumOperands()
-pub extern "C" fn llvm_get_num_operands(val : LLVMValueRef) -> Int = "LLVMGetNumOperands"
+pub extern "C" fn llvm_get_num_operands(val : LLVMValueRef) -> Int32 = "LLVMGetNumOperands"
 
 ///|
 /// Obtain the number of operands in a llvm::User value.
 /// 
 /// - see llvm::User::getNumOperands()
-pub fn LLVMValueRef::get_num_operands(self : LLVMValueRef) -> Int {
+pub fn LLVMValueRef::get_num_operands(self : LLVMValueRef) -> Int32 {
   llvm_get_num_operands(self)
 }
 
@@ -4604,7 +4606,7 @@ pub fn llvm_const_int_of_arbitrary_precision(
 #borrow(words)
 extern "C" fn __llvm_const_int_of_arbitrary_precision(
   int_ty : LLVMTypeRef,
-  num_words : UInt,
+  num_words : UInt32,
   words : FixedArray[UInt64],
 ) -> LLVMValueRef = "LLVMConstIntOfArbitraryPrecision"
 
@@ -4619,7 +4621,7 @@ extern "C" fn __llvm_const_int_of_arbitrary_precision(
 pub fn llvm_const_int_of_string(
   int_ty : LLVMTypeRef,
   text : String,
-  radix : Int,
+  radix : Int32,
 ) -> LLVMValueRef {
   llvm_const_int_of_string_and_size(int_ty, text, radix)
 }
@@ -4635,7 +4637,7 @@ pub fn llvm_const_int_of_string(
 pub fn LLVMTypeRef::const_int_of_string(
   self : LLVMTypeRef,
   text : String,
-  radix : Int,
+  radix : Int32,
 ) -> LLVMValueRef {
   llvm_const_int_of_string(self, text, radix)
 }
@@ -4645,7 +4647,7 @@ pub fn LLVMTypeRef::const_int_of_string(
 extern "C" fn __llvm_const_int_of_string_and_size(
   int_ty : LLVMTypeRef,
   text : Bytes,
-  s_len : Int,
+  s_len : Int32,
   radix : Byte,
 ) -> LLVMValueRef = "LLVMConstIntOfStringAndSize"
 
@@ -4653,7 +4655,7 @@ extern "C" fn __llvm_const_int_of_string_and_size(
 pub fn llvm_const_int_of_string_and_size(
   int_ty : LLVMTypeRef,
   text : String,
-  radix : Int,
+  radix : Int32,
 ) -> LLVMValueRef {
   let text = @utf8.encode(text)
   let s_len = text.length()
@@ -4704,7 +4706,7 @@ pub fn LLVMTypeRef::const_real_of_string(
 extern "C" fn __llvm_const_real_of_string_and_size(
   real_ty : LLVMTypeRef,
   text : Bytes,
-  s_len : UInt,
+  s_len : UInt32,
 ) -> LLVMValueRef = "LLVMConstRealOfStringAndSize"
 
 ///|
@@ -4788,7 +4790,7 @@ pub fn llvm_const_real_get_double(
 extern "C" fn __llvm_const_string_in_context(
   context : LLVMContextRef,
   str : Bytes,
-  length : UInt,
+  length : UInt32,
   dont_null_terminate : LLVMBool,
 ) -> LLVMValueRef = "LLVMConstStringInContext"
 
@@ -4883,7 +4885,7 @@ pub fn LLVMContextRef::const_string2(
 #borrow(str)
 extern "C" fn __llvm_const_string(
   str : Bytes,
-  length : UInt,
+  length : UInt32,
   dont_null_terminate : LLVMBool,
 ) -> LLVMValueRef = "LLVMConstString"
 
@@ -4940,7 +4942,7 @@ pub fn llvm_get_as_string(c : LLVMValueRef) -> String {
 extern "C" fn __llvm_const_struct_in_context(
   context : LLVMContextRef,
   constant_vals : FixedArray[LLVMValueRef],
-  count : UInt,
+  count : UInt32,
   packed : LLVMBool,
 ) -> LLVMValueRef = "LLVMConstStructInContext"
 
@@ -4985,7 +4987,7 @@ pub fn LLVMContextRef::const_struct(
 #borrow(constant_vals)
 extern "C" fn __llvm_const_struct(
   constant_vals : FixedArray[LLVMValueRef],
-  count : UInt,
+  count : UInt32,
   packed : LLVMBool,
 ) -> LLVMValueRef = "LLVMConstStruct"
 
@@ -5040,7 +5042,7 @@ pub fn llvm_const_array(
 extern "C" fn __llvm_const_array(
   element_ty : LLVMTypeRef,
   constant_vals : FixedArray[LLVMValueRef],
-  length : UInt,
+  length : UInt32,
 ) -> LLVMValueRef = "LLVMConstArray"
 
 ///|
@@ -5075,7 +5077,7 @@ pub fn llvm_const_array2(
 extern "C" fn __llvm_const_array2(
   element_ty : LLVMTypeRef,
   constant_vals : FixedArray[LLVMValueRef],
-  length : UInt,
+  length : UInt32,
 ) -> LLVMValueRef = "LLVMConstArray2"
 
 ///|
@@ -5107,7 +5109,7 @@ pub fn llvm_const_named_struct(
 extern "C" fn __llvm_const_named_struct(
   struct_ty : LLVMTypeRef,
   constant_vals : FixedArray[LLVMValueRef],
-  count : UInt,
+  count : UInt32,
 ) -> LLVMValueRef = "LLVMConstNamedStruct"
 
 ///|
@@ -5132,7 +5134,7 @@ pub fn LLVMValueRef::const_named_struct(
 /// - see llvm::Constant::getAggregateElement()
 pub extern "C" fn llvm_get_aggregate_element(
   c : LLVMValueRef,
-  idx : UInt,
+  idx : UInt32,
 ) -> LLVMValueRef = "LLVMGetAggregateElement"
 
 ///|
@@ -5146,7 +5148,7 @@ pub extern "C" fn llvm_get_aggregate_element(
 /// - see llvm::Constant::getAggregateElement()
 pub fn LLVMValueRef::get_aggregate_element(
   self : LLVMValueRef,
-  idx : UInt,
+  idx : UInt32,
 ) -> LLVMValueRef {
   llvm_get_aggregate_element(self, idx)
 }
@@ -5167,7 +5169,7 @@ pub fn llvm_const_vector(
 #borrow(scalar_constant_vals)
 extern "C" fn __llvm_const_vector(
   scalar_constant_vals : FixedArray[LLVMValueRef],
-  size : UInt,
+  size : UInt32,
 ) -> LLVMValueRef = "LLVMConstVector"
 
 ///|
@@ -5180,7 +5182,7 @@ pub fn LLVMValueRef::const_vector(self : Array[LLVMValueRef]) -> LLVMValueRef {
 
 ///|
 /// Get const opcode of a constant value.
-extern "C" fn __llvm_get_const_opcode(constant_val : LLVMValueRef) -> Int = "__llvm_get_const_opcode"
+extern "C" fn __llvm_get_const_opcode(constant_val : LLVMValueRef) -> Int32 = "__llvm_get_const_opcode"
 
 ///|
 /// Get const opcode of a constant value.
@@ -5419,7 +5421,7 @@ extern "C" fn __llvm_const_gep2(
   ty : LLVMTypeRef,
   constant_val : LLVMValueRef,
   constant_indices : FixedArray[LLVMValueRef],
-  num_indices : UInt,
+  num_indices : UInt32,
 ) -> LLVMValueRef = "LLVMConstGEP2"
 
 ///|
@@ -5450,7 +5452,7 @@ extern "C" fn __llvm_const_in_bounds_gep2(
   ty : LLVMTypeRef,
   constant_val : LLVMValueRef,
   constant_indices : FixedArray[LLVMValueRef],
-  num_indices : UInt,
+  num_indices : UInt32,
 ) -> LLVMValueRef = "LLVMConstInBoundsGEP2"
 
 ///|
@@ -5684,10 +5686,10 @@ pub fn llvm_const_inline_asm(
     ty,
     asm_string,
     constraints,
-    to_llvm_bool(has_side_effects),
-    to_llvm_bool(is_align_stack),
+    has_side_effects,
+    is_align_stack,
     LLVMInlineAsmDialectATT,
-    to_llvm_bool(false),
+    false,
   )
 }
 
@@ -5734,7 +5736,7 @@ pub fn LLVMValueRef::is_declaration(self : LLVMValueRef) -> Bool {
 }
 
 ///|
-extern "C" fn __llvm_get_linkage(global : LLVMValueRef) -> Int = "__llvm_get_linkage"
+extern "C" fn __llvm_get_linkage(global : LLVMValueRef) -> Int32 = "__llvm_get_linkage"
 
 ///|
 pub fn llvm_get_linkage(global : LLVMValueRef) -> LLVMLinkage {
@@ -5808,7 +5810,7 @@ pub fn LLVMValueRef::set_section(
 
 ///|
 /// Get visibility for value.
-extern "C" fn __llvm_get_visibility(global : LLVMValueRef) -> Int = "__llvm_get_visibility"
+extern "C" fn __llvm_get_visibility(global : LLVMValueRef) -> Int32 = "__llvm_get_visibility"
 
 ///|
 pub fn llvm_get_visibility(global : LLVMValueRef) -> LLVMVisibility {
@@ -5846,7 +5848,7 @@ pub fn llvm_get_dll_storage_class(global : LLVMValueRef) -> LLVMDLLStorageClass 
 }
 
 ///|
-extern "C" fn __llvm_get_dll_storage_class(global : LLVMValueRef) -> Int = "__llvm_get_dll_storage_class"
+extern "C" fn __llvm_get_dll_storage_class(global : LLVMValueRef) -> Int32 = "__llvm_get_dll_storage_class"
 
 ///|
 /// Get DLL storage class for value.
@@ -5948,7 +5950,7 @@ pub fn LLVMValueRef::set_unnamed_addr(
 /// - see llvm::AtomicRMWInst::setAlignment()
 /// - see llvm::AtomicCmpXchgInst::setAlignment()
 /// - see llvm::GlobalValue::getAlignment()
-pub extern "C" fn llvm_get_alignment(v : LLVMValueRef) -> UInt = "LLVMGetAlignment"
+pub extern "C" fn llvm_get_alignment(v : LLVMValueRef) -> UInt32 = "LLVMGetAlignment"
 
 ///|
 /// Obtain the preferred alignment of the value.
@@ -5959,7 +5961,7 @@ pub extern "C" fn llvm_get_alignment(v : LLVMValueRef) -> UInt = "LLVMGetAlignme
 /// - see llvm::AtomicRMWInst::setAlignment()
 /// - see llvm::AtomicCmpXchgInst::setAlignment()
 /// - see llvm::GlobalValue::getAlignment()
-pub fn LLVMValueRef::get_alignment(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_alignment(self : LLVMValueRef) -> UInt32 {
   llvm_get_alignment(self)
 }
 
@@ -5972,7 +5974,7 @@ pub fn LLVMValueRef::get_alignment(self : LLVMValueRef) -> UInt {
 /// - see llvm::AtomicRMWInst::setAlignment()
 /// - see llvm::AtomicCmpXchgInst::setAlignment()
 /// - see llvm::GlobalValue::setAlignment()
-pub extern "C" fn llvm_set_alignment(v : LLVMValueRef, bytes : UInt) = "LLVMSetAlignment"
+pub extern "C" fn llvm_set_alignment(v : LLVMValueRef, bytes : UInt32) = "LLVMSetAlignment"
 
 ///|
 /// Set the preferred alignment of the value.
@@ -5983,7 +5985,7 @@ pub extern "C" fn llvm_set_alignment(v : LLVMValueRef, bytes : UInt) = "LLVMSetA
 /// - see llvm::AtomicRMWInst::setAlignment()
 /// - see llvm::AtomicCmpXchgInst::setAlignment()
 /// - see llvm::GlobalValue::setAlignment()
-pub fn LLVMValueRef::set_alignment(self : LLVMValueRef, bytes : UInt) -> Unit {
+pub fn LLVMValueRef::set_alignment(self : LLVMValueRef, bytes : UInt32) -> Unit {
   llvm_set_alignment(self, bytes)
 }
 
@@ -5996,7 +5998,7 @@ pub fn LLVMValueRef::set_alignment(self : LLVMValueRef, bytes : UInt) -> Unit {
 /// - see llvm::GlobalObject::setMetadata()
 pub extern "C" fn llvm_global_set_metadata(
   global : LLVMValueRef,
-  kind : UInt,
+  kind : UInt32,
   md : LLVMMetadataRef,
 ) = "LLVMGlobalSetMetadata"
 
@@ -6009,7 +6011,7 @@ pub extern "C" fn llvm_global_set_metadata(
 /// - see llvm::GlobalObject::setMetadata()
 pub fn LLVMValueRef::global_set_metadata(
   self : LLVMValueRef,
-  kind : UInt,
+  kind : UInt32,
   md : LLVMMetadataRef,
 ) -> Unit {
   llvm_global_set_metadata(self, kind, md)
@@ -6021,7 +6023,7 @@ pub fn LLVMValueRef::global_set_metadata(
 /// - see llvm::GlobalObject::eraseMetadata()
 pub extern "C" fn llvm_global_erase_metadata(
   global : LLVMValueRef,
-  kind : UInt,
+  kind : UInt32,
 ) = "LLVMGlobalEraseMetadata"
 
 ///|
@@ -6030,7 +6032,7 @@ pub extern "C" fn llvm_global_erase_metadata(
 /// - see llvm::GlobalObject::eraseMetadata()
 pub fn LLVMValueRef::global_erase_metadata(
   self : LLVMValueRef,
-  kind : UInt,
+  kind : UInt32,
 ) -> Unit {
   llvm_global_erase_metadata(self, kind)
 }
@@ -6081,7 +6083,7 @@ extern "C" fn __llvm_add_global_in_address_space(
   m : LLVMModuleRef,
   ty : LLVMTypeRef,
   name : Utf8Z,
-  address_space : UInt,
+  address_space : UInt32,
 ) -> LLVMValueRef = "LLVMAddGlobalInAddressSpace"
 
 ///|
@@ -6089,7 +6091,7 @@ pub fn llvm_add_global_in_address_space(
   m : LLVMModuleRef,
   ty : LLVMTypeRef,
   name : String,
-  address_space : UInt,
+  address_space : UInt32,
 ) -> LLVMValueRef raise CStringError {
   let cstr = Utf8Z::from_string(name)
   __llvm_add_global_in_address_space(m, ty, cstr, address_space)
@@ -6226,7 +6228,7 @@ pub fn llvm_set_externally_initialized(
 extern "C" fn __llvm_add_alias2(
   m : LLVMModuleRef,
   value_ty : LLVMTypeRef,
-  addr_space : UInt,
+  addr_space : UInt32,
   aliasee : LLVMValueRef,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMAddAlias2"
@@ -6238,7 +6240,7 @@ extern "C" fn __llvm_add_alias2(
 pub fn llvm_add_alias2(
   m : LLVMModuleRef,
   value_ty : LLVMTypeRef,
-  addr_space : UInt,
+  addr_space : UInt32,
   aliasee : LLVMValueRef,
   name : String,
 ) -> LLVMValueRef raise CStringError {
@@ -6401,10 +6403,10 @@ pub extern "C" fn llvm_set_personality_fn(
 extern "C" fn __llvm_lookup_intrinsic_id(
   name : Bytes,
   name_len : UInt64,
-) -> UInt = "LLVMLookupIntrinsicID"
+) -> UInt32 = "LLVMLookupIntrinsicID"
 
 ///|
-pub fn llvm_lookup_intrinsic_id(name : String) -> UInt {
+pub fn llvm_lookup_intrinsic_id(name : String) -> UInt32 {
   let name = @utf8.encode(name)
   __llvm_lookup_intrinsic_id(name, name.length().to_uint64())
 }
@@ -6413,7 +6415,7 @@ pub fn llvm_lookup_intrinsic_id(name : String) -> UInt {
 /// Obtain the ID number from a function instance.
 /// 
 /// - see llvm::Function::getIntrinsicID()
-pub extern "C" fn llvm_get_intrinsic_id(func : LLVMValueRef) -> UInt = "LLVMGetIntrinsicID"
+pub extern "C" fn llvm_get_intrinsic_id(func : LLVMValueRef) -> UInt32 = "LLVMGetIntrinsicID"
 
 ///|
 /// Get or insert the declaration of an intrinsic.
@@ -6424,7 +6426,7 @@ pub extern "C" fn llvm_get_intrinsic_id(func : LLVMValueRef) -> UInt = "LLVMGetI
 /// - see llvm::Intrinsic::getOrInsertDeclaration()
 pub fn llvm_get_intrinsic_declaration(
   mod : LLVMModuleRef,
-  id : UInt,
+  id : UInt32,
   param_types : Array[LLVMTypeRef],
 ) -> LLVMValueRef {
   let param_count = param_types.length().to_uint64()
@@ -6436,7 +6438,7 @@ pub fn llvm_get_intrinsic_declaration(
 #borrow(param_types)
 extern "C" fn __llvm_get_intrinsic_declaration(
   mod : LLVMModuleRef,
-  id : UInt,
+  id : UInt32,
   param_types : FixedArray[LLVMTypeRef],
   param_count : UInt64,
 ) -> LLVMValueRef = "LLVMGetIntrinsicDeclaration"
@@ -6450,7 +6452,7 @@ extern "C" fn __llvm_get_intrinsic_declaration(
 /// - see llvm::Intrinsic::getType()
 pub fn llvm_intrinsic_get_type(
   ctx : LLVMContextRef,
-  id : UInt,
+  id : UInt32,
   param_types : Array[LLVMTypeRef],
 ) -> LLVMTypeRef {
   let param_count = param_types.length().reinterpret_as_uint()
@@ -6462,9 +6464,9 @@ pub fn llvm_intrinsic_get_type(
 #borrow(param_types)
 extern "C" fn __llvm_intrinsic_get_type(
   ctx : LLVMContextRef,
-  id : UInt,
+  id : UInt32,
   param_types : FixedArray[LLVMTypeRef],
-  param_count : UInt,
+  param_count : UInt32,
 ) -> LLVMTypeRef = "LLVMIntrinsicGetType"
 
 ///|
@@ -6476,7 +6478,7 @@ extern "C" fn __llvm_intrinsic_get_type(
 /// - see llvm::Intrinsic::getType()
 pub fn LLVMContextRef::intrinsic_get_type(
   self : LLVMContextRef,
-  id : UInt,
+  id : UInt32,
   param_types : Array[LLVMTypeRef],
 ) -> LLVMTypeRef {
   llvm_intrinsic_get_type(self, id, param_types)
@@ -6486,13 +6488,13 @@ pub fn LLVMContextRef::intrinsic_get_type(
 /// Retrieves the name of an intrinsic.
 /// 
 /// - see llvm::Intrinsic::getName()
-extern "C" fn __llvm_intrinsic_get_name(id : UInt) -> Bytes = "llvm_mbt_intrinsic_get_name"
+extern "C" fn __llvm_intrinsic_get_name(id : UInt32) -> Bytes = "llvm_mbt_intrinsic_get_name"
 
 ///|
 /// Retrieves the name of an intrinsic.
 /// 
 /// - see llvm::Intrinsic::getName()
-pub fn llvm_intrinsic_get_name(id : UInt) -> String raise @utf8.Malformed {
+pub fn llvm_intrinsic_get_name(id : UInt32) -> String raise @utf8.Malformed {
   __llvm_intrinsic_get_name(id) |> @utf8.decode
 }
 
@@ -6501,14 +6503,14 @@ pub fn llvm_intrinsic_get_name(id : UInt) -> String raise @utf8.Malformed {
 ///|
 #borrow(param_types)
 extern "C" fn __llvm_intrinsic_copy_overloaded_name(
-  id : UInt,
+  id : UInt32,
   param_types : FixedArray[LLVMTypeRef],
-  param_count : UInt,
+  param_count : UInt32,
 ) -> LibcCString = "llvm_mbt_intrinsic_copy_overloaded_name"
 
 ///|
 pub fn llvm_intrinsic_copy_overloaded_name(
-  id : UInt,
+  id : UInt32,
   param_types : Array[LLVMTypeRef],
 ) -> String raise {
   let cnt = param_types.length().reinterpret_as_uint()
@@ -6527,9 +6529,9 @@ pub fn llvm_intrinsic_copy_overloaded_name(
 #borrow(param_types)
 extern "C" fn __llvm_intrinsic_copy_overloaded_name2(
   mod : LLVMModuleRef,
-  id : UInt,
+  id : UInt32,
   param_types : FixedArray[LLVMTypeRef],
-  param_count : UInt,
+  param_count : UInt32,
 ) -> LibcCString = "llvm_mbt_intrinsic_copy_overloaded_name2"
 
 ///|
@@ -6542,7 +6544,7 @@ extern "C" fn __llvm_intrinsic_copy_overloaded_name2(
 /// - see llvm::Intrinsic::getName()
 pub fn llvm_intrinsic_copy_overloaded_name2(
   mod : LLVMModuleRef,
-  id : UInt,
+  id : UInt32,
   param_types : Array[LLVMTypeRef],
 ) -> String raise {
   let cnt = param_types.length().reinterpret_as_uint()
@@ -6554,13 +6556,13 @@ pub fn llvm_intrinsic_copy_overloaded_name2(
 /// Obtain if the intrinsic identified by the given ID is overloaded.
 /// 
 /// - see llvm::Intrinsic::isOverloaded()
-extern "C" fn __llvm_intrinsic_is_overloaded(id : UInt) -> LLVMBool = "LLVMIntrinsicIsOverloaded"
+extern "C" fn __llvm_intrinsic_is_overloaded(id : UInt32) -> LLVMBool = "LLVMIntrinsicIsOverloaded"
 
 ///|
 /// Obtain if the intrinsic identified by the given ID is overloaded.
 /// 
 /// - see llvm::Intrinsic::isOverloaded()
-pub fn llvm_intrinsic_is_overloaded(id : UInt) -> Bool {
+pub fn llvm_intrinsic_is_overloaded(id : UInt32) -> Bool {
   __llvm_intrinsic_is_overloaded(id).to_moonbit_bool()
 }
 
@@ -6570,7 +6572,7 @@ pub fn llvm_intrinsic_is_overloaded(id : UInt) -> Bool {
 /// The returned value corresponds to the LLVMCallConv enumeration.
 /// 
 /// - see llvm::Function::getCallingConv()
-pub extern "C" fn llvm_get_function_call_conv(func : LLVMValueRef) -> UInt = "LLVMGetFunctionCallConv"
+pub extern "C" fn llvm_get_function_call_conv(func : LLVMValueRef) -> UInt32 = "LLVMGetFunctionCallConv"
 
 ///|
 /// Set the calling convention of a function.
@@ -6579,7 +6581,7 @@ pub extern "C" fn llvm_get_function_call_conv(func : LLVMValueRef) -> UInt = "LL
 /// 
 /// - param Fn Function to operate on
 /// - param CC LLVMCallConv to set calling convention to
-pub extern "C" fn llvm_set_function_call_conv(func : LLVMValueRef, cc : UInt) = "LLVMSetFunctionCallConv"
+pub extern "C" fn llvm_set_function_call_conv(func : LLVMValueRef, cc : UInt32) = "LLVMSetFunctionCallConv"
 
 ///|
 /// Obtain the name of the garbage collector to use during code generation.
@@ -6685,7 +6687,7 @@ pub extern "C" fn llvm_add_attribute_at_index(
 pub extern "C" fn llvm_get_attribute_count_at_index(
   f : LLVMValueRef,
   idx : LLVMAttributeIndex,
-) -> UInt = "LLVMGetAttributeCountAtIndex"
+) -> UInt32 = "LLVMGetAttributeCountAtIndex"
 
 ///|
 pub extern "C" fn llvm_get_attributes_at_index(
@@ -6697,7 +6699,7 @@ pub extern "C" fn llvm_get_attributes_at_index(
 pub extern "C" fn llvm_get_enum_attribute_at_index(
   f : LLVMValueRef,
   idx : LLVMAttributeIndex,
-  kind_id : UInt,
+  kind_id : UInt32,
 ) -> LLVMAttributeRef = "LLVMGetEnumAttributeAtIndex"
 
 ///|
@@ -6706,7 +6708,7 @@ extern "C" fn __llvm_get_string_attribute_at_index(
   f : LLVMValueRef,
   idx : LLVMAttributeIndex,
   k : Bytes,
-  k_len : UInt,
+  k_len : UInt32,
 ) -> LLVMAttributeRef = "LLVMGetStringAttributeAtIndex"
 
 ///|
@@ -6728,7 +6730,7 @@ pub fn llvm_get_string_attribute_at_index(
 pub extern "C" fn llvm_remove_enum_attribute_at_index(
   f : LLVMValueRef,
   idx : LLVMAttributeIndex,
-  kind_id : UInt,
+  kind_id : UInt32,
 ) = "LLVMRemoveEnumAttributeAtIndex"
 
 ///|
@@ -6737,7 +6739,7 @@ extern "C" fn __llvm_remove_string_attribute_at_index(
   f : LLVMValueRef,
   idx : LLVMAttributeIndex,
   k : Bytes,
-  k_len : UInt,
+  k_len : UInt32,
 ) = "LLVMRemoveStringAttributeAtIndex"
 
 ///|
@@ -6784,7 +6786,7 @@ pub fn llvm_add_target_dependent_function_attr(
 /// Obtain the number of parameters in a function.
 /// 
 /// - see llvm::Function::arg_size()
-pub extern "C" fn llvm_count_params(func : LLVMValueRef) -> UInt = "LLVMCountParams"
+pub extern "C" fn llvm_count_params(func : LLVMValueRef) -> UInt32 = "LLVMCountParams"
 
 ///|
 /// Obtain the parameters in a function.
@@ -6837,13 +6839,13 @@ pub fn LLVMValueRef::get_params(self : LLVMValueRef) -> Array[LLVMValueRef] {
 /// - see llvm::Function::arg_begin()
 pub extern "C" fn llvm_get_param(
   func : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMValueRef = "LLVMGetParam"
 
 ///|
 pub fn LLVMValueRef::get_param(
   self : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMValueRef {
   llvm_get_param(self, index)
 }
@@ -6936,7 +6938,7 @@ pub fn LLVMValueRef::get_previous_param(self : LLVMValueRef) -> LLVMValueRef {
 /// - see llvm::Argument::addAttr()
 /// - see llvm::AttrBuilder::addAlignmentAttr()
 /// 
-pub extern "C" fn llvm_set_param_alignment(arg : LLVMValueRef, align : UInt) = "LLVMSetParamAlignment"
+pub extern "C" fn llvm_set_param_alignment(arg : LLVMValueRef, align : UInt32) = "LLVMSetParamAlignment"
 
 ///|
 /// Set the alignment for a function parameter.
@@ -6946,7 +6948,7 @@ pub extern "C" fn llvm_set_param_alignment(arg : LLVMValueRef, align : UInt) = "
 /// 
 pub fn LLVMValueRef::set_param_alignment(
   self : LLVMValueRef,
-  align : UInt,
+  align : UInt32,
 ) -> Unit {
   llvm_set_param_alignment(self, align)
 }
@@ -6961,7 +6963,7 @@ extern "C" fn __llvm_add_global_ifunc(
   name : Bytes,
   name_len : UInt64,
   ty : LLVMTypeRef,
-  addr_space : UInt,
+  addr_space : UInt32,
   resolver : LLVMValueRef,
 ) -> LLVMValueRef = "LLVMAddGlobalIFunc"
 
@@ -6973,7 +6975,7 @@ pub fn llvm_add_global_ifunc(
   m : LLVMModuleRef,
   name : String,
   ty : LLVMTypeRef,
-  addr_space : UInt,
+  addr_space : UInt32,
   resolver : LLVMValueRef,
 ) -> LLVMValueRef {
   let name = @utf8.encode(name)
@@ -6995,7 +6997,7 @@ pub fn LLVMModuleRef::add_global_ifunc(
   self : LLVMModuleRef,
   name : String,
   ty : LLVMTypeRef,
-  addr_space : UInt,
+  addr_space : UInt32,
   resolver : LLVMValueRef,
 ) -> LLVMValueRef {
   llvm_add_global_ifunc(self, name, ty, addr_space, resolver)
@@ -7161,7 +7163,7 @@ pub fn LLVMContextRef::md_string_in_context2(
 extern "C" fn __llvm_md_node_in_context2(
   context : LLVMContextRef,
   mds : FixedArray[LLVMMetadataRef],
-  count : UInt,
+  count : UInt32,
 ) -> LLVMMetadataRef = "LLVMMDNodeInContext2"
 
 ///|
@@ -7200,12 +7202,12 @@ pub fn LLVMValueRef::as_metadata(self : LLVMValueRef) -> LLVMMetadataRef {
 #borrow(length)
 extern "C" fn __llvm_get_md_string(
   v : LLVMValueRef,
-  length : Ref[UInt],
+  length : Ref[UInt32],
 ) -> DeferredBorrowedBytes = "LLVMGetMDString"
 
 ///|
 pub fn llvm_get_md_string(v : LLVMValueRef) -> String {
-  let length : Ref[UInt] = Ref(0U)
+  let length : Ref[UInt32] = Ref(0U)
   __llvm_get_md_string(v, length).to_string_with_length(length.val)
 }
 
@@ -7215,10 +7217,10 @@ pub fn LLVMValueRef::get_md_string(self : LLVMValueRef) -> String {
 }
 
 ///|
-pub extern "C" fn llvm_get_md_node_num_operands(v : LLVMValueRef) -> UInt = "LLVMGetMDNodeNumOperands"
+pub extern "C" fn llvm_get_md_node_num_operands(v : LLVMValueRef) -> UInt32 = "LLVMGetMDNodeNumOperands"
 
 ///|
-pub fn LLVMValueRef::get_md_node_num_operands(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_md_node_num_operands(self : LLVMValueRef) -> UInt32 {
   llvm_get_md_node_num_operands(self)
 }
 
@@ -7248,14 +7250,14 @@ extern "C" fn __llvm_get_md_node_operands(
 ///|
 pub extern "C" fn llvm_replace_md_node_operand_with(
   v : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
   replacement : LLVMMetadataRef,
 ) = "LLVMReplaceMDNodeOperandWith"
 
 ///|
 pub fn LLVMValueRef::replace_md_node_operand_with(
   self : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
   replacement : LLVMMetadataRef,
 ) -> Unit {
   llvm_replace_md_node_operand_with(self, index, replacement)
@@ -7266,7 +7268,7 @@ pub fn LLVMValueRef::replace_md_node_operand_with(
 extern "C" fn __llvm_md_string_in_context(
   context : LLVMContextRef,
   str : Bytes,
-  s_len : UInt,
+  s_len : UInt32,
 ) -> LLVMValueRef = "LLVMMDStringInContext"
 
 ///|
@@ -7288,7 +7290,7 @@ pub fn LLVMContextRef::md_string_in_context(
 
 ///|
 #borrow(str)
-extern "C" fn __llvm_md_string(str : Bytes, s_len : UInt) -> LLVMValueRef = "LLVMMDString"
+extern "C" fn __llvm_md_string(str : Bytes, s_len : UInt32) -> LLVMValueRef = "LLVMMDString"
 
 ///|
 pub fn llvm_md_string(str : String) -> LLVMValueRef {
@@ -7316,7 +7318,7 @@ pub fn llvm_md_node_in_context(
 extern "C" fn __llvm_md_node_in_context(
   context : LLVMContextRef,
   vals : FixedArray[LLVMValueRef],
-  count : UInt,
+  count : UInt32,
 ) -> LLVMValueRef = "LLVMMDNodeInContext"
 
 ///|
@@ -7338,7 +7340,7 @@ pub fn llvm_md_node(vals : Array[LLVMValueRef]) -> LLVMValueRef {
 #borrow(vals)
 extern "C" fn __llvm_md_node(
   vals : FixedArray[LLVMValueRef],
-  count : UInt,
+  count : UInt32,
 ) -> LLVMValueRef = "LLVMMDNode"
 
 ///|
@@ -7348,7 +7350,7 @@ extern "C" fn __llvm_create_operand_bundle(
   tag : Bytes,
   tag_len : UInt64,
   args : FixedArray[LLVMValueRef],
-  num_args : UInt,
+  num_args : UInt32,
 ) -> LLVMOperandBundleRef = "LLVMCreateOperandBundle"
 
 ///|
@@ -7391,11 +7393,13 @@ pub fn llvm_get_operand_bundle_tag(
 /// Get the number of arguments in an operand bundle.
 pub extern "C" fn llvm_get_num_operand_bundle_args(
   bundle : LLVMOperandBundleRef,
-) -> UInt = "LLVMGetNumOperandBundleArgs"
+) -> UInt32 = "LLVMGetNumOperandBundleArgs"
 
 ///|
 /// Get the number of arguments in an operand bundle.
-pub fn LLVMOperandBundleRef::get_num_args(self : LLVMOperandBundleRef) -> UInt {
+pub fn LLVMOperandBundleRef::get_num_args(
+  self : LLVMOperandBundleRef,
+) -> UInt32 {
   llvm_get_num_operand_bundle_args(self)
 }
 
@@ -7403,14 +7407,14 @@ pub fn LLVMOperandBundleRef::get_num_args(self : LLVMOperandBundleRef) -> UInt {
 /// Get the argument at the specified index in an operand bundle.
 pub extern "C" fn llvm_get_operand_bundle_arg_at_index(
   bundle : LLVMOperandBundleRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMValueRef = "LLVMGetOperandBundleArgAtIndex"
 
 ///|
 /// Get the argument at the specified index in an operand bundle.
 pub fn LLVMOperandBundleRef::get_arg(
   self : LLVMOperandBundleRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMValueRef {
   llvm_get_operand_bundle_arg_at_index(self, index)
 }
@@ -7505,11 +7509,11 @@ pub fn LLVMBasicBlockRef::get_terminator(
 
 ///|
 /// Get the first instruction in a basic block.
-pub extern "C" fn llvm_count_basic_blocks(func : LLVMValueRef) -> UInt = "LLVMCountBasicBlocks"
+pub extern "C" fn llvm_count_basic_blocks(func : LLVMValueRef) -> UInt32 = "LLVMCountBasicBlocks"
 
 ///|
 /// Get the first instruction in a basic block.
-pub fn LLVMValueRef::count_basic_blocks(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::count_basic_blocks(self : LLVMValueRef) -> UInt32 {
   llvm_count_basic_blocks(self)
 }
 
@@ -7834,14 +7838,14 @@ pub fn LLVMValueRef::has_metadata(self : LLVMValueRef) -> Bool {
 /// Get the metadata of a value.
 pub extern "C" fn llvm_get_metadata(
   val : LLVMValueRef,
-  kind_id : UInt,
+  kind_id : UInt32,
 ) -> LLVMValueRef = "LLVMGetMetadata"
 
 ///|
 /// Get the metadata of a value.
 pub fn LLVMValueRef::get_metadata(
   self : LLVMValueRef,
-  kind_id : UInt,
+  kind_id : UInt32,
 ) -> LLVMValueRef {
   llvm_get_metadata(self, kind_id)
 }
@@ -7850,7 +7854,7 @@ pub fn LLVMValueRef::get_metadata(
 /// Set the metadata of a value.
 pub extern "C" fn llvm_set_metadata(
   val : LLVMValueRef,
-  kind_id : UInt,
+  kind_id : UInt32,
   node : LLVMValueRef,
 ) = "LLVMSetMetadata"
 
@@ -7858,7 +7862,7 @@ pub extern "C" fn llvm_set_metadata(
 /// Set the metadata of a value.
 pub fn LLVMValueRef::set_metadata(
   self : LLVMValueRef,
-  kind_id : UInt,
+  kind_id : UInt32,
   node : LLVMValueRef,
 ) -> Unit {
   llvm_set_metadata(self, kind_id, node)
@@ -7944,7 +7948,7 @@ pub fn LLVMValueRef::delete_instruction(self : LLVMValueRef) -> Unit {
 /// Obtain the code opcode for an individual instruction.
 /// 
 /// - see llvm::Instruction::getOpCode()
-extern "C" fn __llvm_get_instruction_opcode(inst : LLVMValueRef) -> Int = "__llvm_get_instruction_opcode"
+extern "C" fn __llvm_get_instruction_opcode(inst : LLVMValueRef) -> Int32 = "__llvm_get_instruction_opcode"
 
 ///|
 pub fn llvm_get_instruction_opcode(inst : LLVMValueRef) -> LLVMOpcode {
@@ -7958,7 +7962,7 @@ pub fn llvm_get_instruction_opcode(inst : LLVMValueRef) -> LLVMOpcode {
 /// This is only valid for instructions that correspond to llvm::ICmpInst.
 /// 
 /// - see llvm::ICmpInst::getPredicate()
-extern "C" fn __llvm_get_icmp_predicate(inst : LLVMValueRef) -> Int = "__llvm_get_icmp_predicate"
+extern "C" fn __llvm_get_icmp_predicate(inst : LLVMValueRef) -> Int32 = "__llvm_get_icmp_predicate"
 
 ///|
 /// Obtain the predicate of an instruction.
@@ -7989,7 +7993,7 @@ pub fn LLVMValueRef::get_icmp_predicate(
 /// This is only valid for instructions that correspond to llvm::FCmpInst.
 /// 
 /// - see llvm::FCmpInst::getPredicate()
-extern "C" fn __llvm_get_fcmp_predicate(inst : LLVMValueRef) -> Int = "__llvm_get_fcmp_predicate"
+extern "C" fn __llvm_get_fcmp_predicate(inst : LLVMValueRef) -> Int32 = "__llvm_get_fcmp_predicate"
 
 ///|
 pub fn llvm_get_fcmp_predicate(inst : LLVMValueRef) -> LLVMRealPredicate {
@@ -8134,7 +8138,7 @@ pub fn LLVMDbgRecordRef::get_previous_dbg_record(
 /// - see llvm::CallInst::getNumArgOperands()
 /// - see llvm::InvokeInst::getNumArgOperands()
 /// - see llvm::FuncletPadInst::getNumArgOperands()
-pub extern "C" fn llvm_get_num_arg_operands(instr : LLVMValueRef) -> UInt = "LLVMGetNumArgOperands"
+pub extern "C" fn llvm_get_num_arg_operands(instr : LLVMValueRef) -> UInt32 = "LLVMGetNumArgOperands"
 
 ///|
 /// Obtain the argument count for a call instruction.
@@ -8145,7 +8149,7 @@ pub extern "C" fn llvm_get_num_arg_operands(instr : LLVMValueRef) -> UInt = "LLV
 /// - see llvm::CallInst::getNumArgOperands()
 /// - see llvm::InvokeInst::getNumArgOperands()
 /// - see llvm::FuncletPadInst::getNumArgOperands()
-pub fn LLVMValueRef::get_num_arg_operands(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_num_arg_operands(self : LLVMValueRef) -> UInt32 {
   llvm_get_num_arg_operands(self)
 }
 
@@ -8160,7 +8164,7 @@ pub fn LLVMValueRef::get_num_arg_operands(self : LLVMValueRef) -> UInt {
 /// 
 pub extern "C" fn llvm_set_instruction_call_conv(
   instr : LLVMValueRef,
-  cc : UInt,
+  cc : UInt32,
 ) = "LLVMSetInstructionCallConv"
 
 ///|
@@ -8174,7 +8178,7 @@ pub extern "C" fn llvm_set_instruction_call_conv(
 /// 
 pub fn LLVMValueRef::set_instruction_call_conv(
   self : LLVMValueRef,
-  cc : UInt,
+  cc : UInt32,
 ) -> Unit {
   llvm_set_instruction_call_conv(self, cc)
 }
@@ -8186,7 +8190,9 @@ pub fn LLVMValueRef::set_instruction_call_conv(
 /// usage.
 /// 
 /// - see LLVMSetInstructionCallConv()
-pub extern "C" fn llvm_get_instruction_call_conv(instr : LLVMValueRef) -> UInt = "LLVMGetInstructionCallConv"
+pub extern "C" fn llvm_get_instruction_call_conv(
+  instr : LLVMValueRef,
+) -> UInt32 = "LLVMGetInstructionCallConv"
 
 ///|
 /// Obtain the calling convention for a call instruction.
@@ -8195,7 +8201,7 @@ pub extern "C" fn llvm_get_instruction_call_conv(instr : LLVMValueRef) -> UInt =
 /// usage.
 /// 
 /// - see LLVMSetInstructionCallConv()
-pub fn LLVMValueRef::get_instruction_call_conv(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_instruction_call_conv(self : LLVMValueRef) -> UInt32 {
   llvm_get_instruction_call_conv(self)
 }
 
@@ -8203,14 +8209,14 @@ pub fn LLVMValueRef::get_instruction_call_conv(self : LLVMValueRef) -> UInt {
 pub extern "C" fn llvm_set_instr_param_alignment(
   instr : LLVMValueRef,
   idx : LLVMAttributeIndex,
-  align : UInt,
+  align : UInt32,
 ) = "LLVMSetInstrParamAlignment"
 
 ///|
 pub fn LLVMValueRef::set_instr_param_alignment(
   self : LLVMValueRef,
   idx : LLVMAttributeIndex,
-  align : UInt,
+  align : UInt32,
 ) -> Unit {
   llvm_set_instr_param_alignment(self, idx, align)
 }
@@ -8226,7 +8232,7 @@ pub extern "C" fn llvm_add_call_site_attribute(
 pub extern "C" fn llvm_get_call_site_attribute_count(
   c : LLVMValueRef,
   idx : LLVMAttributeIndex,
-) -> UInt = "LLVMGetCallSiteAttributeCount"
+) -> UInt32 = "LLVMGetCallSiteAttributeCount"
 
 ///|
 //pub extern "C" fn llvm_get_call_site_attributes(
@@ -8238,7 +8244,7 @@ pub extern "C" fn llvm_get_call_site_attribute_count(
 pub extern "C" fn llvm_get_call_site_enum_attribute(
   c : LLVMValueRef,
   idx : LLVMAttributeIndex,
-  kind_id : UInt,
+  kind_id : UInt32,
 ) -> LLVMAttributeRef = "LLVMGetCallSiteEnumAttribute"
 
 ///|
@@ -8247,7 +8253,7 @@ extern "C" fn __llvm_get_call_site_string_attribute(
   c : LLVMValueRef,
   idx : LLVMAttributeIndex,
   k : Bytes,
-  k_len : UInt,
+  k_len : UInt32,
 ) -> LLVMAttributeRef = "LLVMGetCallSiteStringAttribute"
 
 ///|
@@ -8269,7 +8275,7 @@ pub fn llvm_get_call_site_string_attribute(
 pub extern "C" fn llvm_remove_call_site_enum_attribute(
   c : LLVMValueRef,
   idx : LLVMAttributeIndex,
-  kind_id : UInt,
+  kind_id : UInt32,
 ) = "LLVMRemoveCallSiteEnumAttribute"
 
 ///|
@@ -8278,7 +8284,7 @@ extern "C" fn __llvm_remove_call_site_string_attribute(
   c : LLVMValueRef,
   idx : LLVMAttributeIndex,
   k : Bytes,
-  k_len : UInt,
+  k_len : UInt32,
 ) = "LLVMRemoveCallSiteStringAttribute"
 
 ///|
@@ -8342,7 +8348,7 @@ pub fn LLVMValueRef::get_called_value(self : LLVMValueRef) -> LLVMValueRef {
 /// This only works on llvm::CallInst and llvm::InvokeInst instructions.
 /// 
 /// - see llvm::CallBase::getNumOperandBundles()
-pub extern "C" fn llvm_get_num_operand_bundles(c : LLVMValueRef) -> UInt = "LLVMGetNumOperandBundles"
+pub extern "C" fn llvm_get_num_operand_bundles(c : LLVMValueRef) -> UInt32 = "LLVMGetNumOperandBundles"
 
 ///|
 /// Obtain the number of operand bundles attached to this instruction.
@@ -8350,7 +8356,7 @@ pub extern "C" fn llvm_get_num_operand_bundles(c : LLVMValueRef) -> UInt = "LLVM
 /// This only works on llvm::CallInst and llvm::InvokeInst instructions.
 /// 
 /// - see llvm::CallBase::getNumOperandBundles()
-pub fn LLVMValueRef::get_num_operand_bundles(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_num_operand_bundles(self : LLVMValueRef) -> UInt32 {
   llvm_get_num_operand_bundles(self)
 }
 
@@ -8362,7 +8368,7 @@ pub fn LLVMValueRef::get_num_operand_bundles(self : LLVMValueRef) -> UInt {
 /// This only works on llvm::CallInst and llvm::InvokeInst instructions.
 pub extern "C" fn llvm_get_operand_bundle_at_index(
   c : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMOperandBundleRef = "LLVMGetOperandBundleAtIndex"
 
 ///|
@@ -8373,7 +8379,7 @@ pub extern "C" fn llvm_get_operand_bundle_at_index(
 /// This only works on llvm::CallInst and llvm::InvokeInst instructions.
 pub fn LLVMValueRef::get_operand_bundle_at_index(
   self : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMOperandBundleRef {
   llvm_get_operand_bundle_at_index(self, index)
 }
@@ -8447,7 +8453,7 @@ pub fn LLVMValueRef::set_tail_call(
 /// Obtain a tail call kind of the call instruction.
 /// 
 /// - see llvm::CallInst::setTailCallKind()
-extern "C" fn __llvm_get_tail_call_kind(call_inst : LLVMValueRef) -> Int = "__llvm_get_tail_call_kind"
+extern "C" fn __llvm_get_tail_call_kind(call_inst : LLVMValueRef) -> Int32 = "__llvm_get_tail_call_kind"
 
 ///|
 /// Obtain a tail call kind of the call instruction.
@@ -8471,7 +8477,7 @@ pub fn LLVMValueRef::get_tail_call_kind(
 /// Set the call kind of the call instruction.
 /// 
 /// - see llvm::CallInst::getTailCallKind()
-extern "C" fn __llvm_set_tail_call_kind(call_inst : LLVMValueRef, kind : Int) = "__llvm_set_tail_call_kind"
+extern "C" fn __llvm_set_tail_call_kind(call_inst : LLVMValueRef, kind : Int32) = "__llvm_set_tail_call_kind"
 
 ///|
 /// Set the call kind of the call instruction.
@@ -8619,7 +8625,7 @@ pub fn LLVMValueRef::get_call_br_default_dest(
 /// - see llvm::CallBrInst::getNumIndirectDests()
 pub extern "C" fn llvm_get_call_br_num_indirect_dests(
   call_br : LLVMValueRef,
-) -> UInt = "LLVMGetCallBrNumIndirectDests"
+) -> UInt32 = "LLVMGetCallBrNumIndirectDests"
 
 ///|
 /// Get the number of indirect destinations of a CallBr instruction.
@@ -8627,7 +8633,7 @@ pub extern "C" fn llvm_get_call_br_num_indirect_dests(
 /// - see llvm::CallBrInst::getNumIndirectDests()
 pub fn LLVMValueRef::get_call_br_num_indirect_dests(
   self : LLVMValueRef,
-) -> UInt {
+) -> UInt32 {
   llvm_get_call_br_num_indirect_dests(self)
 }
 
@@ -8637,7 +8643,7 @@ pub fn LLVMValueRef::get_call_br_num_indirect_dests(
 /// - see llvm::CallBrInst::getIndirectDest()
 pub extern "C" fn llvm_get_call_br_indirect_dest(
   call_br : LLVMValueRef,
-  idx : UInt,
+  idx : UInt32,
 ) -> LLVMBasicBlockRef = "LLVMGetCallBrIndirectDest"
 
 ///|
@@ -8646,7 +8652,7 @@ pub extern "C" fn llvm_get_call_br_indirect_dest(
 /// - see llvm::CallBrInst::getIndirectDest()
 pub fn LLVMValueRef::get_call_br_indirect_dest(
   self : LLVMValueRef,
-  idx : UInt,
+  idx : UInt32,
 ) -> LLVMBasicBlockRef {
   llvm_get_call_br_indirect_dest(self, idx)
 }
@@ -8655,13 +8661,13 @@ pub fn LLVMValueRef::get_call_br_indirect_dest(
 /// Return the number of successors that this terminator has.
 /// 
 /// - see llvm::Instruction::getNumSuccessors
-pub extern "C" fn llvm_get_num_successors(term : LLVMValueRef) -> UInt = "LLVMGetNumSuccessors"
+pub extern "C" fn llvm_get_num_successors(term : LLVMValueRef) -> UInt32 = "LLVMGetNumSuccessors"
 
 ///|
 /// Return the number of successors that this terminator has.
 /// 
 /// - see llvm::Instruction::getNumSuccessors
-pub fn LLVMValueRef::get_num_successors(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_num_successors(self : LLVMValueRef) -> UInt32 {
   llvm_get_num_successors(self)
 }
 
@@ -8671,7 +8677,7 @@ pub fn LLVMValueRef::get_num_successors(self : LLVMValueRef) -> UInt {
 /// - see llvm::Instruction::getSuccessor
 pub extern "C" fn llvm_get_successor(
   term : LLVMValueRef,
-  i : UInt,
+  i : UInt32,
 ) -> LLVMBasicBlockRef = "LLVMGetSuccessor"
 
 ///|
@@ -8680,7 +8686,7 @@ pub extern "C" fn llvm_get_successor(
 /// - see llvm::Instruction::getSuccessor
 pub fn LLVMValueRef::get_successor(
   self : LLVMValueRef,
-  i : UInt,
+  i : UInt32,
 ) -> LLVMBasicBlockRef {
   llvm_get_successor(self, i)
 }
@@ -8691,7 +8697,7 @@ pub fn LLVMValueRef::get_successor(
 /// - see llvm::Instruction::setSuccessor
 pub extern "C" fn llvm_set_successor(
   term : LLVMValueRef,
-  i : UInt,
+  i : UInt32,
   block : LLVMBasicBlockRef,
 ) = "LLVMSetSuccessor"
 
@@ -8701,7 +8707,7 @@ pub extern "C" fn llvm_set_successor(
 /// - see llvm::Instruction::setSuccessor
 pub fn LLVMValueRef::set_successor(
   self : LLVMValueRef,
-  i : UInt,
+  i : UInt32,
   block : LLVMBasicBlockRef,
 ) -> Unit {
   llvm_set_successor(self, i, block)
@@ -8885,16 +8891,16 @@ extern "C" fn __llvm_add_incoming(
   phi_node : LLVMValueRef,
   incoming_values : FixedArray[LLVMValueRef],
   incoming_blocks : FixedArray[LLVMBasicBlockRef],
-  count : UInt,
+  count : UInt32,
 ) = "LLVMAddIncoming"
 
 ///|
 /// Obtain the number of incoming basic blocks to a PHI node.
-pub extern "C" fn llvm_count_incoming(phi_node : LLVMValueRef) -> UInt = "LLVMCountIncoming"
+pub extern "C" fn llvm_count_incoming(phi_node : LLVMValueRef) -> UInt32 = "LLVMCountIncoming"
 
 ///|
 /// Obtain the number of incoming basic blocks to a PHI node.
-pub fn LLVMValueRef::count_incoming(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::count_incoming(self : LLVMValueRef) -> UInt32 {
   llvm_count_incoming(self)
 }
 
@@ -8902,14 +8908,14 @@ pub fn LLVMValueRef::count_incoming(self : LLVMValueRef) -> UInt {
 /// Obtain an incoming value to a PHI node as an LLVMValueRef.
 pub extern "C" fn llvm_get_incoming_value(
   phi_node : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMValueRef = "LLVMGetIncomingValue"
 
 ///|
 /// Obtain an incoming value to a PHI node as an LLVMValueRef.
 pub fn LLVMValueRef::get_incoming_value(
   self : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMValueRef {
   llvm_get_incoming_value(self, index)
 }
@@ -8918,14 +8924,14 @@ pub fn LLVMValueRef::get_incoming_value(
 /// Obtain an incoming value to a PHI node as an LLVMBasicBlockRef.
 pub extern "C" fn llvm_get_incoming_block(
   phi_node : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMBasicBlockRef = "LLVMGetIncomingBlock"
 
 ///|
 /// Obtain an incoming value to a PHI node as an LLVMBasicBlockRef.
 pub fn LLVMValueRef::get_incoming_block(
   self : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
 ) -> LLVMBasicBlockRef {
   llvm_get_incoming_block(self, index)
 }
@@ -8934,24 +8940,24 @@ pub fn LLVMValueRef::get_incoming_block(
 /// Obtain the number of indices.
 ///
 /// NB: This also works on GEP operators.
-pub extern "C" fn llvm_get_num_indices(inst : LLVMValueRef) -> UInt = "LLVMGetNumIndices"
+pub extern "C" fn llvm_get_num_indices(inst : LLVMValueRef) -> UInt32 = "LLVMGetNumIndices"
 
 ///|
 /// Obtain the number of indices.
 ///
 /// NB: This also works on GEP operators.
-pub fn LLVMValueRef::get_num_indices(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_num_indices(self : LLVMValueRef) -> UInt32 {
   llvm_get_num_indices(self)
 }
 
 ///|
 /// Obtain the indices as an array.
 // FIXME: Not implemented
-pub extern "C" fn llvm_get_indices(inst : LLVMValueRef) -> Array[UInt] = "__llvm_get_indices"
+pub extern "C" fn llvm_get_indices(inst : LLVMValueRef) -> Array[UInt32] = "__llvm_get_indices"
 
 ///|
 /// Obtain the indices as an array.
-pub fn LLVMValueRef::get_indices(self : LLVMValueRef) -> Array[UInt] {
+pub fn LLVMValueRef::get_indices(self : LLVMValueRef) -> Array[UInt32] {
   llvm_get_indices(self)
 }
 
@@ -9331,7 +9337,7 @@ pub fn llvm_build_aggregate_ret(
 extern "C" fn __llvm_build_aggregate_ret(
   builder : LLVMBuilderRef,
   ret_vals : FixedArray[LLVMValueRef],
-  n : UInt,
+  n : UInt32,
 ) -> LLVMValueRef = "LLVMBuildAggregateRet"
 
 ///|
@@ -9385,7 +9391,7 @@ pub extern "C" fn llvm_build_switch(
   builder : LLVMBuilderRef,
   v : LLVMValueRef,
   else_block : LLVMBasicBlockRef,
-  num_cases : UInt,
+  num_cases : UInt32,
 ) -> LLVMValueRef = "LLVMBuildSwitch"
 
 ///|
@@ -9394,7 +9400,7 @@ pub fn LLVMBuilderRef::build_switch(
   self : LLVMBuilderRef,
   v : LLVMValueRef,
   else_block : LLVMBasicBlockRef,
-  num_cases : UInt,
+  num_cases : UInt32,
 ) -> LLVMValueRef {
   llvm_build_switch(self, v, else_block, num_cases)
 }
@@ -9404,7 +9410,7 @@ pub fn LLVMBuilderRef::build_switch(
 pub extern "C" fn llvm_build_indirect_br(
   builder : LLVMBuilderRef,
   addr : LLVMValueRef,
-  num_dests : UInt,
+  num_dests : UInt32,
 ) -> LLVMValueRef = "LLVMBuildIndirectBr"
 
 ///|
@@ -9412,7 +9418,7 @@ pub extern "C" fn llvm_build_indirect_br(
 pub fn LLVMBuilderRef::build_indirect_br(
   self : LLVMBuilderRef,
   addr : LLVMValueRef,
-  num_dests : UInt,
+  num_dests : UInt32,
 ) -> LLVMValueRef {
   llvm_build_indirect_br(self, addr, num_dests)
 }
@@ -9426,11 +9432,11 @@ extern "C" fn __llvm_build_call_br(
   func : LLVMValueRef,
   default_dest : LLVMBasicBlockRef,
   indirect_dests : FixedArray[LLVMBasicBlockRef],
-  num_indirect_dests : UInt,
+  num_indirect_dests : UInt32,
   args : FixedArray[LLVMValueRef],
-  num_args : UInt,
+  num_args : UInt32,
   bundles : FixedArray[LLVMOperandBundleRef],
-  num_bundles : UInt,
+  num_bundles : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildCallBr"
 
@@ -9492,7 +9498,7 @@ extern "C" fn __llvm_build_invoke2(
   ty : LLVMTypeRef,
   func : LLVMValueRef,
   args : FixedArray[LLVMValueRef],
-  num_args : UInt,
+  num_args : UInt32,
   then : LLVMBasicBlockRef,
   catch_block : LLVMBasicBlockRef,
   name : Utf8Z,
@@ -9545,11 +9551,11 @@ extern "C" fn __llvm_build_invoke_with_operand_bundles(
   ty : LLVMTypeRef,
   func : LLVMValueRef,
   args : FixedArray[LLVMValueRef],
-  num_args : UInt,
+  num_args : UInt32,
   then : LLVMBasicBlockRef,
   catch_block : LLVMBasicBlockRef,
   bundles : FixedArray[LLVMOperandBundleRef],
-  num_bundles : UInt,
+  num_bundles : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildInvokeWithOperandBundles"
 
@@ -9635,7 +9641,7 @@ extern "C" fn __llvm_build_landing_pad(
   builder : LLVMBuilderRef,
   ty : LLVMTypeRef,
   pers_fn : LLVMValueRef,
-  num_clauses : UInt,
+  num_clauses : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildLandingPad"
 
@@ -9645,7 +9651,7 @@ pub fn llvm_build_landing_pad(
   builder : LLVMBuilderRef,
   ty : LLVMTypeRef,
   pers_fn : LLVMValueRef,
-  num_clauses : UInt,
+  num_clauses : UInt32,
   name : String,
 ) -> LLVMValueRef raise CStringError {
   __llvm_build_landing_pad(
@@ -9663,7 +9669,7 @@ pub fn LLVMBuilderRef::build_landing_pad(
   self : LLVMBuilderRef,
   ty : LLVMTypeRef,
   pers_fn : LLVMValueRef,
-  num_clauses : UInt,
+  num_clauses : UInt32,
   name : String,
 ) -> LLVMValueRef raise CStringError {
   llvm_build_landing_pad(self, ty, pers_fn, num_clauses, name)
@@ -9712,7 +9718,7 @@ extern "C" fn __llvm_build_catch_pad(
   builder : LLVMBuilderRef,
   parent_pad : LLVMValueRef,
   args : FixedArray[LLVMValueRef],
-  num_args : UInt,
+  num_args : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "__llvm_build_catch_pad"
 
@@ -9753,7 +9759,7 @@ extern "C" fn __llvm_build_cleanup_pad(
   builder : LLVMBuilderRef,
   parent_pad : LLVMValueRef,
   args : FixedArray[LLVMValueRef],
-  num_args : UInt,
+  num_args : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildCleanupPad"
 
@@ -9794,7 +9800,7 @@ extern "C" fn __llvm_build_catch_switch(
   builder : LLVMBuilderRef,
   parent_pad : LLVMValueRef,
   unwind_bb : LLVMBasicBlockRef,
-  num_handlers : UInt,
+  num_handlers : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildCatchSwitch"
 
@@ -9804,7 +9810,7 @@ pub fn llvm_build_catch_switch(
   builder : LLVMBuilderRef,
   parent_pad : LLVMValueRef,
   unwind_bb : LLVMBasicBlockRef,
-  num_handlers : UInt,
+  num_handlers : UInt32,
   name : String,
 ) -> LLVMValueRef raise CStringError {
   __llvm_build_catch_switch(
@@ -9822,7 +9828,7 @@ pub fn LLVMBuilderRef::build_catch_switch(
   self : LLVMBuilderRef,
   parent_pad : LLVMValueRef,
   unwind_bb : LLVMBasicBlockRef,
-  num_handlers : UInt,
+  num_handlers : UInt32,
   name : String,
 ) -> LLVMValueRef raise CStringError {
   llvm_build_catch_switch(self, parent_pad, unwind_bb, num_handlers, name)
@@ -9864,11 +9870,11 @@ pub fn LLVMValueRef::add_destination(
 
 ///|
 /// Get the number of clauses on the landingpad instruction.
-pub extern "C" fn llvm_get_num_clauses(landing_pad : LLVMValueRef) -> UInt = "LLVMGetNumClauses"
+pub extern "C" fn llvm_get_num_clauses(landing_pad : LLVMValueRef) -> UInt32 = "LLVMGetNumClauses"
 
 ///|
 /// Get the number of clauses on the landingpad instruction.
-pub fn LLVMValueRef::get_num_clauses(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_num_clauses(self : LLVMValueRef) -> UInt32 {
   llvm_get_num_clauses(self)
 }
 
@@ -9876,14 +9882,14 @@ pub fn LLVMValueRef::get_num_clauses(self : LLVMValueRef) -> UInt {
 /// Get the value of the clause at index Idx on the landingpad instruction.
 pub extern "C" fn llvm_get_clause(
   landing_pad : LLVMValueRef,
-  idx : UInt,
+  idx : UInt32,
 ) -> LLVMValueRef = "LLVMGetClause"
 
 ///|
 /// Get the value of the clause at index Idx on the landingpad instruction.
 pub fn LLVMValueRef::get_clause(
   self : LLVMValueRef,
-  idx : UInt,
+  idx : UInt32,
 ) -> LLVMValueRef {
   llvm_get_clause(self, idx)
 }
@@ -9933,7 +9939,7 @@ pub extern "C" fn llvm_add_handler(
 
 ///|
 /// Get the number of handlers on the catchswitch instruction.
-pub extern "C" fn llvm_get_num_handlers(catch_switch : LLVMValueRef) -> UInt = "LLVMGetNumHandlers"
+pub extern "C" fn llvm_get_num_handlers(catch_switch : LLVMValueRef) -> UInt32 = "LLVMGetNumHandlers"
 
 ///|
 /// Obtain the basic blocks acting as handlers for a catchswitch instruction.
@@ -9954,14 +9960,14 @@ pub extern "C" fn llvm_get_handlers(
 /// Get the number of funcletpad arguments.
 pub extern "C" fn llvm_get_arg_operand(
   funclet : LLVMValueRef,
-  i : UInt,
+  i : UInt32,
 ) -> LLVMValueRef = "LLVMGetArgOperand"
 
 ///|
 /// Set a funcletpad argument at the given index.
 pub extern "C" fn llvm_set_arg_operand(
   funclet : LLVMValueRef,
-  i : UInt,
+  i : UInt32,
   value : LLVMValueRef,
 ) = "LLVMSetArgOperand"
 
@@ -10537,7 +10543,7 @@ pub fn llvm_build_xor(
 #borrow(name)
 extern "C" fn __llvm_build_bin_op(
   builder : LLVMBuilderRef,
-  op : Int,
+  op : Int32,
   lhs : LLVMValueRef,
   rhs : LLVMValueRef,
   name : Utf8Z,
@@ -11022,7 +11028,7 @@ pub extern "C" fn llvm_build_mem_set(
   ptr : LLVMValueRef,
   val : LLVMValueRef,
   len : LLVMValueRef,
-  align : UInt,
+  align : UInt32,
 ) -> LLVMValueRef = "LLVMBuildMemSet"
 
 ///|
@@ -11034,7 +11040,7 @@ pub fn LLVMBuilderRef::build_mem_set(
   ptr : LLVMValueRef,
   val : LLVMValueRef,
   len : LLVMValueRef,
-  align : UInt,
+  align : UInt32,
 ) -> LLVMValueRef {
   llvm_build_mem_set(self, ptr, val, len, align)
 }
@@ -11046,9 +11052,9 @@ pub fn LLVMBuilderRef::build_mem_set(
 pub extern "C" fn llvm_build_mem_cpy(
   builder : LLVMBuilderRef,
   dst : LLVMValueRef,
-  dst_align : UInt,
+  dst_align : UInt32,
   src : LLVMValueRef,
-  src_align : UInt,
+  src_align : UInt32,
   size : LLVMValueRef,
 ) -> LLVMValueRef = "LLVMBuildMemCpy"
 
@@ -11059,9 +11065,9 @@ pub extern "C" fn llvm_build_mem_cpy(
 pub fn LLVMBuilderRef::build_mem_cpy(
   self : LLVMBuilderRef,
   dst : LLVMValueRef,
-  dst_align : UInt,
+  dst_align : UInt32,
   src : LLVMValueRef,
-  src_align : UInt,
+  src_align : UInt32,
   size : LLVMValueRef,
 ) -> LLVMValueRef {
   llvm_build_mem_cpy(self, dst, dst_align, src, src_align, size)
@@ -11074,9 +11080,9 @@ pub fn LLVMBuilderRef::build_mem_cpy(
 pub extern "C" fn llvm_build_mem_move(
   builder : LLVMBuilderRef,
   dst : LLVMValueRef,
-  dst_align : UInt,
+  dst_align : UInt32,
   src : LLVMValueRef,
-  src_align : UInt,
+  src_align : UInt32,
   size : LLVMValueRef,
 ) -> LLVMValueRef = "LLVMBuildMemMove"
 
@@ -11087,9 +11093,9 @@ pub extern "C" fn llvm_build_mem_move(
 pub fn LLVMBuilderRef::build_mem_move(
   self : LLVMBuilderRef,
   dst : LLVMValueRef,
-  dst_align : UInt,
+  dst_align : UInt32,
   src : LLVMValueRef,
-  src_align : UInt,
+  src_align : UInt32,
   size : LLVMValueRef,
 ) -> LLVMValueRef {
   llvm_build_mem_move(self, dst, dst_align, src, src_align, size)
@@ -11229,7 +11235,7 @@ extern "C" fn __llvm_build_gep2(
   ty : LLVMTypeRef,
   pointer : LLVMValueRef,
   indices : FixedArray[LLVMValueRef],
-  num_indices : UInt,
+  num_indices : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildGEP2"
 
@@ -11273,7 +11279,7 @@ extern "C" fn __llvm_build_in_bounds_gep2(
   ty : LLVMTypeRef,
   pointer : LLVMValueRef,
   indices : FixedArray[LLVMValueRef],
-  num_indices : UInt,
+  num_indices : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildInBoundsGEP2"
 
@@ -11329,7 +11335,7 @@ extern "C" fn __llvm_build_struct_gep2(
   builder : LLVMBuilderRef,
   ty : LLVMTypeRef,
   pointer : LLVMValueRef,
-  idx : UInt,
+  idx : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildStructGEP2"
 
@@ -11339,7 +11345,7 @@ pub fn llvm_build_struct_gep2(
   builder : LLVMBuilderRef,
   ty : LLVMTypeRef,
   pointer : LLVMValueRef,
-  idx : UInt,
+  idx : UInt32,
   name : String,
 ) -> LLVMValueRef raise CStringError {
   __llvm_build_struct_gep2(builder, ty, pointer, idx, Utf8Z::from_string(name))
@@ -11351,7 +11357,7 @@ pub fn LLVMBuilderRef::build_struct_gep2(
   self : LLVMBuilderRef,
   ty : LLVMTypeRef,
   pointer : LLVMValueRef,
-  idx : UInt,
+  idx : UInt32,
   name : String,
 ) -> LLVMValueRef raise CStringError {
   llvm_build_struct_gep2(self, ty, pointer, idx, name)
@@ -11497,7 +11503,7 @@ pub fn LLVMValueRef::set_weak(self : LLVMValueRef, is_weak : Bool) -> Unit {
 
 ///|
 /// Get the atomic ordering for a memory access instruction.
-extern "C" fn __llvm_get_ordering(memory_access_inst : LLVMValueRef) -> Int = "__llvm_get_ordering"
+extern "C" fn __llvm_get_ordering(memory_access_inst : LLVMValueRef) -> Int32 = "__llvm_get_ordering"
 
 ///|
 /// Get the atomic ordering for a memory access instruction.
@@ -11511,7 +11517,7 @@ pub fn llvm_get_ordering(
 /// Set the atomic ordering for a memory access instruction.
 extern "C" fn __llvm_set_ordering(
   memory_access_inst : LLVMValueRef,
-  ordering : Int,
+  ordering : Int32,
 ) = "__llvm_set_ordering"
 
 ///|
@@ -11534,7 +11540,7 @@ pub fn LLVMValueRef::set_ordering(
 /// Get the atomic rmw operation for an atomic rmw instruction.
 extern "C" fn __llvm_get_atomic_rmw_bin_op(
   atomic_rmw_inst : LLVMValueRef,
-) -> Int = "__llvm_get_atomic_rmw_bin_op"
+) -> Int32 = "__llvm_get_atomic_rmw_bin_op"
 
 ///|
 pub fn llvm_get_atomic_rmw_bin_op(
@@ -11555,7 +11561,7 @@ pub fn LLVMValueRef::get_atomic_rmw_bin_op(
 /// Set the atomic rmw operation for an atomic rmw instruction.
 extern "C" fn __llvm_set_atomic_rmw_bin_op(
   atomic_rmw_inst : LLVMValueRef,
-  bin_op : Int,
+  bin_op : Int32,
 ) = "__llvm_set_atomic_rmw_bin_op"
 
 ///|
@@ -12108,7 +12114,7 @@ pub fn LLVMBuilderRef::build_trunc_or_bit_cast(
 #borrow(name)
 extern "C" fn __llvm_build_cast(
   builder : LLVMBuilderRef,
-  op : Int,
+  op : Int32,
   val : LLVMValueRef,
   dest_ty : LLVMTypeRef,
   name : Utf8Z,
@@ -12284,7 +12290,7 @@ extern "C" fn __llvm_get_cast_opcode(
   src_is_signed : LLVMBool,
   dest_ty : LLVMTypeRef,
   dest_is_signed : LLVMBool,
-) -> Int = "__llvm_get_cast_opcode"
+) -> Int32 = "__llvm_get_cast_opcode"
 
 ///|
 /// Get the opcode for a cast instruction.
@@ -12316,7 +12322,7 @@ pub fn LLVMValueRef::get_cast_opcode(
 #borrow(name)
 extern "C" fn __llvm_build_icmp(
   builder : LLVMBuilderRef,
-  op : Int,
+  op : Int32,
   lhs : LLVMValueRef,
   rhs : LLVMValueRef,
   name : Utf8Z,
@@ -12353,7 +12359,7 @@ pub fn LLVMBuilderRef::build_icmp(
 #borrow(name)
 extern "C" fn __llvm_build_fcmp(
   builder : LLVMBuilderRef,
-  op : Int,
+  op : Int32,
   lhs : LLVMValueRef,
   rhs : LLVMValueRef,
   name : Utf8Z,
@@ -12422,7 +12428,7 @@ extern "C" fn __llvm_build_call2(
   ty : LLVMTypeRef,
   func : LLVMValueRef,
   args : FixedArray[LLVMValueRef],
-  num_arsg : UInt,
+  num_arsg : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildCall2"
 
@@ -12467,9 +12473,9 @@ extern "C" fn __llvm_build_call_with_operand_bundles(
   ty : LLVMTypeRef,
   func : LLVMValueRef,
   args : FixedArray[LLVMValueRef],
-  num_args : UInt,
+  num_args : UInt32,
   bundles : FixedArray[LLVMOperandBundleRef],
-  num_bundles : UInt,
+  num_bundles : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildCallWithOperandBundles"
 
@@ -12704,7 +12710,7 @@ pub fn LLVMBuilderRef::build_shuffle_vector(
 extern "C" fn __llvm_build_extract_value(
   builder : LLVMBuilderRef,
   agg_val : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildExtractValue"
 
@@ -12713,7 +12719,7 @@ extern "C" fn __llvm_build_extract_value(
 pub fn llvm_build_extract_value(
   builder : LLVMBuilderRef,
   agg_val : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
   name : String,
 ) -> LLVMValueRef raise CStringError {
   __llvm_build_extract_value(builder, agg_val, index, Utf8Z::from_string(name))
@@ -12724,7 +12730,7 @@ pub fn llvm_build_extract_value(
 pub fn LLVMBuilderRef::build_extract_value(
   self : LLVMBuilderRef,
   agg_val : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
   name : String,
 ) -> LLVMValueRef raise CStringError {
   llvm_build_extract_value(self, agg_val, index, name)
@@ -12737,7 +12743,7 @@ extern "C" fn __llvm_build_insert_value(
   builder : LLVMBuilderRef,
   agg_val : LLVMValueRef,
   elt_val : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildInsertValue"
 
@@ -12747,7 +12753,7 @@ pub fn llvm_build_insert_value(
   builder : LLVMBuilderRef,
   agg_val : LLVMValueRef,
   elt_val : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
   name : String,
 ) -> LLVMValueRef raise CStringError {
   __llvm_build_insert_value(
@@ -12765,7 +12771,7 @@ pub fn LLVMBuilderRef::build_insert_value(
   self : LLVMBuilderRef,
   agg_val : LLVMValueRef,
   elt_val : LLVMValueRef,
-  index : UInt,
+  index : UInt32,
   name : String,
 ) -> LLVMValueRef raise CStringError {
   llvm_build_insert_value(self, agg_val, elt_val, index, name)
@@ -12898,7 +12904,7 @@ pub fn LLVMBuilderRef::build_ptr_diff2(
 #borrow(name)
 extern "C" fn __llvm_build_fence(
   builder : LLVMBuilderRef,
-  ordering : Int,
+  ordering : Int32,
   single_thread : LLVMBool,
   name : Utf8Z,
 ) -> LLVMValueRef = "LLVMBuildFence"
@@ -12921,10 +12927,10 @@ pub fn llvm_build_fence(
 /// Build atomic rmw instruction.
 extern "C" fn __llvm_build_atomic_rmw(
   builder : LLVMBuilderRef,
-  op : Int,
+  op : Int32,
   ptr : LLVMValueRef,
   val : LLVMValueRef,
-  ordering : Int,
+  ordering : Int32,
   single_thread : LLVMBool,
 ) -> LLVMValueRef = "LLVMBuildAtomicRMW"
 
@@ -12963,8 +12969,8 @@ extern "C" fn __llvm_build_atomic_cmp_xchg(
   ptr : LLVMValueRef,
   cmp : LLVMValueRef,
   _new : LLVMValueRef,
-  success_ordering : Int,
-  failure_ordering : Int,
+  success_ordering : Int32,
+  failure_ordering : Int32,
   single_thread : LLVMBool,
 ) -> LLVMValueRef = "LLVMBuildAtomicCmpXchg"
 
@@ -12990,11 +12996,11 @@ pub fn llvm_build_atomic_cmp_xchg(
 /// Get the number of elements in the mask of a ShuffleVector instruction.
 pub extern "C" fn llvm_get_num_mask_elements(
   shuffle_vector_inst : LLVMValueRef,
-) -> UInt = "LLVMGetNumMaskElements"
+) -> UInt32 = "LLVMGetNumMaskElements"
 
 ///|
 /// Get the number of elements in the mask of a ShuffleVector instruction.
-pub fn LLVMValueRef::get_num_mask_elements(self : LLVMValueRef) -> UInt {
+pub fn LLVMValueRef::get_num_mask_elements(self : LLVMValueRef) -> UInt32 {
   llvm_get_num_mask_elements(self)
 }
 
@@ -13004,7 +13010,7 @@ pub fn LLVMValueRef::get_num_mask_elements(self : LLVMValueRef) -> UInt {
 //
 
 ///|
-pub extern "C" fn llvm_get_undef_mask_elem() -> Int = "LLVMGetUndefMaskElem"
+pub extern "C" fn llvm_get_undef_mask_elem() -> Int32 = "LLVMGetUndefMaskElem"
 
 ///|
 /// Get the mask value at position Elt in the mask of a ShuffleVector instruction.
@@ -13013,15 +13019,15 @@ pub extern "C" fn llvm_get_undef_mask_elem() -> Int = "LLVMGetUndefMaskElem"
 /// poison at that position.
 pub extern "C" fn llvm_get_mask_value(
   shuffle_vector_inst : LLVMValueRef,
-  elt : UInt,
-) -> Int = "LLVMGetMaskValue"
+  elt : UInt32,
+) -> Int32 = "LLVMGetMaskValue"
 
 ///|
 /// Get the mask value at position Elt in the mask of a ShuffleVector instruction.
 /// 
 /// Returns the result of LLVMGetUndefMaskElem() if the mask value is
 /// poison at that position.
-pub fn LLVMValueRef::get_mask_value(self : LLVMValueRef, elt : UInt) -> Int {
+pub fn LLVMValueRef::get_mask_value(self : LLVMValueRef, elt : UInt32) -> Int32 {
   llvm_get_mask_value(self, elt)
 }
 
@@ -13083,7 +13089,7 @@ pub fn LLVMValueRef::set_atomic_single_thread(
 /// Get the atomic ordering of an atomic instruction.
 extern "C" fn __llvm_get_cmp_xchg_success_ordering(
   cmp_xchg_inst : LLVMValueRef,
-) -> Int = "__llvm_get_cmp_xchg_success_ordering"
+) -> Int32 = "__llvm_get_cmp_xchg_success_ordering"
 
 ///|
 /// Get the atomic ordering of an atomic instruction.
@@ -13097,7 +13103,7 @@ pub fn llvm_get_cmp_xchg_success_ordering(
 ///|
 extern "C" fn __llvm_set_cmp_xchg_success_ordering(
   cmp_xchg_inst : LLVMValueRef,
-  ordering : Int,
+  ordering : Int32,
 ) = "__llvm_set_cmp_xchg_success_ordering"
 
 ///|
@@ -13113,7 +13119,7 @@ pub fn llvm_set_cmp_xchg_success_ordering(
 /// Get the atomic ordering of an atomic instruction.
 extern "C" fn __llvm_get_cmp_xchg_failure_ordering(
   cmp_xchg_inst : LLVMValueRef,
-) -> Int = "__llvm_get_cmp_xchg_failure_ordering"
+) -> Int32 = "__llvm_get_cmp_xchg_failure_ordering"
 
 ///|
 /// Get the atomic ordering of an atomic instruction.
@@ -13128,7 +13134,7 @@ pub fn llvm_get_cmp_xchg_failure_ordering(
 /// Set the atomic ordering of an atomic instruction.
 extern "C" fn __llvm_set_cmp_xchg_failure_ordering(
   cmp_xchg_inst : LLVMValueRef,
-  ordering : Int,
+  ordering : Int32,
 ) = "__llvm_set_cmp_xchg_failure_ordering"
 
 ///|
@@ -13162,7 +13168,7 @@ pub extern "C" fn llvm_dispose_module_provider(m : LLVMModuleProviderRef) = "LLV
 /// Create a new memory buffer with the contents of a memory range.
 extern "C" fn __llvm_create_memory_buffer_with_memory_range(
   input_data : DeferredMemoryBufferInput,
-  input_data_length : Int,
+  input_data_length : Int32,
   buffer_name : DeferredMemoryBufferInput,
   requires_null_terminator : LLVMBool,
 ) -> LLVMMemoryBufferRef = "LLVMCreateMemoryBufferWithMemoryRange"
@@ -13171,7 +13177,7 @@ extern "C" fn __llvm_create_memory_buffer_with_memory_range(
 /// Create a new memory buffer with the contents of a memory range.
 pub fn llvm_create_memory_buffer_with_memory_range(
   input_data : String,
-  input_data_length : Int,
+  input_data_length : Int32,
   buffer_name : String,
   requires_null_terminator : Bool,
 ) -> LLVMMemoryBufferRef {
@@ -13187,7 +13193,7 @@ pub fn llvm_create_memory_buffer_with_memory_range(
 /// Create a new memory buffer with the contents of a memory range.
 extern "C" fn __llvm_create_memory_buffer_with_memory_range_copy(
   input_data : DeferredMemoryBufferInput,
-  input_data_length : Int,
+  input_data_length : Int32,
   buffer_name : DeferredMemoryBufferInput,
 ) -> LLVMMemoryBufferRef = "LLVMCreateMemoryBufferWithMemoryRangeCopy"
 
@@ -13195,7 +13201,7 @@ extern "C" fn __llvm_create_memory_buffer_with_memory_range_copy(
 /// Create a new memory buffer with the contents of a memory range.
 pub fn llvm_create_memory_buffer_with_memory_range_copy(
   input_data : String,
-  input_data_length : Int,
+  input_data_length : Int32,
   buffer_name : String,
 ) -> LLVMMemoryBufferRef {
   let input_data = DeferredMemoryBufferInput::from_string(input_data)
@@ -13226,11 +13232,13 @@ pub fn LLVMMemoryBufferRef::get_buffer_start(
 
 ///|
 /// Get buffer size
-pub extern "C" fn llvm_get_buffer_size(mem_buf : LLVMMemoryBufferRef) -> Int = "LLVMGetBufferSize"
+pub extern "C" fn llvm_get_buffer_size(mem_buf : LLVMMemoryBufferRef) -> Int32 = "LLVMGetBufferSize"
 
 ///|
 /// Get buffer size
-pub fn LLVMMemoryBufferRef::get_buffer_size(self : LLVMMemoryBufferRef) -> Int {
+pub fn LLVMMemoryBufferRef::get_buffer_size(
+  self : LLVMMemoryBufferRef,
+) -> Int32 {
   llvm_get_buffer_size(self)
 }
 
