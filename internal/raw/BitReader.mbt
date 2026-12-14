@@ -110,3 +110,59 @@ pub extern "C" fn llvm_get_bitcode_module(
 pub extern "C" fn llvm_get_bitcode_module2(
   mem_buf : LLVMMemoryBufferRef,
 ) -> (LLVMModuleRef, String, LLVMBool) = "__llvm_get_bitcode_module"
+
+///|
+#borrow(path, out_module, out_status)
+extern "C" fn __llvm_parse_bitcode_from_file(
+  context : LLVMContextRef,
+  path : Utf8Z,
+  out_module : Ref[LLVMModuleRef],
+  out_status : Ref[Int32],
+) -> Bytes = "llvm_mbt_parse_bitcode_from_file"
+
+///|
+/// Reads and parses an LLVM bitcode file into `context`.
+///
+/// Returns `(module_ref, diagnostic, status)` where `status` is `0` on success,
+/// `1` when LLVM could not read the file, and `2` when bitcode parsing failed.
+pub fn llvm_parse_bitcode_from_file(
+  context : LLVMContextRef,
+  path : String,
+) -> (LLVMModuleRef, String, Int32) raise CStringError {
+  let path = Utf8Z::from_string(path)
+  let out_module = Ref(LLVMModuleRef::null())
+  let out_status = Ref(0)
+  let message = __llvm_parse_bitcode_from_file(
+    context, path, out_module, out_status,
+  )
+  (out_module.val, @utf8.decode_lossy(message), out_status.val)
+}
+
+///|
+#borrow(bitcode, out_module, out_failed)
+extern "C" fn __llvm_parse_bitcode_from_bytes(
+  context : LLVMContextRef,
+  bitcode : Bytes,
+  out_module : Ref[LLVMModuleRef],
+  out_failed : Ref[LLVMBool],
+) -> Bytes = "llvm_mbt_parse_bitcode_from_bytes"
+
+///|
+/// Parses an in-memory LLVM bitcode byte sequence into `context`.
+///
+/// Returns `(module_ref, diagnostic, failed)`.
+pub fn llvm_parse_bitcode_from_bytes(
+  context : LLVMContextRef,
+  bitcode : Bytes,
+) -> (LLVMModuleRef, String, Bool) {
+  let out_module = Ref(LLVMModuleRef::null())
+  let out_failed = Ref(to_llvm_bool(false))
+  let message = __llvm_parse_bitcode_from_bytes(
+    context, bitcode, out_module, out_failed,
+  )
+  (
+    out_module.val,
+    @utf8.decode_lossy(message),
+    out_failed.val.to_moonbit_bool(),
+  )
+}

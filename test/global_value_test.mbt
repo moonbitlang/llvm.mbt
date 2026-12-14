@@ -409,3 +409,88 @@ test "GlobalValue declaration with local linkage and visibility fails verificati
     _ => fail("expected verifier error for local-linkage declaration")
   }
 }
+
+///|
+test "GlobalValue::isDeclaration distinguishes declarations and definitions" {
+  let ctx = @IR.Context::new()
+  let mod = ctx.addModule("is_declaration")
+  let i32_ty = ctx.getInt32Ty()
+  let fty = ctx.getFunctionType(ctx.getVoidTy(), [])
+
+  let func = mod.addFunction(fty, "work")
+  inspect(func.isDeclaration(), content="true")
+  let func_gv : &@IR.GlobalValue = func
+  inspect(func_gv.isDeclaration(), content="true")
+  let bb = func.addBasicBlock(name="entry")
+  let builder = ctx.createBuilder()
+  builder.setInsertPoint(bb)
+  builder.createRetVoid() |> ignore
+  inspect(func.isDeclaration(), content="false")
+  inspect(func_gv.isDeclaration(), content="false")
+
+  let gv_decl = mod.addGlobalVariable(i32_ty, "gv_decl")
+  let gv_def = mod.addGlobalVariable(
+    i32_ty,
+    "gv_def",
+    initializer=ctx.getConstInt32(1),
+  )
+  inspect(gv_decl.isDeclaration(), content="true")
+  inspect(gv_def.isDeclaration(), content="false")
+
+  let gc_deferred = mod.declareGlobalConstant(i32_ty, "gc_deferred")
+  inspect(gc_deferred.isDeclaration(), content="true")
+  gc_deferred.setInitializer(ctx.getConstInt32(2))
+  inspect(gc_deferred.isDeclaration(), content="false")
+
+  let gc_def = mod.addGlobalConstant(i32_ty, "gc_def", ctx.getConstInt32(3))
+  inspect(gc_def.isDeclaration(), content="false")
+  mod.verify()
+}
+
+///|
+test "Module::getGlobals and Module::getGlobal enumerate and classify globals" {
+  let ctx = @IR.Context::new()
+  let mod = ctx.addModule("module_globals")
+  inspect(mod.getGlobals().length(), content="0")
+  inspect(mod.getGlobal("missing") is None, content="true")
+
+  let i32_ty = ctx.getInt32Ty()
+  // Functions must not appear in getGlobals or getGlobal.
+  mod.addFunction(ctx.getFunctionType(ctx.getVoidTy(), []), "only_func")
+  |> ignore
+  inspect(mod.getGlobals().length(), content="0")
+  inspect(mod.getGlobal("only_func") is None, content="true")
+
+  mod.addGlobalVariable(i32_ty, "var_decl") |> ignore
+  mod.addGlobalConstant(i32_ty, "const_def", ctx.getConstInt32(42)) |> ignore
+  mod.addGlobalVariable(i32_ty, "var_def", initializer=ctx.getConstInt32(9))
+  |> ignore
+  mod.declareGlobalConstant(i32_ty, "const_decl") |> ignore
+
+  let globals = mod.getGlobals()
+  inspect(globals.length(), content="4")
+
+  assert_eq(@IR.Value::getValueName(globals[0]), Some("var_decl"))
+  assert_true(globals[0].asGlobalEnum() is @IR.GlobalVariable(_))
+  assert_true(globals[0].isDeclaration())
+
+  assert_eq(@IR.Value::getValueName(globals[1]), Some("const_def"))
+  assert_true(globals[1].asGlobalEnum() is @IR.GlobalConstant(_))
+  assert_false(globals[1].isDeclaration())
+
+  assert_eq(@IR.Value::getValueName(globals[2]), Some("var_def"))
+  assert_true(globals[2].asGlobalEnum() is @IR.GlobalVariable(_))
+  assert_false(globals[2].isDeclaration())
+
+  assert_eq(@IR.Value::getValueName(globals[3]), Some("const_decl"))
+  assert_true(globals[3].asGlobalEnum() is @IR.GlobalConstant(_))
+  assert_true(globals[3].isDeclaration())
+
+  guard mod.getGlobal("const_def") is Some(looked_up) else {
+    fail("expected const_def from getGlobal")
+  }
+  assert_true(looked_up.asGlobalEnum() is @IR.GlobalConstant(_))
+  looked_up.setLinkage(@IR.InternalLinkage)
+  assert_true(globals[1].getLinkage() is @IR.InternalLinkage)
+  mod.verify()
+}

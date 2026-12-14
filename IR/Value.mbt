@@ -665,6 +665,36 @@ pub trait GlobalValue: Value {
 
   /// Clears the unnamed-address guarantee.
   fn removeUnnamedAddr(Self) -> Unit = _
+
+  /// Returns whether this global value is a declaration rather than a
+  /// definition.
+  ///
+  /// For a `Function`, this returns `true` when it has no basic blocks. For a
+  /// `GlobalVariable` or `GlobalConstant`, this returns `true` when it has no
+  /// initializer.
+  ///
+  /// **Returns:** `true` if this global value is a declaration, `false` if it
+  /// is a definition.
+  ///
+  /// **LLVM API:** `LLVMIsDeclaration`.
+  ///
+  /// **Examples:**
+  ///
+  /// ```mbt check
+  /// test {
+  ///   let ctx = @IR.Context::new()
+  ///   let mod = ctx.addModule("decl_check")
+  ///   let fty = ctx.getFunctionType(ctx.getVoidTy(), [])
+  ///   let f = mod.addFunction(fty, "work")
+  ///   inspect(f.isDeclaration(), content="true")
+  ///   let bb = f.addBasicBlock(name="entry")
+  ///   let builder = ctx.createBuilder()
+  ///   builder.setInsertPoint(bb)
+  ///   builder.createRetVoid() |> ignore
+  ///   inspect(f.isDeclaration(), content="false")
+  /// }
+  /// ```
+  fn isDeclaration(Self) -> Bool = _
 }
 
 ///|
@@ -720,4 +750,9 @@ impl GlobalValue with fn removeUnnamedAddr(self) {
     (self : &Value).get_raw_value_ref(),
     @raw.LLVMNoUnnamedAddr,
   )
+}
+
+///|
+impl GlobalValue with fn isDeclaration(self) {
+  @raw.llvm_is_declaration((self : &Value).get_raw_value_ref())
 }

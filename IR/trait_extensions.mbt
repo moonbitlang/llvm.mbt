@@ -679,6 +679,7 @@ pub extend Function with GlobalValue::{
   getVisibility,
   getUnnamedAddr,
   removeUnnamedAddr,
+  isDeclaration,
 }
 
 ///|
@@ -780,6 +781,7 @@ pub extend GlobalConstant with GlobalValue::{
   getVisibility,
   getUnnamedAddr,
   removeUnnamedAddr,
+  isDeclaration,
 }
 
 ///|
@@ -810,6 +812,7 @@ pub extend GlobalVariable with GlobalValue::{
   getVisibility,
   getUnnamedAddr,
   removeUnnamedAddr,
+  isDeclaration,
 }
 
 ///|

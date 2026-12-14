@@ -1406,6 +1406,12 @@ pub fn llvm_label_type() -> LLVMTypeRef
 
 pub fn llvm_label_type_in_context(LLVMContextRef) -> LLVMTypeRef
 
+pub fn llvm_link_bitcode_from_bytes(LLVMModuleRef, Bytes) -> (String, Int32)
+
+pub fn llvm_link_bitcode_from_file(LLVMModuleRef, String) -> (String, Int32) raise CStringError
+
+pub fn llvm_link_module_clone(LLVMModuleRef, LLVMModuleRef) -> (String, Bool)
+
 pub fn llvm_link_modules(LLVMModuleRef, LLVMModuleRef) -> Bool
 
 pub fn llvm_lookup_intrinsic_id(String) -> UInt32
@@ -1433,6 +1439,8 @@ pub fn llvm_metadata_type_in_context(LLVMContextRef) -> LLVMTypeRef
 pub fn llvm_module_create_with_name(String) -> LLVMModuleRef raise CStringError
 
 pub fn llvm_module_create_with_name_in_context(String, LLVMContextRef) -> LLVMModuleRef raise CStringError
+
+pub fn llvm_module_ref_is_null(LLVMModuleRef) -> Bool
 
 pub fn llvm_move_basic_block_after(LLVMBasicBlockRef, LLVMBasicBlockRef) -> Unit
 
@@ -1477,6 +1485,10 @@ pub fn llvm_orc_resource_tracker_remove(LLVMOrcResourceTrackerRef) -> (String, B
 pub fn llvm_orc_resource_tracker_transfer_to(LLVMOrcResourceTrackerRef, LLVMOrcResourceTrackerRef) -> Unit
 
 pub fn llvm_parse_bitcode2(LLVMMemoryBufferRef) -> LLVMModuleRef?
+
+pub fn llvm_parse_bitcode_from_bytes(LLVMContextRef, Bytes) -> (LLVMModuleRef, String, Bool)
+
+pub fn llvm_parse_bitcode_from_file(LLVMContextRef, String) -> (LLVMModuleRef, String, Int32) raise CStringError
 
 pub fn llvm_parse_bitcode_in_context(LLVMContextRef, LLVMMemoryBufferRef) -> (LLVMModuleRef, String, LLVMBool)
 
@@ -2489,6 +2501,8 @@ pub fn LLVMModuleRef::get_or_insert_comdat(Self, String) -> LLVMComdatRef raise 
 pub fn LLVMModuleRef::get_target(Self) -> String raise @utf8.Malformed
 pub fn LLVMModuleRef::get_type_by_name(Self, String) -> LLVMTypeRef
 pub fn LLVMModuleRef::is_new_dbg_info_format(Self) -> Bool
+pub fn LLVMModuleRef::is_not_null(Self) -> Bool
+pub fn LLVMModuleRef::is_null(Self) -> Bool
 pub fn LLVMModuleRef::print_to_string(Self) -> String raise
 pub fn LLVMModuleRef::set_data_layout(Self, String) -> Unit raise CStringError
 pub fn LLVMModuleRef::set_target(Self, String) -> Unit raise CStringError

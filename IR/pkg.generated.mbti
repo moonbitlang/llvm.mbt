@@ -13,6 +13,11 @@ pub suberror BasicBlockHasNoParentError {
   BasicBlockHasNoParentError(String)
 }
 
+pub suberror BitcodeError {
+  ReadFailed(String)
+  ParseFailed(String)
+}
+
 pub suberror BuilderError {
   UnsetPosition
   ValueTypeError(String)
@@ -51,6 +56,11 @@ pub suberror IntrinsicError {
   UnknownName(String)
   UnsupportedName(String)
   ConflictingDeclaration(String)
+}
+
+pub suberror LinkError {
+  LinkContextMismatch
+  LinkFailed(String)
 }
 
 pub suberror PassError {
@@ -657,6 +667,8 @@ pub fn Context::getUndef(Self, &Type) -> UndefValue
 pub fn Context::getVoidTy(Self) -> VoidType
 pub fn Context::new() -> Self
 pub fn Context::not_equal(Self, Self) -> Bool
+pub fn Context::parseBitcodeFromBytes(Self, Bytes) -> Module raise BitcodeError
+pub fn Context::parseBitcodeFromFile(Self, String) -> Module raise
 pub impl Eq for Context
 
 pub struct DIBuilder {
@@ -1142,6 +1154,7 @@ pub fn Function::getType(Self) -> FunctionType
 pub fn Function::getUnnamedAddr(Self) -> UnnamedAddr
 pub fn Function::getValueName(Self) -> String? raise StringError
 pub fn Function::getVisibility(Self) -> Visibility
+pub fn Function::isDeclaration(Self) -> Bool
 pub fn Function::output(Self, &Logger) -> Unit
 pub fn Function::removeFnAttr(Self, FnAttr) -> Unit
 pub fn Function::removeFnStringAttr(Self, String) -> Unit
@@ -1258,6 +1271,7 @@ pub fn GlobalConstant::getType(Self) -> &Type
 pub fn GlobalConstant::getUnnamedAddr(Self) -> UnnamedAddr
 pub fn GlobalConstant::getValueName(Self) -> String? raise StringError
 pub fn GlobalConstant::getVisibility(Self) -> Visibility
+pub fn GlobalConstant::isDeclaration(Self) -> Bool
 pub fn GlobalConstant::output(Self, &Logger) -> Unit
 pub fn GlobalConstant::removeUnnamedAddr(Self) -> Unit
 pub fn GlobalConstant::replaceAllUsesWith(Self, &Value) -> Unit
@@ -1294,6 +1308,7 @@ pub fn GlobalVariable::getType(Self) -> &Type
 pub fn GlobalVariable::getUnnamedAddr(Self) -> UnnamedAddr
 pub fn GlobalVariable::getValueName(Self) -> String? raise StringError
 pub fn GlobalVariable::getVisibility(Self) -> Visibility
+pub fn GlobalVariable::isDeclaration(Self) -> Bool
 pub fn GlobalVariable::output(Self, &Logger) -> Unit
 pub fn GlobalVariable::removeUnnamedAddr(Self) -> Unit
 pub fn GlobalVariable::replaceAllUsesWith(Self, &Value) -> Unit
@@ -2128,12 +2143,17 @@ pub fn Module::getDebugMetadataVersion(Self) -> UInt32
 pub fn Module::getFirstFunction(Self) -> Function?
 pub fn Module::getFunction(Self, String) -> Function?
 pub fn Module::getFunctions(Self) -> Array[Function]
+pub fn Module::getGlobal(Self, String) -> &GlobalValue?
+pub fn Module::getGlobals(Self) -> Array[&GlobalValue]
 pub fn Module::getIntrinsicDeclaration(Self, String, Array[&Type]) -> Function raise
 pub fn Module::getLastFunction(Self) -> Function?
 pub fn Module::getModuleFlag(Self, String) -> Metadata?
 pub fn Module::getName(Self) -> String raise StringError
 pub fn Module::getSourceFileName(Self) -> String raise StringError
 pub fn Module::getTargetTriple(Self) -> String raise StringError
+pub fn Module::linkBitcodeFromBytes(Self, Bytes) -> Unit raise
+pub fn Module::linkBitcodeFromFile(Self, String) -> Unit raise
+pub fn Module::linkFrom(Self, Self) -> Unit raise LinkError
 pub fn Module::output(Self, &Logger) -> Unit
 pub fn Module::runPasses(Self, String, targetMachine~ : TargetMachine) -> Self raise
 pub fn Module::setDataLayout(Self, String) -> Unit raise StringError
@@ -2876,6 +2896,7 @@ pub trait GlobalValue : Value {
   fn getUnnamedAddr(Self) -> UnnamedAddr
   fn setUnnamedAddr(Self, UnnamedAddr) -> Unit
   fn removeUnnamedAddr(Self) -> Unit
+  fn isDeclaration(Self) -> Bool
 }
 
 trait InsertPoint

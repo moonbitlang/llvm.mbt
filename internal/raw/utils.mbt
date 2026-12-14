@@ -25,7 +25,7 @@ extern "C" fn DeferredBorrowedBytes::to_string(
 ///|
 extern "C" fn DeferredBorrowedBytes::to_string_with_length(
   self : DeferredBorrowedBytes,
-  length : UInt,
+  length : UInt32,
 ) -> String = "llvm_mbt_deferred_borrowed_bytes_to_string_with_length"
 
 // extern "C" fn llvm_new_null_type_ref() -> LLVMTypeRef = "__llvm_new_null_type_ref"
@@ -292,6 +292,25 @@ pub impl Show for LLVMValueRef with fn output(self, logger) {
     error => "<LLVM value text unavailable: \{error}>"
   }
   logger.write_string(s)
+}
+
+///|
+/// Tests whether `mod_ref` is the null pointer sentinel.
+///
+/// **LLVM API:** Binding helper `ref_is_null`; it does not validate the
+/// lifetime of a non-null module handle.
+pub extern "C" fn llvm_module_ref_is_null(mod_ref : LLVMModuleRef) -> Bool = "ref_is_null"
+
+///|
+/// Returns true when this raw module handle is the null pointer sentinel.
+pub fn LLVMModuleRef::is_null(self : LLVMModuleRef) -> Bool {
+  llvm_module_ref_is_null(self)
+}
+
+///|
+/// Returns true when this raw module handle is not the null pointer sentinel.
+pub fn LLVMModuleRef::is_not_null(self : LLVMModuleRef) -> Bool {
+  !llvm_module_ref_is_null(self)
 }
 
 ///|

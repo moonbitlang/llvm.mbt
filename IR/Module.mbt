@@ -108,6 +108,122 @@ pub fn Module::getFunctions(self : Self) -> Array[Function] {
 }
 
 ///|
+fn Module::wrap_global_variable_or_constant(
+  self : Module,
+  value_ref : ValueRef,
+) -> &GlobalValue {
+  if @raw.llvm_is_global_constant(value_ref) {
+    GlobalConstant::from_raw(value_ref, self) as &GlobalValue
+  } else {
+    GlobalVariable::from_raw(value_ref, self) as &GlobalValue
+  }
+}
+
+///|
+/// Finds a global variable or constant global by name, returning `None` when
+/// absent.
+///
+/// This searches only module global variables and constant globals (not
+/// functions; use `Module::getFunction` for functions). The returned trait
+/// object wraps `GlobalConstant` when the underlying LLVM global is marked
+/// constant, or `GlobalVariable` otherwise.
+///
+/// **Parameters:**
+///
+/// - `name`: Exact symbol name to look up.
+///
+/// **Returns:** `Some(global)` retaining this module when found, or `None` when
+/// no global variable or constant global has that name.
+///
+/// **Lifecycle:** The returned wrapper retains this `Module`.
+///
+/// **LLVM API:** `LLVMGetNamedGlobalWithLength` and `LLVMIsGlobalConstant`.
+///
+/// **See also:**
+///
+/// - `Module::getGlobals`
+/// - `Module::getFunction`
+///
+/// **Examples:**
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
+///   let mod = ctx.addModule("globals_lookup")
+///   mod.addGlobalVariable(
+///     ctx.getInt32Ty(),
+///     "counter",
+///     initializer=ctx.getConstInt32(0),
+///   )
+///   |> ignore
+///   mod.addGlobalConstant(ctx.getInt32Ty(), "limit", ctx.getConstInt32(10))
+///   |> ignore
+///   inspect(
+///     mod.getGlobal("counter") is Some(g) && g.asGlobalEnum() is GlobalVariable(_),
+///     content="true",
+///   )
+///   inspect(
+///     mod.getGlobal("limit") is Some(g) && g.asGlobalEnum() is GlobalConstant(_),
+///     content="true",
+///   )
+///   inspect(mod.getGlobal("missing") is None, content="true")
+/// }
+/// ```
+pub fn Module::getGlobal(self : Self, name : String) -> &GlobalValue? {
+  let value_ref = @raw.llvm_get_named_global(self.get_raw_ref(), name)
+  unless(@raw.llvm_value_ref_is_null(value_ref), () => {
+    self.wrap_global_variable_or_constant(value_ref)
+  })
+}
+
+///|
+/// Returns all global variables and constant globals in their current module
+/// order.
+///
+/// Functions are not included (use `Module::getFunctions` for functions). Each
+/// element is wrapped as `GlobalConstant` when marked constant in LLVM IR, or
+/// `GlobalVariable` otherwise.
+///
+/// **Returns:** An array of `&GlobalValue` handles retaining this `Module`, in
+/// LLVM module order.
+///
+/// **Lifecycle:** Every returned wrapper retains this `Module`.
+///
+/// **LLVM API:** `LLVMGetFirstGlobal`, `LLVMGetNextGlobal`, and
+/// `LLVMIsGlobalConstant`.
+///
+/// **See also:**
+///
+/// - `Module::getGlobal`
+/// - `Module::getFunctions`
+///
+/// **Examples:**
+///
+/// ```mbt check
+/// test {
+///   let ctx = @IR.Context::new()
+///   let mod = ctx.addModule("globals_iter")
+///   mod.addGlobalVariable(ctx.getInt32Ty(), "g_var") |> ignore
+///   mod.addGlobalConstant(ctx.getInt32Ty(), "g_const", ctx.getConstInt32(1))
+///   |> ignore
+///   let globals = mod.getGlobals()
+///   inspect(globals.length(), content="2")
+///   inspect(globals[0].isDeclaration(), content="true")
+///   inspect(globals[1].isDeclaration(), content="false")
+/// }
+/// ```
+pub fn Module::getGlobals(self : Self) -> Array[&GlobalValue] {
+  let globals : Array[&GlobalValue] = []
+  for gv = @raw.llvm_get_first_global(self.get_raw_ref()) {
+    if @raw.llvm_value_ref_is_null(gv) {
+      break globals
+    }
+    globals.push(self.wrap_global_variable_or_constant(gv))
+    continue @raw.llvm_get_next_global(gv)
+  }
+}
+
+///|
 /// Returns the module identifier.
 ///
 /// **Errors:** Raises `StringError::MalformedUtf8` if LLVM returns invalid
@@ -491,6 +607,7 @@ pub impl Show for Module with fn output(self, logger) {
 ///|
 /// How the linker merges two module flags with the same key
 /// (`Module::ModFlagBehavior`).
+#derive(Eq, Debug)
 pub(all) enum ModFlagBehavior {
   /// Emits an error if the two values differ.
   Error
@@ -515,7 +632,7 @@ pub(all) enum ModFlagBehavior {
   Max
   /// Takes the smaller of two integer values.
   Min
-} derive(Eq, Debug)
+}
 
 ///|
 fn ModFlagBehavior::to_llvm(
@@ -658,7 +775,7 @@ pub fn Module::addModuleFlagInt(
   self : Module,
   behavior : ModFlagBehavior,
   key : String,
-  value : UInt,
+  value : UInt32,
 ) -> Unit {
   let context = self.getContext()
   let constant = @raw.llvm_const_int(
@@ -688,7 +805,7 @@ pub fn Module::getModuleFlag(self : Module, key : String) -> Metadata? {
 /// Returns the module's `"Debug Info Version"` flag, or `0` when absent.
 ///
 /// **LLVM API:** `LLVMGetModuleDebugMetadataVersion`.
-pub fn Module::getDebugMetadataVersion(self : Module) -> UInt {
+pub fn Module::getDebugMetadataVersion(self : Module) -> UInt32 {
   @raw.llvm_get_module_debug_metadata_version(self.get_raw_ref())
 }
 

@@ -1302,9 +1302,10 @@ LLVMModuleFlagBehavior llvm_module_flag_behavior_from_int(int i) {
 }
 
 /*
- * MoonBit externs: llvm_error_is_null (internal/raw/utils.mbt),
- * llvm_target_ref_is_null, llvm_target_machine_options_ref_is_null, and
- * llvm_target_machine_ref_is_null (internal/raw/TargetMachine.mbt).
+ * MoonBit externs: llvm_error_is_null and llvm_module_ref_is_null
+ * (internal/raw/utils.mbt), llvm_target_ref_is_null,
+ * llvm_target_machine_options_ref_is_null, and llvm_target_machine_ref_is_null
+ * (internal/raw/TargetMachine.mbt).
  * Shared NULL check for opaque pointer handles; it never dereferences or
  * retains the borrowed handle.
  */
