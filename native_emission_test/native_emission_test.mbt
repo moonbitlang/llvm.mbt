@@ -30,7 +30,7 @@ fn build_average_module() -> (Context, Module) raise {
 ///|
 fn fail_process(
   stage : String,
-  code : Int,
+  code : Int32,
   stdout : String,
   stderr : String,
 ) -> Unit raise {
@@ -44,7 +44,7 @@ async test "host object links and executes through the system toolchain" {
   @async.with_task_group() <| group => {
     let temp_dir = @fs.tmpdir(prefix="llvm-mbt-native-emission")
     group.add_defer() <| () => {
-      @async.protect_from_cancel(() => @fs.rmdir(temp_dir, recursive=true))
+      @async.protect_from_cancel(() => @fs.remove(temp_dir, recursive=true))
     }
     let object_path = "\{temp_dir}/average.o"
     let harness_path = "\{temp_dir}/harness.c"
@@ -55,7 +55,7 @@ async test "host object links and executes through the system toolchain" {
     machine.configureModule(mod)
     mod.verify()
     machine.emitObjectToFile(mod, object_path)
-    @fs.write_file(
+    @fs.write_text(
       harness_path,
       (
         #|#include <stdio.h>
@@ -70,25 +70,33 @@ async test "host object links and executes through the system toolchain" {
       ),
       create_mode=@fs.CreateOrTruncate,
     )
-    let (link_code, link_stdout, link_stderr) = @async.with_timeout(10000, () => {
-      @process.collect_output("cc", [
-        harness_path, object_path, "-o", executable_path,
-      ])
+    let link_result = @async.with_timeout(10000, () => {
+      @process.run(
+        "cc",
+        [harness_path, object_path, "-o", executable_path],
+        stdout=Collect,
+        stderr=Collect,
+      )
     })
-    let link_stdout = link_stdout.text()
-    let link_stderr = link_stderr.text()
-    guard link_code == 0 else {
-      fail_process("cc link", link_code, link_stdout, link_stderr)
+    let link_stdout = link_result.stdout_text()
+    let link_stderr = link_result.stderr_text()
+    guard link_result.exit_code == 0 else {
+      fail_process("cc link", link_result.exit_code, link_stdout, link_stderr)
     }
     inspect(link_stdout, content="")
     inspect(link_stderr, content="")
-    let (run_code, run_stdout, run_stderr) = @async.with_timeout(10000, () => {
-      @process.collect_output(executable_path, [])
+    let run_result = @async.with_timeout(10000, () => {
+      @process.run(executable_path, [], stdout=Collect, stderr=Collect)
     })
-    let run_stdout = run_stdout.text()
-    let run_stderr = run_stderr.text()
-    guard run_code == 0 else {
-      fail_process("generated executable", run_code, run_stdout, run_stderr)
+    let run_stdout = run_result.stdout_text()
+    let run_stderr = run_result.stderr_text()
+    guard run_result.exit_code == 0 else {
+      fail_process(
+        "generated executable",
+        run_result.exit_code,
+        run_stdout,
+        run_stderr,
+      )
     }
     inspect(run_stdout, content="3.5\n")
     inspect(run_stderr, content="")

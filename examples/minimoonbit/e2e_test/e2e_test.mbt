@@ -9,7 +9,7 @@ priv struct Case {
 fn fail_process(
   case_name : String,
   stage : String,
-  code : Int,
+  code : Int32,
   stdout : String,
   stderr : String,
 ) -> Unit raise {
@@ -24,15 +24,15 @@ async fn run_process(
   stage : String,
   command : String,
   arguments : Array[String],
-  timeout_ms? : Int = 10000,
+  timeout_ms~ : Int32 = 10000,
 ) -> (String, String) {
-  let (code, stdout, stderr) = @async.with_timeout(timeout_ms, () => {
-    @process.collect_output(command, arguments)
+  let result = @async.with_timeout(timeout_ms, () => {
+    @process.run(command, arguments, stdout=Collect, stderr=Collect)
   })
-  let stdout = stdout.text()
-  let stderr = stderr.text()
-  if code != 0 {
-    fail_process(case_name, stage, code, stdout, stderr)
+  let stdout = result.stdout_text()
+  let stderr = result.stderr_text()
+  if result.exit_code != 0 {
+    fail_process(case_name, stage, result.exit_code, stdout, stderr)
   }
   (stdout, stderr)
 }
@@ -42,8 +42,8 @@ async fn load_case(name : String) -> Case {
   let base = "e2e_test/cases/\{name}"
   {
     name,
-    source: @fs.read_file("\{base}.mbt").text(),
-    expected: @fs.read_file("\{base}.ans").text(),
+    source: @fs.read_text("\{base}.mbt"),
+    expected: @fs.read_text("\{base}.ans"),
   }
 }
 
@@ -53,7 +53,7 @@ async fn run_case(
   runtime_object : String,
   temp_dir : String,
   case : Case,
-  execution_timeout_ms : Int,
+  execution_timeout_ms : Int32,
 ) -> Unit {
   let object_path = "\{temp_dir}/\{case.name}.o"
   let executable_path = "\{temp_dir}/\{case.name}"
@@ -90,12 +90,12 @@ async fn run_case(
 async fn run_group(
   group_name : String,
   names : Array[String],
-  execution_timeout_ms? : Int = 10000,
+  execution_timeout_ms~ : Int32 = 10000,
 ) -> Unit {
   @async.with_task_group() <| group => {
     let temp_dir = @fs.tmpdir(prefix="llvm-mbt-minimoonbit-\{group_name}")
     group.add_defer() <| () => {
-      @async.protect_from_cancel(() => @fs.rmdir(temp_dir, recursive=true))
+      @async.protect_from_cancel(() => @fs.remove(temp_dir, recursive=true))
     }
     let runtime_source = "runtime/runtime.c"
     let runtime_object = "\{temp_dir}/runtime.o"
