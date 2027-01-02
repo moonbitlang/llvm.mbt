@@ -3,12 +3,13 @@ supported_targets = "native"
 import {
   "Kaida-Amethyst/llvm/IR",
   "Kaida-Amethyst/llvm-minimoonbit/codegen",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/process",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
 } for "test"
+
+max_concurrent_tests = 1
 
 options(
   "is-main": false,
-  "max-concurrent-tests": 1,
 )

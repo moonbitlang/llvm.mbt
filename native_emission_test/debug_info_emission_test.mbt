@@ -78,7 +78,7 @@ async test "debug line table and unwind info reach the native object" {
   @async.with_task_group() <| group => {
     let temp_dir = @fs.tmpdir(prefix="llvm-mbt-debug-info")
     group.add_defer() <| () => {
-      @async.protect_from_cancel(() => @fs.rmdir(temp_dir, recursive=true))
+      @async.protect_from_cancel(() => @fs.remove(temp_dir, recursive=true))
     }
     let object_path = "\{temp_dir}/debug_info.o"
     let mod = build_debug_module()
@@ -86,7 +86,7 @@ async test "debug line table and unwind info reach the native object" {
     machine.configureModule(mod)
     mod.verify()
     machine.emitObjectToFile(mod, object_path)
-    let object = @fs.read_file(object_path).binary()
+    let object = @fs.read_binary(object_path)
     // Mach-O names the sections `__debug_line`/`__debug_info`; ELF uses
     // `.debug_line`/`.debug_info`. Both contain these substrings.
     assert_true(bytes_contain(object, "debug_line"))
@@ -98,14 +98,18 @@ async test "debug line table and unwind info reach the native object" {
     )
     // Decode the line table when llvm-dwarfdump is installed; skip otherwise.
     let dump = @async.with_timeout(10000, () => {
-      @process.collect_output("llvm-dwarfdump", ["--debug-line", object_path])
+      @process.run(
+        "llvm-dwarfdump",
+        ["--debug-line", object_path],
+        stdout=Collect,
+        stderr=Collect,
+      )
     }) catch {
       _ => return
     }
-    let (code, stdout, stderr) = dump
-    let stdout = stdout.text()
-    guard code == 0 else {
-      fail_process("llvm-dwarfdump", code, stdout, stderr.text())
+    let stdout = dump.stdout_text()
+    guard dump.exit_code == 0 else {
+      fail_process("llvm-dwarfdump", dump.exit_code, stdout, dump.stderr_text())
     }
     assert_true(stdout.contains("main.runa"))
   }
